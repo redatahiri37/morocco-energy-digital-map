@@ -288,19 +288,19 @@ function localSection(c, all, lang) {
   const t = {
     fr: {
       h: `Votre facture à ${esc(c.name)}`,
-      bill: "Pour le simulateur, ne comptez que le montant de l'électricité, sans l'eau ni l'assainissement. Le prix du kWh suit le barème national par tranche, le même que celui du simulateur.",
+      bill: "Pour le simulateur, ne comptez que le montant de l'électricité, sans l'eau ni l'assainissement. Le prix du kWh suit un barème par tranche proche de celui de l'ONEE, que le simulateur applique.",
       rank: `Parmi les ${n} grandes villes suivies de près, ${esc(c.name)} arrive ${rank === 1 ? "1<sup>re</sup>" : `${rank}<sup>e</sup>`} pour la production (kWh par kWc et par an)&nbsp;: ${esc(order)}.`,
       src: "Source",
     },
     ar: {
       h: `الفاتورة ديالك ${esc(fi(c.name_ar))}`,
-      bill: "فالمحاكي، حسب غير ثمن الضو، بلا الما والتطهير. ثمن الكيلوواط ساعة كيتبع التعريفة الوطنية بالأشطر، هي اللي كيحسب بيها المحاكي.",
+      bill: "فالمحاكي، حسب غير ثمن الضو، بلا الما والتطهير. ثمن الكيلوواط ساعة كيتبع تعريفة بالأشطر قريبة من ديال ONEE، هي اللي كيحسب بيها المحاكي.",
       rank: `من بين ${n} ديال المدن الكبار اللي كنتبعو عن قرب، ${esc(c.name_ar)} جات فالرتبة ${rank} فالإنتاج (${KWH} لكل ${KWC} فالعام): ${esc(order)}.`,
       src: "المصدر",
     },
     en: {
       h: `Your bill in ${esc(c.name_en)}`,
-      bill: "For the simulator, count only the electricity amount, without water or sanitation. The kWh price follows the national tranche tariff, the same one the simulator uses.",
+      bill: "For the simulator, count only the electricity amount, without water or sanitation. The kWh price follows a tranche tariff close to ONEE's, which the simulator applies.",
       rank: `Among the ${n} major cities we follow closely, ${esc(c.name_en)} ranks ${rank}${["st", "nd", "rd"][rank - 1] || "th"} for output (kWh per kWp per year): ${esc(order)}.`,
       src: "Source",
     },
