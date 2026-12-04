@@ -83,6 +83,15 @@ const I18N = {
     verdictBill: (b) => `, ou une facture d'au moins ${b} par mois.`,
     trancheLine: (m, v) => `${m} mois sur 12 passent dans une tranche moins chère : chaque kWh solaire consommé vous évite ${v} MAD.`,
     profileHint: (lo, hi) => `Les panneaux produisent le jour. Selon la réponse : de ${lo} à ${hi} économisés par an.`,
+    swh: {
+      electricFaster: (s, y, pv) => `Commencez par l'eau chaude : un chauffe-eau solaire économiserait environ ${s} par an et serait remboursé en ${y}, plus vite que les panneaux (${pv}).`,
+      electric: (s, y, pv) => `Un chauffe-eau solaire économiserait environ ${s} par an et serait remboursé en ${y} (les panneaux : ${pv}).`,
+      electricBill: (k, b) => `Il retirerait environ ${k} kWh par mois de votre consommation : votre facture passerait à environ ${b}. Si vous faites les deux, simulez les panneaux sur cette facture.`,
+      butane: (n, s, y, bottle) => `Avec le butane à ${bottle} la bouteille, un chauffe-eau solaire vous ferait acheter environ ${n} bouteilles de moins par an (${s}) : remboursé en ${y}.`,
+      butaneLong: (life) => ` C'est plus que sa durée de vie (environ ${life} ans) : au prix subventionné, le gaz reste moins cher.`,
+      butaneUnsub: (bottle, y) => `Sans la subvention de l'État (environ ${bottle} la bouteille), il serait remboursé en ${y}.`,
+      solar: "Votre eau chaude est déjà solaire : les panneaux ci-dessus ne concernent que l'électricité.",
+    },
     quote: {
       low: (c, lo) => `${c} MAD/Wc : sous les prix habituels (à partir de ${lo}). Vérifiez ce qui est compris : marque des panneaux, onduleur, compteur, garantie.`,
       fair: (c, lo, hi) => `${c} MAD/Wc : dans les prix du marché (${lo} à ${hi}).`,
@@ -150,6 +159,15 @@ const I18N = {
     verdictBill: (b) => `، ولا بفاتورة ديال ${b} فالشهر على الأقل.`,
     trancheLine: (m, v) => `${m} شهور من 12 كيهبطو لشطر رخص: كل ${bidi("kWh")} شمسي كتستهلكو كيوفر عليك ${bidi(v)} درهم.`,
     profileHint: (lo, hi) => `البلاكات كتنتج فالنهار. على حساب الجواب: من ${lo} حتى ل${hi} كتوفرهم فالعام.`,
+    swh: {
+      electricFaster: (s, y, pv) => `بدا بالماء السخون: سخان شمسي غادي يوفر ليك تقريبا ${s} فالعام ويرجع فلوسو ف${y}، أسرع من البلاكات (${pv}).`,
+      electric: (s, y, pv) => `سخان شمسي غادي يوفر ليك تقريبا ${s} فالعام ويرجع فلوسو ف${y} (البلاكات: ${pv}).`,
+      electricBill: (k, b) => `غادي ينقص تقريبا ${k} ${bidi("kWh")} فالشهر من الاستهلاك ديالك: الفاتورة غادي تولي تقريبا ${b}. إلا درتي بجوج، حسب البلاكات على هاد الفاتورة.`,
+      butane: (n, s, y, bottle) => `مع الغاز ب${bottle} للبوطة، السخان الشمسي غادي يخليك تشري تقريبا ${n} ديال البوطات قل فالعام (${s}): كيرجع فلوسو ف${y}.`,
+      butaneLong: (life) => ` هادشي كثر من العمر ديالو (تقريبا ${life} عام): بالثمن المدعم، الغاز باقي أرخص.`,
+      butaneUnsub: (bottle, y) => `بلا الدعم ديال الدولة (تقريبا ${bottle} للبوطة)، كان غادي يرجع فلوسو ف${y}.`,
+      solar: "الماء السخون عندك ديجا بالشمس: البلاكات اللي فوق كتخص غير الضو.",
+    },
     quote: {
       low: (c, lo) => `${bidi(c)} درهم للواط: تحت الأثمنة المعروفة (من ${bidi(lo)}). شوف شنو داخل فيه: ماركة البلاكات، الأوندولور، الكونتور، الضمانة.`,
       fair: (c, lo, hi) => `${bidi(c)} درهم للواط: فالأثمنة ديال السوق (من ${bidi(lo)} حتى ل${bidi(hi)}).`,
@@ -219,6 +237,15 @@ const I18N = {
     verdictBill: (b) => `, ⵏⵖ ⵙ ⵜⴼⴰⴽⵜⵓⵔⵜ ⵏ ${b} ⴳ ⵡⴰⵢⵢⵓⵔ.`,
     trancheLine: (m, v) => `${m} ⵏ ⵉⵢⵢⵉⵔⵏ ⴳ 12 ⴰⵔ ⵜⵜⴰⴷⵔⵏ ⵙ ⵡⴰⵜⵉⴳ ⵉⵔⵅⵙⵏ: ⴽⵓ kWh ⵏ ⵜⴼⵓⴽⵜ ⴰⵔ ⴰⴽ ⵉⵜⵜⴰⵊⵊⴰ ${v} MAD.`,
     profileHint: (lo, hi) => `ⵜⵉⵍⵓⵃⵉⵏ ⴰⵔ ⵙⵙⵓⴼⵓⵖⵏⵜ ⴳ ⵡⴰⵙⵙ. ⵙ ⵜⵎⵔⴰⵔⵓⵜ: ⵙⴳ ${lo} ⴰⵔ ${hi} ⵏ ⵓⵔⴱⴰⵃ ⴳ ⵓⵙⴳⴳⵯⴰⵙ.`,
+    swh: {
+      electricFaster: (s, y, pv) => `ⵙⵏⵜⵉ ⵙ ⵡⴰⵎⴰⵏ ⵉⵃⵎⴰⵏ: ⴰⵙⵙⵃⵎⵓ ⵏ ⵜⴼⵓⴽⵜ ⴰⴷ ⴰⴽ ⵉⴼⴽ ⵎⴰⵙ ${s} ⵏ ⵓⵔⴱⴰⵃ ⴳ ⵓⵙⴳⴳⵯⴰⵙ, ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}, ⵓⴳⴳⴰⵔ ⵏ ⵜⵉⵍⵓⵃⵉⵏ (${pv}).`,
+      electric: (s, y, pv) => `ⴰⵙⵙⵃⵎⵓ ⵏ ⵜⴼⵓⴽⵜ ⴰⴷ ⴰⴽ ⵉⴼⴽ ⵎⴰⵙ ${s} ⵏ ⵓⵔⴱⴰⵃ ⴳ ⵓⵙⴳⴳⵯⴰⵙ, ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y} (ⵜⵉⵍⵓⵃⵉⵏ: ${pv}).`,
+      electricBill: (k, b) => `ⴰⴷ ⵉⵙⵎⵥⵥⵉ ⵎⴰⵙ ${k} kWh ⴳ ⵡⴰⵢⵢⵓⵔ: ⵜⴰⴼⴰⴽⵜⵓⵔⵜ ⴰⴷ ⵜⴳ ⵎⴰⵙ ${b}. ⵎⴰ ⵜⴳⵉⴷ ⵙⵉⵏ, ⵙⵙⵉⴹⵏ ⵜⵉⵍⵓⵃⵉⵏ ⵙ ⵜⴼⴰⴽⵜⵓⵔⵜ ⴰ.`,
+      butane: (n, s, y, bottle) => `ⵙ ⵓⴱⵓⵜⴰⵏ ⵙ ${bottle} ⵉ ⵜⵇⵔⵄⵜ, ⴰⵙⵙⵃⵎⵓ ⵏ ⵜⴼⵓⴽⵜ ⴰⴷ ⴰⴽ ⵉⵙⵎⵥⵥⵉ ⵎⴰⵙ ${n} ⵏ ⵜⵇⵔⵄⵉⵏ ⴳ ⵓⵙⴳⴳⵯⴰⵙ (${s}): ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}.`,
+      butaneLong: (life) => ` ⵓⴳⴳⴰⵔ ⵏ ⵜⵓⴷⵔⵜ ⵏⵏⵙ (ⵎⴰⵙ ${life} ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ): ⵙ ⵡⴰⵜⵉⴳ ⵍⵍⵉ ⵉⵜⵜⵓⵙⵏⵓⵔⵏ, ⴰⴱⵓⵜⴰⵏ ⵉⵇⵇⵉⵎ ⵉⵔⵅⵙ.`,
+      butaneUnsub: (bottle, y) => `ⴱⵍⴰ ⴰⵙⵏⵓⵔⵏ ⵏ ⵜⵏⴱⴹⴰⵏⵜ (ⵎⴰⵙ ${bottle} ⵉ ⵜⵇⵔⵄⵜ), ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}.`,
+      solar: "ⴰⵎⴰⵏ ⵉⵃⵎⴰⵏ ⵏⵏⴽ ⵙ ⵜⴼⵓⴽⵜ ⴷⴳ: ⵜⵉⵍⵓⵃⵉⵏ ⴰⴷ ⵖⴰⵙ ⵉ ⵜⴰⴼⴰⵡⵜ.",
+    },
     quote: {
       low: (c, lo) => `${c} MAD/Wc: ⴷⴷⴰⵡ ⵉⵜⵉⴳⵏ ⵉⵜⵜⵡⴰⵙⵙⵏⵏ (ⵙⴳ ${lo}). ⵥⵕ ⵎⴰⴷ ⴳⵉⵙ ⵉⵍⵍⴰⵏ.`,
       fair: (c, lo, hi) => `${c} MAD/Wc: ⴳ ⵉⵜⵉⴳⵏ ⵏ ⵓⴳⴰⴷⴰⵣ (${lo} ⴰⵔ ${hi}).`,
@@ -286,6 +313,15 @@ const I18N = {
     verdictBill: (b) => `, or a bill of at least ${b} a month.`,
     trancheLine: (m, v) => `${m} months out of 12 drop into a cheaper tranche: each solar kWh you use saves you ${v} MAD.`,
     profileHint: (lo, hi) => `Panels produce in daytime. Depending on the answer: ${lo} to ${hi} saved a year.`,
+    swh: {
+      electricFaster: (s, y, pv) => `Start with hot water: a solar water heater would save about ${s} a year and pay for itself in ${y}, sooner than the panels (${pv}).`,
+      electric: (s, y, pv) => `A solar water heater would save about ${s} a year and pay for itself in ${y} (the panels: ${pv}).`,
+      electricBill: (k, b) => `It would take about ${k} kWh a month off your consumption: your bill would drop to about ${b}. If you do both, simulate the panels on that bill.`,
+      butane: (n, s, y, bottle) => `With butane at ${bottle} a bottle, a solar water heater would save you about ${n} bottles a year (${s}): it pays for itself in ${y}.`,
+      butaneLong: (life) => ` That is longer than it lasts (about ${life} years): at the subsidised price, gas stays cheaper.`,
+      butaneUnsub: (bottle, y) => `Without the state subsidy (about ${bottle} a bottle), it would pay for itself in ${y}.`,
+      solar: "Your hot water is already solar: the panels above are for electricity only.",
+    },
     quote: {
       low: (c, lo) => `${c} MAD/Wp: below usual prices (from ${lo}). Check what is included: panel brand, inverter, meter, warranty.`,
       fair: (c, lo, hi) => `${c} MAD/Wp: within market prices (${lo} to ${hi}).`,
@@ -1019,6 +1055,8 @@ const State = {
     cost: CONFIG.DEFAULT_COST_MAD_PER_WC,
     exportAllowed: false,
     profile: CONFIG.DEFAULT_PROFILE,   // who is home in daytime (engine.js › SELF_USE_PROFILES)
+    tariffRise: CONFIG.TARIFF_INFLATION_YR, // yearly ONEE price rise, one of CONFIG.TARIFF_RISE_OPTIONS
+    waterHeat: null,  // how the home heats water: "electric" | "butane" | "solar" | null (not asked yet)
   },
   sizeAuto: true,   // auto-recommend peakpower from the bill until user overrides
   sizeMode: "best", // which of the two proposed sizes: "best" (most value) or "quick" (shortest payback)
@@ -1105,6 +1143,22 @@ const UI = {
       Analytics.once("param_change:size_reset", "param_change", { field: "size_reset" });
       this.setSizeAuto(true);
       this.recalc();
+    });
+    document.querySelectorAll(".rise-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        Analytics.once("param_change:rise", "param_change", { field: "rise" });
+        State.params.tariffRise = parseFloat(chip.dataset.rise) / 100;
+        this.syncChoices();
+        this.recalc();
+      });
+    });
+    document.querySelectorAll(".swh-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        Analytics.once("param_change:water_heat", "param_change", { field: "water_heat" });
+        State.params.waterHeat = chip.dataset.swh;
+        this.syncChoices();
+        this.renderWaterHeater();
+      });
     });
     $("export-toggle").addEventListener("change", (e) => {
       Analytics.once("param_change:export", "param_change", { field: "export" });
@@ -1231,11 +1285,51 @@ const UI = {
       c.classList.toggle("active", on);
       c.setAttribute("aria-pressed", String(on));
     });
+    document.querySelectorAll(".rise-chip").forEach(c => {
+      const on = Math.abs(parseFloat(c.dataset.rise) / 100 - State.params.tariffRise) < 1e-9;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll(".swh-chip").forEach(c => {
+      const on = c.dataset.swh === State.params.waterHeat;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
     document.querySelectorAll(".size-opt").forEach(b => {
       const on = State.sizeAuto && b.dataset.size === State.sizeMode;
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", String(on));
     });
+  },
+
+  // « Et l'eau chaude ? »: a solar water heater against the home's electric
+  // or butane one (engine.js › WaterHeater), next to the panels' payback.
+  renderWaterHeater() {
+    const src = State.params.waterHeat;
+    $("swh-result").hidden = !src;
+    if (!src) return;
+    const W = STR.swh, verdict = $("swh-verdict"), detail = $("swh-detail");
+    const yrs = (y) => isFinite(y) ? STR.years(fmtDec(y), y) : "—";
+    detail.hidden = src === "solar";
+    if (src === "solar") {
+      verdict.textContent = W.solar;
+      verdict.className = "quote-verdict fair";
+      return;
+    }
+    const r = WaterHeater.compute({ source: src, monthlyKwh: Tariff.kwhFromBill(State.params.bill) });
+    if (src === "electric") {
+      const pv = State.pvPaybackYr;
+      const faster = r.paybackYr < pv;
+      verdict.textContent = (faster ? W.electricFaster : W.electric)(fmtMAD(r.savedMAD), yrs(r.paybackYr), yrs(pv));
+      verdict.className = "quote-verdict " + (faster ? "fair" : "low");
+      detail.textContent = W.electricBill(fmtNum(r.savedKwh / 12), fmtMAD(r.billAfterMAD));
+    } else {
+      const long = r.paybackYr > CONFIG.SWH_LIFETIME_YR;
+      verdict.textContent = W.butane(fmtNum(r.bottles), fmtMAD(r.savedMAD), yrs(r.paybackYr), fmtMAD(CONFIG.BUTANE_BOTTLE_MAD))
+        + (long ? W.butaneLong(CONFIG.SWH_LIFETIME_YR) : "");
+      verdict.className = "quote-verdict " + (long ? "low" : "fair");
+      detail.textContent = W.butaneUnsub(fmtMAD(CONFIG.BUTANE_BOTTLE_UNSUBSIDISED_MAD), yrs(r.paybackUnsubsidisedYr));
+    }
   },
 
   // The quote typed in the form, or null: { kw, priceMAD, perWc, level }.
@@ -1257,7 +1351,7 @@ const UI = {
     const p = State.params;
     const roi = ROI.compute({
       pv: PVGIS.scale(State.lastPerKw, q.kw), monthlyConsumption: Tariff.kwhFromBill(p.bill),
-      capexMAD: q.priceMAD, exportAllowed: p.exportAllowed, profile: p.profile,
+      capexMAD: q.priceMAD, exportAllowed: p.exportAllowed, profile: p.profile, tariffRise: p.tariffRise,
     });
     $("quote-roi").textContent = Q.roi(fmtMAD(roi.annualSavingsMAD), isFinite(roi.paybackYr)
       ? STR.amortized(fmtDec(roi.paybackYr), roi.paybackYr) : STR.notAmortized(CONFIG.LIFETIME_YR));
@@ -1311,6 +1405,7 @@ const UI = {
     else if (State.sizeMode === "quick") q.set("m", "q");
     if (p.profile !== CONFIG.DEFAULT_PROFILE) q.set("h", p.profile);
     if (p.exportAllowed) q.set("x", "1");
+    if (p.tariffRise !== CONFIG.TARIFF_INFLATION_YR) q.set("t", Math.round(p.tariffRise * 100));
     Copro.toUrl(q);
     if (withLabel && l.label) q.set("n", l.label.slice(0, 120));
     // Safari throws past ~100 calls in 30 s; a lost update is harmless.
@@ -1342,6 +1437,9 @@ const UI = {
     }
     State.sizeMode = q.get("m") === "q" ? "quick" : "best";
     State.params.profile = Object.hasOwn(CONFIG.SELF_USE_PROFILES, q.get("h")) ? q.get("h") : CONFIG.DEFAULT_PROFILE;
+    // Only a rise the page offers: a link cannot make up its own.
+    const rise = parseFloat(q.get("t")) / 100;
+    State.params.tariffRise = CONFIG.TARIFF_RISE_OPTIONS.find(r => Math.abs(r - rise) < 1e-9) ?? CONFIG.TARIFF_INFLATION_YR;
     this.syncChoices();
     State.params.exportAllowed = q.get("x") === "1";
     $("export-toggle").checked = State.params.exportAllowed;
@@ -1720,7 +1818,7 @@ const UI = {
     const roofInfo = this.roofLayout();
     // The two sizes worth proposing. Never more than the roof holds (when
     // the roof is known), nor, in a building, more than this flat's share.
-    const sizing = { perKw: State.lastPerKw, monthlyKwh: consumption, costPerWc: p.cost, profile: p.profile, exportAllowed: p.exportAllowed };
+    const sizing = { perKw: State.lastPerKw, monthlyKwh: consumption, costPerWc: p.cost, profile: p.profile, exportAllowed: p.exportAllowed, tariffRise: p.tariffRise };
     const roofMax = Math.min(roofInfo ? roofInfo.capacityKw : Infinity, Copro.capKw(roofInfo));
     const options = State.options = Sizing.options({ ...sizing, roofMaxKw: roofMax });
     // What the home would take with no roof limit: the roof note's yardstick.
@@ -1749,6 +1847,7 @@ const UI = {
       capexMAD,
       exportAllowed: p.exportAllowed,
       profile: p.profile,
+      tariffRise: p.tariffRise,
     });
     this.renderRoof(roofInfo, { targetKw, yieldPerKw: State.lastPerKw.yieldPerKw, paybackYr: roi.paybackYr }, { fit: fitRoof });
     Copro.render({ roofInfo, yieldPerKw: State.lastPerKw.yieldPerKw, monthlyKwh: consumption, peakpower: p.peakpower });
@@ -1782,6 +1881,8 @@ const UI = {
     const savingsFor = (profile) => ROI.compute({ pv, monthlyConsumption: consumption, capexMAD, exportAllowed: p.exportAllowed, profile }).annualSavingsMAD;
     $("profile-hint").textContent = STR.profileHint(fmtNum(savingsFor("away")), fmtMAD(savingsFor("home")));
     if (!$("quote-result").hidden) this.renderQuote();
+    State.pvPaybackYr = roi.paybackYr;
+    this.renderWaterHeater();
 
     const co2Tons = (pv.annualKwh * CONFIG.CO2_KG_PER_KWH) / 1000;
     $("co2-line").textContent = STR.co2Line(fmtDec(co2Tons), CONFIG.CO2_KG_PER_KWH.toLocaleString(NUM_LOCALE));

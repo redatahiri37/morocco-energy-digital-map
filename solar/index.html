@@ -404,7 +404,18 @@
         <div class="chart-card">
           <div class="chart-header">
             <h3>Gains cumulés sur 25 ans</h3>
-            <span class="chart-sub">après remboursement de l'investissement<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">La courbe part du coût de l'installation et remonte avec les économies annuelles. Elle tient compte d'une baisse de rendement des panneaux de 0,5 % par an et d'une hausse des tarifs de 2 % par an.</span></button></span>
+            <span class="chart-sub">après remboursement de l'investissement<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">La courbe part du coût de l'installation et remonte avec les économies annuelles. Elle tient compte d'une baisse de rendement des panneaux de 0,5 % par an et de la hausse des tarifs choisie ci-dessous.</span></button></span>
+          </div>
+          <!-- The yearly rise in ONEE prices: moves this curve and the
+               suggested size (most value over 25 years), not the payback. -->
+          <div class="rise-row" role="group" aria-labelledby="rise-label">
+            <span class="rise-label" id="rise-label">Hausse du prix de l'électricité, par an&nbsp;:</span>
+            <span class="rise-chips">
+              <button type="button" class="rise-chip" data-rise="0" aria-pressed="false">0&nbsp;%</button>
+              <button type="button" class="rise-chip active" data-rise="2" aria-pressed="true">2&nbsp;%</button>
+              <button type="button" class="rise-chip" data-rise="4" aria-pressed="false">4&nbsp;%</button>
+            </span>
+            <button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Les tarifs résidentiels de l'ONEE restent sous le coût de production (AIE, revue du Maroc 2019)&nbsp;: une hausse est plus probable qu'une baisse, mais son rythme est inconnu. Ce choix change la courbe et la taille conseillée, celle qui rapporte le plus sur 25 ans. À taille égale, l'amortissement ne bouge pas&nbsp;: il est calculé aux prix d'aujourd'hui.</span></button>
           </div>
           <div class="chart-wrap">
             <canvas id="cashflow-chart"></canvas>
@@ -441,6 +452,23 @@
             <p id="quote-roi"></p>
             <p id="quote-size" hidden></p>
             <button type="button" class="linkbtn small" id="quote-apply">Appliquer ce devis à mon estimation</button>
+          </div>
+        </div>
+
+        <!-- « Et l'eau chaude ? »: a solar water heater against the home's
+             electric or butane one (engine.js › WaterHeater) -->
+        <div class="quote-card swh-card" data-depth="water">
+          <p class="w-kicker">Et l'eau chaude&nbsp;?</p>
+          <p class="quote-intro" id="swh-label">Comment chauffez-vous l'eau chez vous&nbsp;? Un chauffe-eau solaire est parfois un meilleur premier pas que des panneaux.</p>
+          <div class="swh-choices" role="group" aria-labelledby="swh-label">
+            <button type="button" class="swh-chip" data-swh="electric" aria-pressed="false">Électricité</button>
+            <button type="button" class="swh-chip" data-swh="butane" aria-pressed="false">Gaz butane</button>
+            <button type="button" class="swh-chip" data-swh="solar" aria-pressed="false">Déjà au solaire</button>
+          </div>
+          <div class="quote-result" id="swh-result" aria-live="polite" hidden>
+            <p class="quote-verdict" id="swh-verdict"></p>
+            <p id="swh-detail"></p>
+            <p class="swh-note">Ordre de grandeur, pas un devis.<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Foyer de quatre personnes, 160&nbsp;L d'eau chaude par jour. Chauffe-eau solaire de 200&nbsp;L à environ 12&nbsp;000&nbsp;MAD posé (8&nbsp;500 à 18&nbsp;000 selon la marque et la pose), qui couvre 75&nbsp;% des besoins de l'année. Butane&nbsp;: bouteille de 12&nbsp;kg à 50&nbsp;MAD, environ 128&nbsp;MAD sans la subvention.</span></button></p>
           </div>
         </div>
 
