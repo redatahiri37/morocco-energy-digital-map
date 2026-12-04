@@ -133,7 +133,7 @@ function toolLink(c, bill, name = c.name) {
 // language, for hreflang and the language links. Arabic is right to left.
 const altCity = (c) => ({ fr: `/ville/${c.slug}/`, ar: `/ar/ville/${c.slug}/`, en: `/en/city/${c.slug}/` });
 const ALT_INDEX = { fr: "/villes/", ar: "/ar/villes/", en: "/en/cities/" };
-function layout({ title, description, canonical, depth, body, jsonLd, lang = "fr", alt = null, image = null }) {
+function layout({ title, description, canonical, depth, body, jsonLd, lang = "fr", alt = null, image = null, noindex = false }) {
   const up = "../".repeat(depth);
   const ar = lang === "ar";
   const hreflang = alt ? Object.entries(alt).map(([l, path]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${path}">`).join("\n")
@@ -170,7 +170,7 @@ function layout({ title, description, canonical, depth, body, jsonLd, lang = "fr
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-${offline ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical" href="${canonical}">
+${offline || noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical" href="${canonical}">
 ${hreflang}
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Wattu">
@@ -237,6 +237,84 @@ const methodHtml = () => `
   <p class="cp-meta">Mis à jour le <time datetime="${today}">${todayFr}</time> par ${AUTHOR}, expert des infrastructures énergétiques et numériques au Maroc. Les chiffres sont recalculés à chaque mise à jour du simulateur. Wattu ne vend pas d'installation et ne perçoit aucune commission.</p>
 </section>`;
 
+// Featured cities: the only city pages that are indexed and in the sitemap.
+// Each one carries what the other pages do not: who sends the bill there
+// (distributors are moving to the regional SRMs, so every claim is dated,
+// hedged and sourced) and its rank among the featured cities. The other
+// city pages stay online, reachable from /villes/, with noindex: Google
+// had dropped them as near-duplicates (Search Console, October 2026).
+const LOCAL = {
+  casablanca: {
+    src: "https://medias24.com/2025/10/16/distribution-deau-et-delectricite-a-casa-settat-la-srm-avance-le-groupement-reste-bloque/",
+    fr: "La distribution de l'électricité, de l'eau et de l'assainissement passe de Lydec à la SRM Casablanca-Settat, une transition engagée à l'automne 2024 selon la presse. Selon votre date de facture, l'en-tête porte l'un ou l'autre nom ; la lecture est la même.",
+    ar: "التوزيع ديال الضو، الما والتطهير كيدوز من ليديك للشركة الجهوية متعددة الخدمات الدار البيضاء-سطات (SRM)، وهاد الانتقال بدا فخريف 2024 حسب الصحافة. على حساب التاريخ ديال الفاتورة، غادي تلقى فوقها واحد من هاد السميات، والقراية هي هي.",
+    en: "Electricity, water and sanitation distribution is moving from Lydec to SRM Casablanca-Settat, a handover that began in autumn 2024 according to the press. Depending on its date, your bill carries one name or the other; it reads the same way.",
+  },
+  rabat: {
+    src: "https://www.challenge.ma/distribution-de-lelectricite-de-leau-et-assainissement-adieu-gestion-deleguee-272134/",
+    fr: "À Rabat, Salé et Témara, la distribution assurée par Redal passe à la SRM Rabat-Salé-Kénitra, une transition annoncée pour 2025 selon la presse. La facture regroupe l'électricité, l'eau et l'assainissement.",
+    ar: "فالرباط، سلا وتمارة، التوزيع اللي كانت كدير ريضال كيدوز للشركة الجهوية متعددة الخدمات الرباط-سلا-القنيطرة (SRM)، وهاد الانتقال تعلن عليه ل2025 حسب الصحافة. الفاتورة فيها الضو، الما والتطهير.",
+    en: "In Rabat, Salé and Témara, distribution run by Redal is moving to SRM Rabat-Salé-Kénitra, a handover announced for 2025 according to the press. The bill combines electricity, water and sanitation.",
+  },
+  marrakech: {
+    src: "https://ecoactu.ma/gestion-deleguee-fin-contrats/",
+    fr: "À Marrakech, la régie autonome Radeema distribue l'électricité et l'eau ; son passage à une SRM régionale est annoncé, sans date ferme publiée à ce jour. La facture Radeema regroupe l'électricité, l'eau et l'assainissement.",
+    ar: "فمراكش، الوكالة المستقلة راديما هي اللي كتوزع الضو والما؛ وتعلن على الانتقال ديالها لشركة جهوية (SRM)، بلا تاريخ ثابت تنشر حتى لدابا. الفاتورة ديال راديما فيها الضو، الما والتطهير.",
+    en: "In Marrakesh, the municipal utility Radeema distributes electricity and water; its move to a regional SRM has been announced, with no firm date published so far. The Radeema bill combines electricity, water and sanitation.",
+  },
+  tanger: {
+    src: "https://www.lejournaldetanger.com/distribution-deau-et-delectricite-et-gestion-de-lassainissement-liquide-la-fin-damendis-planifiee-pour-2026-2027/",
+    fr: "À Tanger, Amendis distribue l'électricité, l'eau et l'assainissement ; la fin de sa gestion déléguée est planifiée pour 2026-2027, au profit d'une SRM régionale, selon la presse locale.",
+    ar: "فطنجة، أمانديس هي اللي كتوزع الضو، الما والتطهير؛ والنهاية ديال التدبير المفوض ديالها مبرمجة ل2026-2027، لفائدة شركة جهوية (SRM)، حسب الصحافة المحلية.",
+    en: "In Tangier, Amendis distributes electricity, water and sanitation; the end of its concession is planned for 2026–2027, in favour of a regional SRM, according to the local press.",
+  },
+  agadir: {
+    src: "https://fr.le360.ma/societe/souss-massa-la-srm-renouvelle-plus-de-210-km-de-reseaux-electriques_6ZXEBZ4U7NHRLHPKSDXIFO7XEM/",
+    fr: "Dans le Souss-Massa, la SRM Souss-Massa a repris la distribution et gère désormais le réseau électrique ; selon votre quartier et la date de votre facture, elle peut encore venir de l'ONEE.",
+    ar: "فسوس-ماسة، الشركة الجهوية متعددة الخدمات سوس-ماسة (SRM) خدات التوزيع وولات كتسير الشبكة ديال الضو؛ على حساب الحومة والتاريخ ديال الفاتورة، يقدر تكون مازال جاية من ONEE.",
+    en: "In Souss-Massa, SRM Souss-Massa has taken over distribution and now runs the electricity network; depending on your neighbourhood and the date of your bill, it may still come from ONEE.",
+  },
+};
+const featured = (all) => all.filter(x => x.featured);
+
+// "Your bill in <city>": only on featured pages.
+function localSection(c, all, lang) {
+  const L = LOCAL[c.slug];
+  if (!c.featured || !L) return "";
+  const top = [...featured(all)].sort((a, b) => b.result.yieldPerKw - a.result.yieldPerKw);
+  const rank = top.indexOf(c) + 1, n = top.length;
+  const nameOf = { fr: x => x.name, ar: x => x.name_ar, en: x => x.name_en }[lang];
+  const order = top.map(x => `${nameOf(x)} (${num(x.result.yieldPerKw)})`).join(lang === "ar" ? "، " : ", ");
+  const t = {
+    fr: {
+      h: `Votre facture à ${esc(c.name)}`,
+      bill: "Pour le simulateur, ne comptez que le montant de l'électricité, sans l'eau ni l'assainissement. Le prix du kWh suit le barème national par tranche, le même que celui du simulateur.",
+      rank: `Parmi les ${n} grandes villes suivies de près, ${esc(c.name)} arrive ${rank === 1 ? "1<sup>re</sup>" : `${rank}<sup>e</sup>`} pour la production (kWh par kWc et par an)&nbsp;: ${esc(order)}.`,
+      src: "Source",
+    },
+    ar: {
+      h: `الفاتورة ديالك ${esc(fi(c.name_ar))}`,
+      bill: "فالمحاكي، حسب غير ثمن الضو، بلا الما والتطهير. ثمن الكيلوواط ساعة كيتبع التعريفة الوطنية بالأشطر، هي اللي كيحسب بيها المحاكي.",
+      rank: `من بين ${n} ديال المدن الكبار اللي كنتبعو عن قرب، ${esc(c.name_ar)} جات فالرتبة ${rank} فالإنتاج (${KWH} لكل ${KWC} فالعام): ${esc(order)}.`,
+      src: "المصدر",
+    },
+    en: {
+      h: `Your bill in ${esc(c.name_en)}`,
+      bill: "For the simulator, count only the electricity amount, without water or sanitation. The kWh price follows the national tranche tariff, the same one the simulator uses.",
+      rank: `Among the ${n} major cities we follow closely, ${esc(c.name_en)} ranks ${rank}${["st", "nd", "rd"][rank - 1] || "th"} for output (kWh per kWp per year): ${esc(order)}.`,
+      src: "Source",
+    },
+  }[lang];
+  return `
+  <section class="cp-section">
+    <h2>${t.h}</h2>
+    <p>${esc(L[lang])} <a href="${esc(L.src)}" rel="noopener">${t.src}</a>.</p>
+    <p>${t.bill}</p>
+    <p>${t.rank}</p>
+  </section>
+`;
+}
+
 function cityPage(c, all) {
   const r = c.result;
   const ref = r.profiles.find(p => p.bill === REFERENCE_BILL);
@@ -282,7 +360,7 @@ function cityPage(c, all) {
     <div><span class="cp-fig">${years(ref.payback).replace(" ans", "")}</span><span class="cp-unit">ans d'amortissement (facture ${REFERENCE_BILL} MAD)</span></div>
   </section>
   <p class="cp-note">La production solaire à ${esc(c.name)} est ${diffTxt}.</p>
-
+${localSection(c, all, "fr")}
   <section class="cp-section">
     <h2>Rentabilité selon votre facture d'électricité</h2>
     <div class="cp-scroll">
@@ -367,6 +445,7 @@ ${faq.map(([q, a]) => `    <h3>${esc(q)}</h3>\n    <p>${esc(a)}</p>`).join("\n")
     body,
     jsonLd,
     alt: altCity(c),
+    noindex: !c.featured,
     image: ogUrl("fr", c.slug),
   });
 }
@@ -519,7 +598,7 @@ function cityPageAr(c, all) {
     <div><span class="cp-fig">${dec(ref.payback)}</span><span class="cp-unit">${ref.payback <= 10 ? "سنين" : "عام"} باش ترجع فلوسك (فاتورة ${REFERENCE_BILL} ${MAD_AR})</span></div>
   </section>
   <p class="cp-note">الإنتاج الشمسي ${esc(fi(name))} ${diffTxt}.</p>
-
+${localSection(c, all, "ar")}
   <section class="cp-section">
     <h2>شحال كتربح حسب فاتورة الضو ديالك</h2>
     <div class="cp-scroll">
@@ -589,7 +668,7 @@ ${faq.map(([q, a]) => `    <h3>${esc(q)}</h3>\n    <p>${esc(a)}</p>`).join("\n")
   return layout({
     title: `الطاقة الشمسية ${fi(name)}: شحال كتنتج البلاكات وشحال كتربح (${new Date().getUTCFullYear()}) | Wattu`,
     description: answer, canonical: url, depth: 3, body, jsonLd,
-    lang: "ar", alt: altCity(c), image: ogUrl("ar", c.slug),
+    lang: "ar", alt: altCity(c), image: ogUrl("ar", c.slug), noindex: !c.featured,
   });
 }
 
@@ -725,7 +804,7 @@ function cityPageEn(c, all) {
     <div><span class="cp-fig">${decEn(ref.payback)}</span><span class="cp-unit">years to pay back (${REFERENCE_BILL} MAD bill)</span></div>
   </section>
   <p class="cp-note">Solar output in ${esc(name)} is ${diffTxt}.</p>
-
+${localSection(c, all, "en")}
   <section class="cp-section">
     <h2>Payback by electricity bill</h2>
     <div class="cp-scroll">
@@ -795,7 +874,7 @@ ${faq.map(([q, a]) => `    <h3>${esc(q)}</h3>\n    <p>${esc(a)}</p>`).join("\n")
   return layout({
     title: `Solar panels in ${name}, Morocco: output, cost, payback (${new Date().getUTCFullYear()}) | Wattu`,
     description: answer, canonical: url, depth: 3, body, jsonLd,
-    lang: "en", alt: altCity(c), image: ogUrl("en", c.slug),
+    lang: "en", alt: altCity(c), image: ogUrl("en", c.slug), noindex: !c.featured,
   });
 }
 
@@ -864,6 +943,7 @@ ${sorted.map(c => { const p = refOf(c); return `        <tr><th scope="row"><a h
 }
 
 function sitemap(all, guideList, guideListAr = [], guideListEn = []) {
+  all = featured(all);   // the other city pages are noindex
   const urls = [`${SITE}/`, `${SITE}/villes/`, `${SITE}/guide/`, `${SITE}/pompage/`,
     ...guideList.map(g => `${SITE}/guide/${g.slug}/`), ...all.map(c => `${SITE}/ville/${c.slug}/`),
     `${SITE}/ar/`, `${SITE}/en/`, `${SITE}/zgh/`,
