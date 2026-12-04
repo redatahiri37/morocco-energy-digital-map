@@ -1,6 +1,6 @@
 // Engine tests: node solar/engine.test.mjs (no framework, no install).
 import engine from "./engine.js";
-const { CONFIG, PV, Tariff, ROI, Sizing, Quote } = engine;
+const { CONFIG, PV, Tariff, ROI, Sizing, Quote, WaterHeater } = engine;
 
 let failed = 0;
 const ok = (name, cond, detail = "") => {
@@ -80,6 +80,25 @@ ok("sizing passes the rise through", near(Sizing.options({ perKw, monthlyKwh: co
   ROI.compute({ pv: PV.scale(perKw, 3), monthlyConsumption: cons, capexMAD: 33000, exportAllowed: false, tariffRise: 0.04 }).npv));
 ok("a steeper rise never proposes a smaller best size", Sizing.options({ perKw, monthlyKwh: cons, tariffRise: 0.04 }).best.kw
   >= Sizing.options({ perKw, monthlyKwh: cons, tariffRise: 0 }).best.kw);
+
+// ── Solar water heater ────────────────────────────────────────────────
+const swhE = (bill) => WaterHeater.compute({ source: "electric", monthlyKwh: Tariff.kwhFromBill(bill) });
+ok("electric: never more than the heater's capped share, never more than the bill", [150, 300, 800, 2000].every(b => {
+  const r = swhE(b), k = Tariff.kwhFromBill(b);
+  return r.savedKwh <= k * 12 * CONFIG.ELECTRIC_HEATER_MAX_SHARE * CONFIG.SWH_SOLAR_FRACTION + 1e-6 && r.savedMAD <= Tariff.billFromKwh(k) * 12 + 1e-6;
+}));
+ok("electric: the heater's draw is capped for a big home", near(swhE(2000).savedKwh,
+  CONFIG.HOT_WATER_KWH_DAY * 365 / CONFIG.ELECTRIC_HEATER_EFF * CONFIG.SWH_SOLAR_FRACTION, 1e-6));
+ok("electric: payback = cost / savings, and the bill after is lower", near(swhE(800).paybackYr, CONFIG.SWH_COST_MAD / swhE(800).savedMAD)
+  && swhE(800).billAfterMAD < 800);
+const swhB = WaterHeater.compute({ source: "butane" });
+ok("butane: bottles from the heat need", near(swhB.bottles, CONFIG.HOT_WATER_KWH_DAY * 365 / (CONFIG.BUTANE_KWH_PER_KG * CONFIG.BUTANE_HEATER_EFF) * CONFIG.SWH_SOLAR_FRACTION / 12, 1e-9));
+ok("butane: the subsidy lengthens the payback", swhB.paybackYr > swhB.paybackUnsubsidisedYr
+  && near(swhB.paybackYr / swhB.paybackUnsubsidisedYr, CONFIG.BUTANE_BOTTLE_UNSUBSIDISED_MAD / CONFIG.BUTANE_BOTTLE_MAD));
+ok("other sources: nothing to compute", WaterHeater.compute({ source: "solar", monthlyKwh: 300 }) === null);
+const { PUMP_CONFIG } = await import("./pumping.js").then(m => m.default ?? m);
+ok("butane prices match the pumping engine", CONFIG.BUTANE_BOTTLE_MAD === PUMP_CONFIG.BUTANE_BOTTLE_MAD
+  && CONFIG.BUTANE_BOTTLE_UNSUBSIDISED_MAD === PUMP_CONFIG.BUTANE_BOTTLE_UNSUBSIDISED_MAD && CONFIG.BUTANE_BOTTLE_KG === PUMP_CONFIG.BUTANE_BOTTLE_KG);
 
 // ── Quote ─────────────────────────────────────────────────────────────
 ok("quote levels", Quote.check({ kw: 3, priceMAD: 21000 }).level === "low" && Quote.check({ kw: 3, priceMAD: 33000 }).level === "fair"

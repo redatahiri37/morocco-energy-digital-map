@@ -179,12 +179,13 @@ the low-voltage decree it calls pending passed as Law 82-21).
   was already `CONFIG.TARIFF_INFLATION_YR`), so the city pages and the
   chat are unchanged. It moves the curve and the suggested size; at a
   given size the payback (year one, today's prices) does not move.
-- **Solar water heater tip** — when most of a home's hot water comes from
-  an electric heater or butane, say that a solar water heater may pay
-  back sooner than extra panels. Why: PROMASOL targets 3 million m² of
-  solar water heaters by 2030 (ch. 5); the butane price has been frozen
-  for 20+ years under a subsidy due to be phased out. Needs a current
-  solar water heater price and the butane bottle price before shipping.
+- ~~**Solar water heater tip**~~ — *done 2026-12-04:* « Et l'eau chaude ? »
+  card (électricité / butane / déjà solaire), `WaterHeater` in
+  `solar/engine.js`. Electric: the kWh saved come off the ONEE bill
+  through the tranches (≈ 5 years' payback on a 500 MAD bill, sooner than
+  the panels). Butane at 50 MAD: ≈ 20 years, longer than the heater
+  lasts; ≈ 8 years without the subsidy. Price 12,000 MAD for 200 L
+  (8,500–18,000: lechantier.ma, sba.ma), to re-check from an installer.
 - **Farmer mode (solar pumping)** — a third profile for irrigation: pump
   kW, hours a day, irrigation months, butane/diesel replaced. Why: the
   review cites subsidised solar pumping for plots under 5 ha and an AMEE

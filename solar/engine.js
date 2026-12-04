@@ -11,6 +11,7 @@
  *   Finance  loan payment
  *   Sizing   the two sizes worth proposing, the verdict, the break-even
  *   Quote    an installer's quote against the market range
+ *   WaterHeater  a solar water heater against an electric or butane one
  *   inMorocco
  *
  * Plain script, no import or export: in the page its names are globals
@@ -128,6 +129,35 @@ const CONFIG = {
   COST_LOW_MAD_PER_WC: 8,
   COST_FAIR_MAD_PER_WC: 12,
   COST_HIGH_MAD_PER_WC: 15,
+
+  // Solar water heater (« chauffe-eau solaire », CES): the tip shown when
+  // the home heats its water with electricity or butane. Assumptions for a
+  // household of four with a 200 L system, each one an order of magnitude:
+  //   - hot water: 160 L a day heated by ~27 °C ≈ 5 kWh of heat a day;
+  //   - an electric tank delivers 85 % of what it draws (standing losses);
+  //     its share of the home's consumption is capped at 40 %, so a small
+  //     bill is not assumed to be mostly hot water;
+  //   - a butane heater (« chauffe-bain ») turns 75 % of the gas into hot
+  //     water; butane holds 12.7 kWh per kg (lower heating value);
+  //   - the solar heater covers 75 % of the year's need (sunny Morocco,
+  //     electric or gas back-up for the rest).
+  // Installed price of a 200 L system: 9,500–18,000 MAD for the kit
+  // (lechantier.ma) and 8,500–15,000 MAD installed (sba.ma), late 2026.
+  // Butane: the same 12 kg bottle at 50 MAD, ≈ 128 MAD without the subsidy,
+  // as pumping.js › PUMP_CONFIG (Médias24, Le Desk).
+  SWH_COST_MAD: 12000,
+  SWH_COST_LOW_MAD: 8500,
+  SWH_COST_HIGH_MAD: 18000,
+  SWH_LIFETIME_YR: 15,
+  SWH_SOLAR_FRACTION: 0.75,
+  HOT_WATER_KWH_DAY: 5,
+  ELECTRIC_HEATER_EFF: 0.85,
+  ELECTRIC_HEATER_MAX_SHARE: 0.4,
+  BUTANE_HEATER_EFF: 0.75,
+  BUTANE_KWH_PER_KG: 12.7,
+  BUTANE_BOTTLE_KG: 12,
+  BUTANE_BOTTLE_MAD: 50,
+  BUTANE_BOTTLE_UNSUBSIDISED_MAD: 128,
 
   // Sizes the simulator proposes: MIN to MAX kWc in SIZE_STEP_KW steps.
   SIZE_MIN_KW: 1, SIZE_MAX_KW: 10, SIZE_STEP_KW: 0.5,
@@ -449,6 +479,51 @@ const Quote = {
   },
 };
 
+// ── WaterHeater ────────────────────────────────────
+// What a solar water heater saves a home that heats its water with
+// electricity or butane (assumptions: CONFIG.SWH_* and above it).
+//   electric  the kWh it no longer draws come off the ONEE bill, month by
+//             month, through Tariff.saved: a home brought down a tranche
+//             saves more than the kWh it replaces.
+//   butane    bottles no longer bought, at today's subsidised price and at
+//             the unsubsidised one.
+// Returns null for any other source.
+const WaterHeater = {
+  compute({ source, monthlyKwh, costMAD = CONFIG.SWH_COST_MAD }) {
+    const C = CONFIG;
+    const heatMonth = C.HOT_WATER_KWH_DAY * 365 / 12;   // kWh of heat a month
+    if (source === "electric") {
+      let savedMAD = 0, savedKwh = 0;
+      const consMonths = Tariff.months(monthlyKwh);
+      consMonths.forEach(cons => {
+        const heater = Math.min(heatMonth / C.ELECTRIC_HEATER_EFF, cons * C.ELECTRIC_HEATER_MAX_SHARE);
+        const kwh = heater * C.SWH_SOLAR_FRACTION;
+        savedKwh += kwh;
+        savedMAD += Tariff.saved(cons, kwh);
+      });
+      const kwhMonth = savedKwh / 12;
+      return {
+        source, costMAD, savedMAD, savedKwh,
+        paybackYr: savedMAD > 0 ? costMAD / savedMAD : Infinity,
+        // The bill once the solar heater is in: what to simulate the panels on.
+        billAfterMAD: Tariff.billFromKwh(Math.max(0, monthlyKwh - kwhMonth)),
+      };
+    }
+    if (source === "butane") {
+      const kg = heatMonth * 12 / (C.BUTANE_KWH_PER_KG * C.BUTANE_HEATER_EFF) * C.SWH_SOLAR_FRACTION;
+      const bottles = kg / C.BUTANE_BOTTLE_KG;
+      const savedMAD = bottles * C.BUTANE_BOTTLE_MAD;
+      const savedUnsubsidisedMAD = bottles * C.BUTANE_BOTTLE_UNSUBSIDISED_MAD;
+      return {
+        source, costMAD, bottles, savedMAD, savedUnsubsidisedMAD,
+        paybackYr: costMAD / savedMAD,
+        paybackUnsubsidisedYr: costMAD / savedUnsubsidisedMAD,
+      };
+    }
+    return null;
+  },
+};
+
 // Morocco, Southern Provinces included.
 function inMorocco(lat, lon) {
   return Number.isFinite(lat) && Number.isFinite(lon) &&
@@ -456,5 +531,5 @@ function inMorocco(lat, lon) {
 }
 
 if (typeof module === "object" && module.exports) {
-  module.exports = { CONFIG, PV, Tariff, ROI, Finance, Sizing, Quote, inMorocco };
+  module.exports = { CONFIG, PV, Tariff, ROI, Finance, Sizing, Quote, WaterHeater, inMorocco };
 }

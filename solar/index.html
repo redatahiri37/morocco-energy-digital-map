@@ -454,6 +454,23 @@
           </div>
         </div>
 
+        <!-- « Et l'eau chaude ? »: a solar water heater against the home's
+             electric or butane one (engine.js › WaterHeater) -->
+        <div class="quote-card swh-card" data-depth="water">
+          <p class="w-kicker">Et l'eau chaude&nbsp;?</p>
+          <p class="quote-intro" id="swh-label">Comment chauffez-vous l'eau chez vous&nbsp;? Un chauffe-eau solaire est parfois un meilleur premier pas que des panneaux.</p>
+          <div class="swh-choices" role="group" aria-labelledby="swh-label">
+            <button type="button" class="swh-chip" data-swh="electric" aria-pressed="false">Électricité</button>
+            <button type="button" class="swh-chip" data-swh="butane" aria-pressed="false">Gaz butane</button>
+            <button type="button" class="swh-chip" data-swh="solar" aria-pressed="false">Déjà au solaire</button>
+          </div>
+          <div class="quote-result" id="swh-result" aria-live="polite" hidden>
+            <p class="quote-verdict" id="swh-verdict"></p>
+            <p id="swh-detail"></p>
+            <p class="swh-note">Ordre de grandeur, pas un devis.<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Foyer de quatre personnes, 160&nbsp;L d'eau chaude par jour. Chauffe-eau solaire de 200&nbsp;L à environ 12&nbsp;000&nbsp;MAD posé (8&nbsp;500 à 18&nbsp;000 selon la marque et la pose), qui couvre 75&nbsp;% des besoins de l'année. Butane&nbsp;: bouteille de 12&nbsp;kg à 50&nbsp;MAD, environ 128&nbsp;MAD sans la subvention.</span></button></p>
+          </div>
+        </div>
+
         <!-- Selection method, scores and sources: solar/INSTALLERS.md -->
         <div class="installers-card" data-depth="installers">
           <p class="w-kicker">Trouver un installateur</p>
