@@ -1730,6 +1730,9 @@ for (const c of cities) {
   slugs.add(c.slug);
   if (!inMorocco(c.lat, c.lon)) throw new Error(`${c.name} is outside Morocco: ${c.lat},${c.lon}`);
   if (!c.name_ar || !c.region_ar || !c.name_en) throw new Error(`${c.name}: name_ar, region_ar and name_en are required`);
+  // An indexed city page without its own content is a near-duplicate again.
+  if (c.featured && !LOCAL[c.slug]) throw new Error(`${c.name}: featured, but no local content in LOCAL (fr, ar, en, src)`);
+  if (LOCAL[c.slug] && !["fr", "ar", "en", "src"].every(k => LOCAL[c.slug][k])) throw new Error(`${c.name}: LOCAL needs fr, ar, en and src`);
 }
 
 if (offline) console.warn("OFFLINE: approximate yields, every page is noindex. Do not deploy this output.");
