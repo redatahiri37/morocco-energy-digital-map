@@ -47,9 +47,11 @@ handoff below). No open correction issue left.
 
 ## Session handoff — 2026-11-09 (map: one Moroccan plant list)
 - This map's docs/data/morocco/power-plants.geojson is the reference; the
-  older morocco-grid repo (42 plants, never deployed) had wrong points
-  (Taza 203 km, Idriss I 74 km, Tahaddart 51 km, Akhfennir 144 km) and
-  plants that don't exist (Nador West Med coal, Hassan II "STEP").
+  older morocco-grid repo (42 plants, never deployed; README points here
+  since morocco-grid#8, repo to archive) had wrong points (Hassan I dam
+  181 km, Akhfennir 139 km, Idriss I 73 km, Tahaddart 42 km), Taza at
+  150 MW, and plants that don't exist (Nador West Med coal, Hassan II
+  "STEP"). The Taza point 200 km off, near Ouezzane, was this map's own.
 - Ported 11 plants, each checked against two sources (WRI, OSM, Wikipedia
   fr list of wind farms, en/fr articles): Akhfennir 197.1, Amogdoul 60,
   Foum El Oued 50, Haouma 50, Khalladi 120, Tanger I 140, Midelt 210
