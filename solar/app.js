@@ -47,6 +47,7 @@ const I18N = {
     cityName: "name",
     roofCityHint: (city) => `Vous avez choisi une ville, pas une adresse\u00a0: zoomez jusqu'à votre maison, puis « Dessiner mon toit » et cliquez sur ses coins. D'ici là, les chiffres valent pour le centre de ${city}.`,
     searching: "Recherche…", estimate: "Estimer",
+    quickNoCity: "Choisissez votre ville.", quickNoBill: "Entrez le montant de l'électricité sur votre facture, en dirhams.",
     roofSearching: "Recherche du bâtiment sur OpenStreetMap…",
     roofNone: "Aucun bâtiment trouvé à cette adresse sur OpenStreetMap. Cliquez sur « Dessiner mon toit » et placez les coins de votre toit sur la carte.",
     roofDrawHint: "Cliquez sur chaque coin de votre toit, puis « Terminer ».",
@@ -114,6 +115,7 @@ const I18N = {
     cityName: "name_ar",
     roofCityHint: (city) => `ختاريتي مدينة، ماشي عنوان: قرّب الخريطة حتى لدارك، ومن بعد « رسم السطح ديالي » وكليكي على الزوايا ديالو. حتى لداك الساعة، الأرقام كتخص وسط ${city}.`,
     searching: "كنقلبو…", estimate: "حسب",
+    quickNoCity: "ختار المدينة ديالك.", quickNoBill: "كتب ثمن الضو اللي فالفاتورة ديالك، بالدرهم.",
     roofSearching: "كنقلبو على الدار فـ OpenStreetMap…",
     roofNone: "ما لقينا حتى دار فهاد العنوان فـ OpenStreetMap. كليكي على « رسم السطح ديالي » وحط الزوايا ديال السطح على الخريطة.",
     roofDrawHint: "كليكي على كل زاوية من السطح ديالك، ومن بعد « ساليت ».",
@@ -183,6 +185,7 @@ const I18N = {
     cityName: "name",
     roofCityHint: (city) => `ⵜⵙⵜⵉⴷ ⵜⴰⵎⴷⵉⵏⵜ, ⵓⵔ ⵜⴳⵉ ⵜⴰⵏⵙⴰ: ⵙⵎⵖⵔ ⵜⴰⴽⴰⵕⴹⴰ ⴰⵔ ⵜⴰⴷⴷⴰⵔⵜ ⵏⵏⴽ, ⵙ ⴷⴰⵔⵜ « ⵙⵓⵏⵖ ⴰⵙⵇⵇⵓⴼ ⵉⵏⵓ » ⴷ ⴽⵍⵉⴽⵉ ⵅⴼ ⵜⵉⵖⵎⵔⵉⵏ ⵏⵏⵙ. ⴰⵔ ⴷⵉⵖ, ⵉⵎⴹⴰⵏⵏ ⵉ ⵜⵏⵎⵎⴰⵙⵜ ⵏ ${city}.`,
     searching: "ⴰⵔ ⵏⵔⵣⵣⵓ…", estimate: "ⵙⵙⵉⴹⵏ",
+    quickNoCity: "ⵙⵜⵉ ⵜⴰⵎⴷⵉⵏⵜ ⵏⵏⴽ.", quickNoBill: "ⵜⴰⴼⴰⴽⵜⵓⵔⵜ ⵏ ⵜⴼⴰⵡⵜ ⵏⵏⴽ, ⵙ ⴷⴷⵔⵀⵎ.",
     roofSearching: "ⴰⵔ ⵏⵔⵣⵣⵓ ⵅⴼ ⵜⴷⴷⴰⵔⵜ ⴳ OpenStreetMap…",
     roofNone: "ⵓⵔ ⵏⵓⴼⵉ ⵜⴰⴷⴷⴰⵔⵜ ⴳ ⵜⵏⵙⴰ ⴰⴷ ⴳ OpenStreetMap. ⴽⵍⵉⴽⵉ ⵅⴼ « ⵙⵓⵏⵖ ⴰⵙⵇⵇⵓⴼ ⵉⵏⵓ » ⵜⴳⴷ ⵜⵉⵖⵎⵔⵉⵏ ⵏ ⵓⵙⵇⵇⵓⴼ ⴳ ⵜⴽⴰⵕⴹⴰ.",
     roofDrawHint: "ⴽⵍⵉⴽⵉ ⵅⴼ ⴽⵓ ⵜⵉⵖⵎⵔⵜ ⵏ ⵓⵙⵇⵇⵓⴼ ⵏⵏⴽ, ⵙ ⴷⴰⵔⵜ « ⵉⴽⵎⵍ ».",
@@ -250,6 +253,7 @@ const I18N = {
     cityName: "name_en",
     roofCityHint: (city) => `You picked a city, not an address: zoom in to your house, then “Draw my roof” and click its corners. Until then, the figures are for central ${city}.`,
     searching: "Searching…", estimate: "Estimate",
+    quickNoCity: "Pick your city.", quickNoBill: "Enter the electricity amount on your bill, in dirhams.",
     roofSearching: "Looking for the building on OpenStreetMap…",
     roofNone: "No building found at this address on OpenStreetMap. Click “Draw my roof” and place your roof's corners on the map.",
     roofDrawHint: "Click each corner of your roof, then “Done”.",
@@ -1035,6 +1039,8 @@ const State = {
 };
 
 const $ = (id) => document.getElementById(id);
+// Picked as a city, not an address: its centre is nobody's roof.
+const isCityCentre = (loc) => loc.src === "city" || loc.src === "quick";
 
 const UI = {
   init() {
@@ -1045,14 +1051,26 @@ const UI = {
     });
     $("address-input").addEventListener("input", () => Analytics.once("address_input", "address_input"));
 
+    // City and bill first: a chip or the list picks the city, the form
+    // sends both. The address form below it is the optional, roof-exact way.
     document.querySelectorAll(".chip").forEach(chip => {
       chip.addEventListener("click", () => {
-        const lat = parseFloat(chip.dataset.lat);
-        const lon = parseFloat(chip.dataset.lon);
-        State.candidates = [];
-        this.setLocationAndGo({ lat, lon, label: chip.dataset.label, src: "chip" });
+        this.pickQuickCity({ lat: parseFloat(chip.dataset.lat), lon: parseFloat(chip.dataset.lon), label: chip.dataset.label }, chip);
       });
     });
+    $("quick-city-other").addEventListener("change", (e) => {
+      const c = this._cityList && this._cityList[e.target.value];
+      this.pickQuickCity(c ? { lat: c.lat, lon: c.lon, label: c.name } : null, null);
+    });
+    $("quick-bill").addEventListener("input", () => {
+      Analytics.once("param_change:quick_bill", "param_change", { field: "quick_bill" });
+      $("quick-error").hidden = true;
+    });
+    $("quick-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.handleQuickSubmit();
+    });
+    this.loadCities();
 
     // Step 2 params
     const recalcSoon = debounce(() => this.recalc(), 300);
@@ -1078,7 +1096,7 @@ const UI = {
         Analytics.track("roof", { src: "drawn" });
         // A city picked from the list stood in for the address: the roof
         // now says where the house is, so production is fetched there.
-        if (State.location.src === "city") {
+        if (isCityCentre(State.location)) {
           const o = Roof.origin(pts);
           State.location = { ...State.location, lat: o.lat, lon: o.lon };
           $("coords-label").textContent = coordsText(o.lat, o.lon);
@@ -1387,9 +1405,17 @@ const UI = {
   // The list is the city pages' own (data/cities.json); if it cannot be
   // read, the offline fallback cities do.
   async showCityFallback() {
-    const box = $("city-fallback"), select = $("city-select");
-    box.hidden = false;
-    if (this._cityList) return;
+    $("city-fallback").hidden = false;
+    await this.loadCities();
+  },
+
+  // Fills both city lists: the landing's (« Votre ville… ») and the
+  // fallback shown when an address is not found. Loaded once.
+  loadCities() {
+    this._citiesLoading ??= this._loadCities();
+    return this._citiesLoading;
+  },
+  async _loadCities() {
     let list;
     try {
       // From the site root: /ar/ and /en/ load the same file.
@@ -1401,12 +1427,51 @@ const UI = {
     }
     list = list.filter(c => inMorocco(c.lat, c.lon)).sort((a, b) => a.name.localeCompare(b.name, LANG));
     this._cityList = list;
-    list.forEach((c, i) => {
-      const o = document.createElement("option");
-      o.value = String(i);
-      o.textContent = c.name;
-      select.appendChild(o);
-    });
+    for (const select of [$("city-select"), $("quick-city-other")]) {
+      list.forEach((c, i) => {
+        const o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = c.name;
+        select.appendChild(o);
+      });
+    }
+  },
+
+  pickQuickCity(city, chip) {
+    this._quickCity = city;
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+    if (chip) $("quick-city-other").value = "";
+    $("quick-error").hidden = true;
+    if (city && !$("quick-bill").value) $("quick-bill").focus();   // next field
+  },
+
+  // The bill typed on the landing, or null. The bill slider clamps it.
+  quickBill() {
+    const v = parseFloat($("quick-bill").value);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  },
+
+  applyQuickBill() {
+    const v = this.quickBill();
+    if (v === null) return;
+    $("bill").value = String(v);
+    State.params.bill = parseFloat($("bill").value);
+    State.billTouched = true;
+    this.syncBillPresets();
+    this.renderParamLabels();
+  },
+
+  handleQuickSubmit() {
+    const city = this._quickCity, bill = this.quickBill();
+    if (!city || bill === null) {
+      const el = $("quick-error");
+      el.textContent = city ? STR.quickNoBill : STR.quickNoCity;
+      el.hidden = false;
+      (city ? $("quick-bill") : document.querySelector(".chip")).focus();
+      return;
+    }
+    State.candidates = [];
+    this.setLocationAndGo({ ...city, src: "quick" });
   },
 
   // Other matches for the typed address, shown in step 2 so a visitor sent
@@ -1466,6 +1531,7 @@ const UI = {
       lon: Analytics.coarse(loc.lon),
     });
     const fromLanding = $("step1").classList.contains("active");
+    if (fromLanding) this.applyQuickBill();   // typed on the landing, whatever the route
     State.location = loc;
     this.renderAlternatives(loc);
     State.heroAnimated = false;   // replay the count-up for a new address
@@ -1481,7 +1547,7 @@ const UI = {
     State.roof = null;
     // A new building: its own height, or the default (a shared link keeps its own).
     View3D.storeys = loc.src === "link" ? Copro.linkStoreys : null;
-    if (loc.src === "city") {
+    if (isCityCentre(loc)) {
       // A city centre is nobody's roof: no building lookup, the visitor
       // finds the house and draws it.
       MapView.set(loc.lat, loc.lon, loc.label, 15);
