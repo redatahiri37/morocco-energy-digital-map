@@ -23,14 +23,15 @@
 <body class="pump-page">
 
 <header class="topbar">
-  <a class="w-brand" href="../" aria-label="Wattu Solaire — simulateur">
+  <a class="w-brand" href="../" aria-label="Wattu Solaire — simulateur" data-i18n-aria="aria_brand">
     <img class="w-mark" src="../mark.svg" alt="" width="26" height="26">
     <span class="w-word">wattu</span>
     <span class="w-product" data-i18n="product">Pompage</span>
   </a>
-  <nav class="topnav pump-langs" aria-label="Langue">
+  <nav class="topnav pump-langs" aria-label="Langue" data-i18n-aria="aria_lang">
     <button type="button" class="pump-lang" data-lang="fr" lang="fr" aria-pressed="true">FR</button>
     <button type="button" class="pump-lang" data-lang="ar" lang="ar" aria-pressed="false">الدارجة</button>
+    <button type="button" class="pump-lang" data-lang="en" lang="en" aria-pressed="false">EN</button>
   </nav>
 </header>
 
@@ -60,15 +61,15 @@
       <legend><span class="q-n">2</span><span data-i18n="q2">Qu'est-ce que vous arrosez ?</span></legend>
 
       <div id="mode-crop">
-        <div class="chips" id="crop-chips" role="group" aria-label="Culture"></div>
+        <div class="chips" id="crop-chips" role="group" aria-label="Culture" data-i18n-aria="aria_crop"></div>
 
         <div class="field">
           <label for="ha" data-i18n="ha_label">Surface arrosée</label>
           <div class="stepper">
-            <button type="button" class="stp" data-for="ha" data-step="-0.5" aria-label="moins">−</button>
+            <button type="button" class="stp" data-for="ha" data-step="-0.5" aria-label="moins" data-i18n-aria="aria_less">−</button>
             <input id="ha" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" value="2">
             <span class="unit" data-i18n="ha_unit">hectares</span>
-            <button type="button" class="stp" data-for="ha" data-step="0.5" aria-label="plus">+</button>
+            <button type="button" class="stp" data-for="ha" data-step="0.5" aria-label="plus" data-i18n-aria="aria_more">+</button>
           </div>
         </div>
 
@@ -89,10 +90,10 @@
         <div class="field">
           <label for="m3" data-i18n="m3_label">Eau pompée par jour en plein été</label>
           <div class="stepper">
-            <button type="button" class="stp" data-for="m3" data-step="-5" aria-label="moins">−</button>
+            <button type="button" class="stp" data-for="m3" data-step="-5" aria-label="moins" data-i18n-aria="aria_less">−</button>
             <input id="m3" type="number" inputmode="decimal" min="1" max="5000" step="1" value="50">
             <span class="unit" data-i18n="m3_unit">m³ / jour</span>
-            <button type="button" class="stp" data-for="m3" data-step="5" aria-label="plus">+</button>
+            <button type="button" class="stp" data-for="m3" data-step="5" aria-label="plus" data-i18n-aria="aria_more">+</button>
           </div>
           <p class="q-hint" data-i18n="m3_hint">Un repère : votre pompe actuelle débite tant de m³ par heure, multiplié par les heures où elle tourne.</p>
         </div>
@@ -110,10 +111,10 @@
       <div class="field">
         <label for="depth" data-i18n="depth_label">À quelle profondeur est l'eau quand la pompe tourne ?</label>
         <div class="stepper">
-          <button type="button" class="stp" data-for="depth" data-step="-5" aria-label="moins">−</button>
+          <button type="button" class="stp" data-for="depth" data-step="-5" aria-label="moins" data-i18n-aria="aria_less">−</button>
           <input id="depth" type="number" inputmode="decimal" min="1" max="400" step="1" value="40">
           <span class="unit" data-i18n="m_unit">mètres</span>
-          <button type="button" class="stp" data-for="depth" data-step="5" aria-label="plus">+</button>
+          <button type="button" class="stp" data-for="depth" data-step="5" aria-label="plus" data-i18n-aria="aria_more">+</button>
         </div>
         <p class="q-hint" data-i18n="depth_hint">Si vous pompez dans un oued ou un bassin, mettez 2 m.</p>
       </div>
@@ -188,7 +189,7 @@
     <div class="card">
       <h3 data-i18n="chart_title">L'eau, mois par mois</h3>
       <p class="q-hint" data-i18n="chart_sub">Barres : l'eau dont votre champ a besoin. Ligne : ce que les panneaux peuvent pomper.</p>
-      <div class="chart-box"><canvas id="chart" aria-label="Besoin en eau et pompage solaire par mois" role="img"></canvas></div>
+      <div class="chart-box"><canvas id="chart" aria-label="Besoin en eau et pompage solaire par mois" data-i18n-aria="aria_chart" role="img"></canvas></div>
     </div>
 
     <div class="card water">

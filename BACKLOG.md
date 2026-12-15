@@ -162,6 +162,78 @@ Last reshuffle: **2026-04-19**.
   entry in `countries.config.js`. Same schema. Primary sources: EETC,
   NREA, GEM, Datacentermap EG.
 
+## 🔵 Later — from the IEA reports (added 2026-11-14)
+
+Source: `editorial-system/Energy_Policies_beyond_IEA_Countries_Morocco.pdf`
+(IEA, *Morocco 2019 Review*) and `editorial-system/EnergyandAI.pdf` (IEA,
+*Energy and AI*). The Morocco review is from 2019: use it for how the
+system works, and check every figure against a current source before it
+ships (tariffs have changed, the Algeria gas pipeline closed in 2021, and
+the low-voltage decree it calls pending passed as Law 82-21).
+
+### solar.wattu.org (estimator)
+
+- ~~**Electricity-price rise option**~~ — *done 2026-11-17:* 0 / 2 / 4 %
+  a year chips on the 25-year gains card (`.rise-chip`, URL `t=`),
+  `tariffRise` in `ROI.compute` and `Sizing`. 2 % stays the default (it
+  was already `CONFIG.TARIFF_INFLATION_YR`), so the city pages and the
+  chat are unchanged. It moves the curve and the suggested size; at a
+  given size the payback (year one, today's prices) does not move.
+- ~~**Solar water heater tip**~~ — *done 2026-12-04:* « Et l'eau chaude ? »
+  card (électricité / butane / déjà solaire), `WaterHeater` in
+  `solar/engine.js`. Electric: the kWh saved come off the ONEE bill
+  through the tranches (≈ 5 years' payback on a 500 MAD bill, sooner than
+  the panels). Butane at 50 MAD: ≈ 20 years, longer than the heater
+  lasts; ≈ 8 years without the subsidy. Price 12,000 MAD for 200 L
+  (8,500–18,000: lechantier.ma, sba.ma), to re-check from an installer.
+- ~~**Farmer mode (solar pumping)**~~ — done: `/pompage/` already is
+  this (crop or own volume, well depth, butane/diesel/ONEE replaced, FDA
+  grant), in French and Darija. Added English on 2026-12-15, linked from
+  the English estimator. The FDA grant terms (30 %, 30,000 MAD cap) date
+  from the 2024 programme: re-check with a DPA before relying on them.
+- ~~**"Use more at midday" advice**~~ — done 2026-12-15: the « Faites
+  tourner à midi » card. It shows the share of production used at home
+  and what a kWh is worth against the surplus (lost, or sold at 0.18 MAD
+  up to 20 %). Appliance chips (washer, electric water heater, pool pump)
+  replace the slider; `LoadShift` in `engine.js` raises the daytime share
+  by the kWh moved. Advice only: the main estimate is unchanged. The kWh
+  per appliance are assumptions (`CONFIG.LOAD_SHIFT_*`).
+- **Summer cooling message** — demand peaks in summer with air
+  conditioning, when panels produce the most (review ch. 1 and
+  ch. 7). Use it in the hero copy or the monthly chart caption.
+- **Green credit lines in the financing comparison** — add MorSEFF-type
+  green loans (the review names Banque Populaire and BMCE, ch. 4, Box 4.2)
+  if a current retail product and rate can be found.
+- **"Cut waste first" step** — an optional checklist (LED, AC setpoint,
+  water heater timer) before sizing, so the system isn't sized for
+  consumption the user is about to cut. Why: the review calls energy
+  efficiency the policy area facing the biggest implementation problems
+  (ch. 1).
+
+### energy.wattu.org (map + editorial)
+
+- **Industrial "super-peak" demand response** — tag the industrial sites
+  on the map that take ONEE's super-peak tariff (they drop off the
+  high-voltage grid during evening peaks in exchange for cheaper off-peak
+  power; review ch. 4, "Industry"). Direct evidence for thesis
+  sub-claim 3. Needs a current list of sites; the review gives none.
+- **Flexibility layer** — group pumped storage, solar-thermal plants with
+  storage and the Spain/Portugal links under one "flexibility" toggle,
+  with the review's 15 %-variable-renewables-by-2030 figure updated to a
+  current source.
+- **Data-centre grid-delay context in Site check** — add a line to the
+  on-click Site check: the IEA estimates ~20 % of planned data-centre
+  projects worldwide risk grid delays, and new transmission takes 4–8
+  years (*Energy and AI*, executive summary). Supports "build where the
+  grid already is", which is what Site check answers.
+- **Counter-argument post** — *Energy and AI*: in emerging economies data
+  centres are only ~5 % of electricity demand growth to 2030; air
+  conditioning, motors and EVs grow more. Write the piece that faces this
+  head-on against the thesis ("compute load is the new industrial load").
+- **Energy–water notes** — add dry cooling (solar-thermal plants) and
+  renewable-powered desalination to the water layer's notes, from the
+  review's energy–water section.
+
 ## ⚪ Icebox — ideas to revisit
 
 - Live grid-frequency readout from ENTSO-E (ES adjacent zone as proxy).

@@ -11,6 +11,7 @@
  *   Finance  loan payment
  *   Sizing   the two sizes worth proposing, the verdict, the break-even
  *   Quote    an installer's quote against the market range
+ *   WaterHeater  a solar water heater against an electric or butane one
  *   inMorocco
  *
  * Plain script, no import or export: in the page its names are globals
@@ -59,7 +60,15 @@ const CONFIG = {
 
   // Financial
   DEGRADATION_PCT_YR: 0.005,   // 0.5%/yr module degradation
-  TARIFF_INFLATION_YR: 0.02,   // assume 2%/yr tariff drift
+  // Yearly rise in ONEE prices, in the 25-year cashflow and NPV only (the
+  // payback is year one, at today's prices). The visitor can pick one of
+  // TARIFF_RISE_OPTIONS; TARIFF_INFLATION_YR is the default. Household
+  // tariffs are still below what the power costs to produce, and power
+  // cross-subsidises water inside ONEE (IEA, Energy Policies Beyond IEA
+  // Countries: Morocco 2019, ch. 2 and 4): a rise is likelier than a fall,
+  // but its size is a guess, hence a choice rather than a figure.
+  TARIFF_INFLATION_YR: 0.02,
+  TARIFF_RISE_OPTIONS: [0, 0.02, 0.04],
   DISCOUNT_RATE: 0.05,         // for NPV
   LIFETIME_YR: 25,
   OPEX_PCT_CAPEX_YR: 0.01,     // 1%/yr O&M as % of capex
@@ -121,6 +130,49 @@ const CONFIG = {
   COST_FAIR_MAD_PER_WC: 12,
   COST_HIGH_MAD_PER_WC: 15,
 
+  // Solar water heater (« chauffe-eau solaire », CES): the tip shown when
+  // the home heats its water with electricity or butane. Assumptions for a
+  // household of four with a 200 L system, each one an order of magnitude:
+  //   - hot water: 160 L a day heated by ~27 °C ≈ 5 kWh of heat a day;
+  //   - an electric tank delivers 85 % of what it draws (standing losses);
+  //     its share of the home's consumption is capped at 40 %, so a small
+  //     bill is not assumed to be mostly hot water;
+  //   - a butane heater (« chauffe-bain ») turns 75 % of the gas into hot
+  //     water; butane holds 12.7 kWh per kg (lower heating value);
+  //   - the solar heater covers 75 % of the year's need (sunny Morocco,
+  //     electric or gas back-up for the rest).
+  // Installed price of a 200 L system: 9,500–18,000 MAD for the kit
+  // (lechantier.ma) and 8,500–15,000 MAD installed (sba.ma), late 2026.
+  // Butane: the same 12 kg bottle at 50 MAD, ≈ 128 MAD without the subsidy,
+  // as pumping.js › PUMP_CONFIG (Médias24, Le Desk).
+  SWH_COST_MAD: 12000,
+  SWH_COST_LOW_MAD: 8500,
+  SWH_COST_HIGH_MAD: 18000,
+  SWH_LIFETIME_YR: 15,
+  SWH_SOLAR_FRACTION: 0.75,
+  HOT_WATER_KWH_DAY: 5,
+  ELECTRIC_HEATER_EFF: 0.85,
+  ELECTRIC_HEATER_MAX_SHARE: 0.4,
+  BUTANE_HEATER_EFF: 0.75,
+  BUTANE_KWH_PER_KG: 12.7,
+  BUTANE_BOTTLE_KG: 12,
+  BUTANE_BOTTLE_MAD: 50,
+  BUTANE_BOTTLE_UNSUBSIDISED_MAD: 128,
+
+  // « Faites tourner à midi »: kWh a day an appliance can move from the
+  // evening or the night to the hours the panels produce (LoadShift below).
+  // Assumptions, year averages, no Moroccan measurement:
+  //   washer  ≈ 1 kWh a wash (EU energy label, 7 kg, 40–60 °C), 4 a week;
+  //   pool    a 0.75 kW pump, ≈ 5 h a day over the year;
+  //   heater  the electric water heater (WaterHeater's figure), on a timer
+  //           at midday: 70 %, as a tank heated at noon still tops up at night.
+  LOAD_SHIFT_KWH_DAY: { washer: 0.6, pool: 4 },
+  LOAD_SHIFT_HEATER_SHARE: 0.7,
+  // The most of a home's use that can fall in daylight, whatever it moves.
+  LOAD_SHIFT_MAX_DAYTIME: 0.7,
+  // Below this, the card says moving load does little here (MAD a year).
+  LOAD_SHIFT_SMALL_GAIN_MAD: 100,
+
   // Sizes the simulator proposes: MIN to MAX kWc in SIZE_STEP_KW steps.
   SIZE_MIN_KW: 1, SIZE_MAX_KW: 10, SIZE_STEP_KW: 0.5,
 
@@ -156,7 +208,9 @@ const CONFIG = {
   selfConsumptionRatio(sizingRatio, profile) {
     // mixed: r=0.5 → 0.57, r=0.8 → 0.43, r=1 → 0.37, r=2 → 0.20
     if (!(sizingRatio > 0)) return 1;
-    const D = CONFIG.SELF_USE_PROFILES[profile] || CONFIG.SELF_USE_PROFILES[CONFIG.DEFAULT_PROFILE];
+    // A profile name, or a daytime share itself (LoadShift passes one).
+    const D = typeof profile === "number" ? profile
+      : CONFIG.SELF_USE_PROFILES[profile] || CONFIG.SELF_USE_PROFILES[CONFIG.DEFAULT_PROFILE];
     return Math.min(1, (D / sizingRatio) * (1 - Math.exp(-sizingRatio / D)));
   },
 };
@@ -279,7 +333,7 @@ const Tariff = {
 
 // ── ROI ────────────────────────────────────────────
 const ROI = {
-  compute({ pv, monthlyConsumption, capexMAD, exportAllowed, profile }) {
+  compute({ pv, monthlyConsumption, capexMAD, exportAllowed, profile, tariffRise = CONFIG.TARIFF_INFLATION_YR }) {
     // pv.monthlyKwh: production per month, kWh
     const annualPv = pv.annualKwh;
     const annualCons = monthlyConsumption * 12;
@@ -318,13 +372,13 @@ const ROI = {
     const netYear1 = annualSavingsMAD - opex;
     const paybackYr = netYear1 > 0 ? capexMAD / netYear1 : Infinity;
 
-    // 25-yr cashflow with degradation, tariff inflation, opex
+    // 25-yr cashflow with degradation, the yearly tariff rise, opex
     const cashflow = [];
     let cumulative = -capexMAD;
     cashflow.push({ year: 0, net: -capexMAD, cumulative });
     for (let y = 1; y <= CONFIG.LIFETIME_YR; y++) {
       const degrade = Math.pow(1 - CONFIG.DEGRADATION_PCT_YR, y - 1);
-      const inflate = Math.pow(1 + CONFIG.TARIFF_INFLATION_YR, y - 1);
+      const inflate = Math.pow(1 + tariffRise, y - 1);
       const revenue = annualSavingsMAD * degrade * inflate;
       const net = revenue - opex;
       cumulative += net;
@@ -374,14 +428,14 @@ const Finance = {
 // `best` is the simulator's, the city pages' and the chat's default.
 const Sizing = {
   // Every size with its figures: [{ kw, capex, pv, roi }], smallest first.
-  evaluate({ perKw, monthlyKwh, costPerWc = CONFIG.DEFAULT_COST_MAD_PER_WC, roofMaxKw = Infinity, profile, exportAllowed = false }) {
+  evaluate({ perKw, monthlyKwh, costPerWc = CONFIG.DEFAULT_COST_MAD_PER_WC, roofMaxKw = Infinity, profile, exportAllowed = false, tariffRise }) {
     const step = CONFIG.SIZE_STEP_KW;
     const max = Math.max(CONFIG.SIZE_MIN_KW, Math.min(CONFIG.SIZE_MAX_KW, Math.floor(roofMaxKw / step) * step));
     const out = [];
     for (let kw = CONFIG.SIZE_MIN_KW; kw <= max + 1e-9; kw += step) {
       const pv = PV.scale(perKw, kw);
       const capex = kw * 1000 * costPerWc;
-      out.push({ kw, capex, pv, roi: ROI.compute({ pv, monthlyConsumption: monthlyKwh, capexMAD: capex, exportAllowed, profile }) });
+      out.push({ kw, capex, pv, roi: ROI.compute({ pv, monthlyConsumption: monthlyKwh, capexMAD: capex, exportAllowed, profile, tariffRise }) });
     }
     return out;
   },
@@ -441,6 +495,89 @@ const Quote = {
   },
 };
 
+// ── WaterHeater ────────────────────────────────────
+// What a solar water heater saves a home that heats its water with
+// electricity or butane (assumptions: CONFIG.SWH_* and above it).
+//   electric  the kWh it no longer draws come off the ONEE bill, month by
+//             month, through Tariff.saved: a home brought down a tranche
+//             saves more than the kWh it replaces.
+//   butane    bottles no longer bought, at today's subsidised price and at
+//             the unsubsidised one.
+// Returns null for any other source.
+const WaterHeater = {
+  compute({ source, monthlyKwh, costMAD = CONFIG.SWH_COST_MAD }) {
+    const C = CONFIG;
+    const heatMonth = C.HOT_WATER_KWH_DAY * 365 / 12;   // kWh of heat a month
+    if (source === "electric") {
+      let savedMAD = 0, savedKwh = 0;
+      const consMonths = Tariff.months(monthlyKwh);
+      consMonths.forEach(cons => {
+        const heater = Math.min(heatMonth / C.ELECTRIC_HEATER_EFF, cons * C.ELECTRIC_HEATER_MAX_SHARE);
+        const kwh = heater * C.SWH_SOLAR_FRACTION;
+        savedKwh += kwh;
+        savedMAD += Tariff.saved(cons, kwh);
+      });
+      const kwhMonth = savedKwh / 12;
+      return {
+        source, costMAD, savedMAD, savedKwh,
+        paybackYr: savedMAD > 0 ? costMAD / savedMAD : Infinity,
+        // The bill once the solar heater is in: what to simulate the panels on.
+        billAfterMAD: Tariff.billFromKwh(Math.max(0, monthlyKwh - kwhMonth)),
+      };
+    }
+    if (source === "butane") {
+      const kg = heatMonth * 12 / (C.BUTANE_KWH_PER_KG * C.BUTANE_HEATER_EFF) * C.SWH_SOLAR_FRACTION;
+      const bottles = kg / C.BUTANE_BOTTLE_KG;
+      const savedMAD = bottles * C.BUTANE_BOTTLE_MAD;
+      const savedUnsubsidisedMAD = bottles * C.BUTANE_BOTTLE_UNSUBSIDISED_MAD;
+      return {
+        source, costMAD, bottles, savedMAD, savedUnsubsidisedMAD,
+        paybackYr: costMAD / savedMAD,
+        paybackUnsubsidisedYr: costMAD / savedUnsubsidisedMAD,
+      };
+    }
+    return null;
+  },
+};
+
+// ── Load shift ─────────────────────────────────────
+// « Faites tourner à midi »: running the washer, the water heater or the
+// pool pump while the panels produce. The kWh moved raise the daytime
+// share D of the self-consumption curve (CONFIG.selfConsumptionRatio) by
+// their share of the day's use, up to LOAD_SHIFT_MAX_DAYTIME; the rest of
+// the estimate is unchanged. It only pays where the panels have surplus.
+const LoadShift = {
+  APPLIANCES: ["washer", "heater", "pool"],
+  // kWh a day the appliance moves, for a home using `monthlyKwh`.
+  kwhDay(appliance, monthlyKwh) {
+    const C = CONFIG;
+    if (appliance === "heater") {
+      const heater = Math.min(C.HOT_WATER_KWH_DAY / C.ELECTRIC_HEATER_EFF, monthlyKwh * 12 / 365 * C.ELECTRIC_HEATER_MAX_SHARE);
+      return heater * C.LOAD_SHIFT_HEATER_SHARE;
+    }
+    return C.LOAD_SHIFT_KWH_DAY[appliance] || 0;
+  },
+  compute({ pv, monthlyConsumption, capexMAD, exportAllowed, profile, tariffRise, appliances = [] }) {
+    const C = CONFIG;
+    const dayKwh = Math.max(monthlyConsumption * 12 / 365, 1e-9);
+    const shiftedKwhDay = [...new Set(appliances)].reduce((a, k) => a + LoadShift.kwhDay(k, monthlyConsumption), 0);
+    const daytimeBefore = C.SELF_USE_PROFILES[profile] || C.SELF_USE_PROFILES[C.DEFAULT_PROFILE];
+    const daytimeAfter = Math.max(daytimeBefore, Math.min(C.LOAD_SHIFT_MAX_DAYTIME, daytimeBefore + shiftedKwhDay / dayKwh));
+    const args = { pv, monthlyConsumption, capexMAD, exportAllowed, tariffRise };
+    const before = ROI.compute({ ...args, profile });
+    const after = ROI.compute({ ...args, profile: daytimeAfter });
+    return {
+      shiftedKwhDay, daytimeBefore, daytimeAfter,
+      // share of the production used at home
+      selfRatioBefore: before.selfRatio, selfRatioAfter: after.selfRatio,
+      gainMAD: after.annualSavingsMAD - before.annualSavingsMAD,
+      paybackBefore: before.paybackYr, paybackAfter: after.paybackYr,
+      // MAD per kWh used at home, and per kWh sold (when allowed)
+      selfKwhValueMAD: before.selfKwhValueMAD,
+    };
+  },
+};
+
 // Morocco, Southern Provinces included.
 function inMorocco(lat, lon) {
   return Number.isFinite(lat) && Number.isFinite(lon) &&
@@ -448,5 +585,5 @@ function inMorocco(lat, lon) {
 }
 
 if (typeof module === "object" && module.exports) {
-  module.exports = { CONFIG, PV, Tariff, ROI, Finance, Sizing, Quote, inMorocco };
+  module.exports = { CONFIG, PV, Tariff, ROI, Finance, Sizing, Quote, WaterHeater, LoadShift, inMorocco };
 }

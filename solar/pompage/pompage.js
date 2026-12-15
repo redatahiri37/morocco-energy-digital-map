@@ -6,7 +6,7 @@
  * always answers: PV to the nearest-city yields, ET₀ to the farmer's own
  * volume (shaped by the PV months).
  *
- * French and Moroccan Arabic (Darija), switched in the page; the Darija is
+ * French, Moroccan Arabic (Darija) and English, switched in the page; the Darija is
  * a first draft awaiting a native speaker's review, like the Tamazight
  * simulator. Elements are built with textContent / createElement only.
  * The answer lives in the URL hash so it can be sent on WhatsApp.
@@ -23,7 +23,10 @@
   const I18N = {
     fr: {
       product: "Pompage",
-      u_dh: "DH", u_m: "m", u_m3: "m³", u_m3h: "m³/h", u_cv: "CV",
+      doc_title: "Pompage solaire agricole au Maroc — combien de panneaux, quel prix | Wattu",
+      u_dh: "DH", u_m: "m", u_m3: "m³", u_m3h: "m³/h", u_cv: "CV", u_wp: "Wc", u_kwp: "kWc",
+      aria_brand: "Wattu Solaire — simulateur", aria_lang: "Langue", aria_crop: "Culture", aria_less: "moins", aria_more: "plus",
+      aria_chart: "Besoin en eau et pompage solaire par mois",
       kicker: "Pompage solaire agricole",
       title: "Le soleil peut-il pomper l'eau de votre puits ?",
       lede: "Quatre questions sur votre champ et votre puits. Vous saurez combien de panneaux il faut, quelle pompe, le prix, et en combien d'années cela remplace le butane ou le gasoil.",
@@ -107,7 +110,10 @@
     },
     ar: {
       product: "الضخ بالشمس",
-      u_dh: "درهم", u_m: "متر", u_m3: "م³", u_m3h: "م³/ساعة", u_cv: "شوفو",
+      doc_title: "الضخ بالشمس للفلاحة فالمغرب — شحال من بلاكة، بشحال | Wattu",
+      u_dh: "درهم", u_m: "متر", u_m3: "م³", u_m3h: "م³/ساعة", u_cv: "شوفو", u_wp: "Wc", u_kwp: "kWc",
+      aria_brand: "Wattu — الحساب ديال الطاقة الشمسية", aria_lang: "اللغة", aria_crop: "الزريعة", aria_less: "نقص", aria_more: "زيد",
+      aria_chart: "الما لي خاص والضخ بالشمس، شهر بشهر",
       kicker: "الضخ بالطاقة الشمسية للفلاحة",
       title: "واش الشمس تقدر تجبد الما من البير ديالك؟",
       lede: "ربعة د الأسئلة على الفدان والبير ديالك. غادي تعرف شحال خاصك من بلاكة، أشمن بومبة، الثمن، وفشحال من عام غادي تعوض البوطة ولا الگازوال.",
@@ -189,15 +195,104 @@
       ],
       disclaimer: "تقدير بالمجان، ماشي دوفي. البلاصة ديالك كتمشي للسيرفور ديالنا غير مقربة (تقريبا 1 كلم)، وهو كيسول PVGIS (المفوضية الأوروبية).",
     },
+    en: {
+      product: "Pumping",
+      doc_title: "Solar water pumping for farms in Morocco — how many panels, what price | Wattu",
+      u_dh: "MAD", u_m: "m", u_m3: "m³", u_m3h: "m³/h", u_cv: "hp", u_wp: "Wp", u_kwp: "kWp",
+      aria_brand: "Wattu Solar — estimator", aria_lang: "Language", aria_crop: "Crop", aria_less: "less", aria_more: "more",
+      aria_chart: "Water need and solar pumping by month",
+      kicker: "Solar water pumping for farms",
+      title: "Can the sun pump the water from your well?",
+      lede: "Four questions about your field and your well. You will know how many panels you need, which pump, the price, and in how many years it pays for itself against butane or diesel.",
+      q1: "Where is your field?", geo: "Use my location", or: "or", city_label: "Nearest town",
+      city_pick: "Nearest town…", geo_wait: "Finding your location…",
+      geo_ok: "Your location (to about 1 km)", geo_fail: "Location not found: choose the nearest town.",
+      geo_out: "This location is not in Morocco: choose a town.", near: "Near {city}",
+      q2: "What do you irrigate?", ha_label: "Irrigated area", ha_unit: "hectares",
+      method_label: "How you irrigate", months_label: "The months you irrigate",
+      to_volume: "I already know how much water I pump", to_crop: "Work it out from my crop instead",
+      m3_label: "Water pumped per day in high summer", m3_unit: "m³ / day",
+      m3_hint: "A guide: your current pump's flow in m³ per hour, times the hours it runs.",
+      q3: "Your well", depth_label: "How deep is the water while the pump is running?", m_unit: "metres",
+      depth_hint: "If you pump from a river or a pond, enter 2 m.", outlet_label: "Where does the water go?",
+      more: "I know my well's flow", well_label: "Maximum well flow (pumping test)", m3h_unit: "m³ / hour",
+      q4: "Today, you pump with…", go: "Calculate", working: "Calculating…",
+      crops: { olive: "Olives", citrus: "Citrus", date_palm: "Date palms", almond: "Almonds, apples", alfalfa: "Alfalfa", vegetable: "Vegetables", cereal: "Cereals" },
+      methods: { drip: "Drip", sprinkler: "Sprinkler", surface: "Furrow, seguia" },
+      outlets: { basin: "Into a storage basin", drip: "Straight into the drip lines" },
+      sources: { butane: "Butane", diesel: "Diesel", grid: "ONEE electricity", none: "No pump yet" },
+      months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+      months_long: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+      own_butane: "12 kg bottles per week in summer", own_butane_unit: "bottles",
+      own_diesel: "Litres of diesel per week in summer", own_diesel_unit: "litres",
+      own_grid: "The well's electricity bill in summer", own_grid_unit: "MAD / month",
+      own_hint: "Optional. If you know it, the calculation starts from your real figures.",
+      own_grid_hint: "Required: there is no published ONEE farm tariff for us to use.",
+      own_none_hint: "We compare with a butane pump, the most common case.",
+      err_place: "First choose where your field is (question 1).",
+      err_months: "Choose at least one irrigation month.",
+      err_grid: "Enter your summer electricity bill (question 4).",
+      err_num: "Check the figures: area, volume and depth must be above zero.",
+      err_et0: "The water calculation for your crop is unavailable right now. Enter your water volume per day.",
+      r_kicker: "What you need",
+      r_head: "{panels} solar panels and a {cv} hp pump",
+      r_sub: "{kwp} kWp · about {m2} m² of ground · suggested basin: {basin} m³",
+      r_approx: "PVGIS is not answering: production comes from the nearest town ({city}). Approximate result.",
+      s_price: "Installed price", s_save: "Savings per year", s_payback: "Paid back in",
+      price_aid: "Possible FDA grant: −{aid} MAD",
+      save_bottles: "≈ {n} butane bottles", save_litres: "≈ {n} litres of diesel", save_bill: "off your ONEE bill",
+      save_est: " (estimate)",
+      years: "{n} years", year1: "under a year", never: "never",
+      payback_aid: "{n} with the FDA grant", payback_aid_never: "not profitable, even with the grant",
+      unsub: "If the bottle goes to its unsubsidised price (≈ {price} MAD), the savings rise to {save} MAD a year and the panels pay for themselves in {years}.",
+      pocket_title: "In your pocket, each month",
+      pocket_fuel: { butane: "Butane in {month}", diesel: "Diesel in {month}", grid: "ONEE bill in {month}", none: "Butane in {month} (butane pump)" },
+      pocket_loan: "Loan for the panels (after the grant)",
+      pocket_hint: "Indicative loan: {rate} % over {years} years. Ask your bank for its terms (Crédit Agricole, Tamwil El Fellah…).",
+      chart_title: "Water, month by month", chart_need: "Field's need (m³/day)", chart_cap: "What the panels can pump (m³/day)",
+      chart_sub: "Bars: the water your field needs. Line: what the panels can pump.",
+      water_title: "Water first",
+      w_volume: "Your field needs about {m3} m³ of water a year ({perha} m³ per hectare). The panels are sized for this need, not to empty the well.",
+      w_drip: "With drip, the same plot would need {saved} m³ less a year, and {panels} panels instead of {now}.",
+      w_well: "Careful: in full sun the pump will deliver about {flow} m³/h, more than your well ({well} m³/h). Reduce the area, switch to drip or have the well checked.",
+      w_well_ok: "In full sun the pump will deliver about {flow} m³/h: your well ({well} m³/h) keeps up.",
+      w_well_unknown: "In full sun the pump will deliver about {flow} m³/h. Check with a pumping test that your well can give that.",
+      w_free: "With the sun, each m³ costs almost nothing, so it is tempting to pump more. But the water table does not refill any faster, and an over-watered plant does not yield more.",
+      w_law: "A well or borehole must be authorised by the river basin agency (Water Law 36-15). The FDA grant requires a water meter.",
+      quote_title: "Do you have a quote?", quote_label: "Quoted price, installation included",
+      quote_hint: "The calculation is redone with your price.",
+      sheet_title: "To show the installer",
+      sh_head: "Total dynamic head", sh_flow: "Flow in full sun", sh_volume: "Water per day in {month}",
+      sh_pv: "Panels", sh_pump: "Pump", sh_basin: "Suggested basin", sh_place: "Location",
+      share_wa: "Send on WhatsApp", share_copy: "Copy link", copied: "Link copied",
+      wa_text: "Solar pumping for my field ({place}): {panels} panels ({kwp} kWp), {cv} hp pump, water at {depth} m, {vol} m³/day in {month}. Wattu estimate: {url}",
+      next_title: "What next?",
+      next_1: "Have a pumping test done: it tells you how much water your well really gives.",
+      next_2: "Ask for two or three quotes using the sheet above. Compare the number of panels and the pump, not just the price.",
+      next_3: "For the FDA grant, ask at the Provincial Directorate of Agriculture (DPA) before you buy: a water meter is required.",
+      method_title: "Method and sources",
+      method: [
+        "Water need: ET₀ × Kc × area ÷ irrigation efficiency. ET₀ is computed for your field with the FAO-56 Penman-Monteith equation, from the PVGIS typical meteorological year (2005-2020). Kc: FAO-56, table 12 (mid-season value, the same in every irrigated month). Efficiency: drip 90 %, sprinkler 75 %, furrow 60 % (FAO, manual no. 4). Rain is not subtracted: choose only the months when you really irrigate.",
+        "Head: depth of the water + 3 m up to the basin (or 10 m of pressure for drip), plus 10 % pipe losses.",
+        "Panels: PVGIS production (European Commission) for your point, ground-mounted, tilted 20° due south, 14 % losses. Sized for the most demanding month. Pump: 50 % average field efficiency, and 10 % of the sunshine hours lost as too weak; panel power ≈ 1.3 × pump power.",
+        "Butane and diesel: Nebraska pumping plant performance criteria (University of Georgia, bulletin 837), at 76 %, the average measured in the field. Small, worn engines often burn more: without your figures, the savings shown are on the low side. Prices: 12 kg bottle at 50 MAD (state subsidy ≈ 78 MAD per bottle in April 2026), diesel ≈ 16.90 MAD/L (November 2026).",
+        "Kit prices: a curve fitted to three catalogue prices from a Moroccan seller (November 2026, installation included, no borehole or basin). Maintenance: 1 % of the price per year. Pump replacement not counted.",
+        "FDA grant: up to 30 % of purchase and installation, capped at 30,000 MAD per project (programme announced in 2024; conditions: you pumped with butane before, and you fit a water meter). Check with the DPA.",
+        "ONEE grid: only from your bill; no farm tariff is assumed.",
+      ],
+      disclaimer: "Free estimate, not a quote. Your location is sent only rounded (to about 1 km) to our server, which queries PVGIS (European Commission).",
+    },
   };
 
   let lang = "fr";
   const T = () => I18N[lang];
   const fill = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ""));
-  const NF0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
-  const NF1 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
-  const n0 = (v) => NF0.format(v);
-  const n1 = (v) => NF1.format(v);
+  // Numbers follow the language: 1 234,5 in French and Darija (Western
+  // digits, as Moroccan bills print them), 1,234.5 in English.
+  const LOCALE = { fr: "fr-FR", ar: "fr-FR", en: "en-US" };
+  const nf = (d) => new Intl.NumberFormat(LOCALE[lang] || "fr-FR", { maximumFractionDigits: d });
+  const n0 = (v) => nf(0).format(v);
+  const n1 = (v) => nf(1).format(v);
   const round = (v, step) => Math.round(v / step) * step;
   const mad = (v, step = 100) => n0(round(v, step)) + "\u00a0" + T().u_dh;
   const yearsText = (y) => (!Number.isFinite(y) ? T().never : y < 1 ? T().year1 : fill(T().years, { n: n1(y) }));
@@ -291,13 +386,15 @@
     $("own-unit").textContent = t["own_" + s + "_unit"];
   }
 
+  const cityName = (c) => (lang === "ar" ? c.name_ar : lang === "en" ? c.name_en : c.name) || c.name;
+
   function renderCities() {
     const sel = $("city");
     sel.replaceChildren();
     const first = el("option", null, T().city_pick);
     first.value = "";
     sel.appendChild(first);
-    const name = (c) => (lang === "ar" ? c.name_ar : c.name);
+    const name = cityName;
     for (const c of [...cities].sort((a, b) => name(a).localeCompare(name(b), lang))) {
       const o = el("option", null, name(c));
       o.value = c.slug;
@@ -313,7 +410,7 @@
     if (state.placeKind === "geo") text = t.geo_ok;
     else if (state.placeKind) {
       const c = cities.find((x) => x.slug === state.placeKind);
-      if (c) text = fill(t.near, { city: lang === "ar" ? c.name_ar : c.name });
+      if (c) text = fill(t.near, { city: cityName(c) });
     }
     $("place-label").textContent = text;
     state.place = text;
@@ -325,9 +422,14 @@
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     for (const b of document.querySelectorAll(".pump-lang")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
     const t = T();
+    document.title = t.doc_title;
     for (const node of document.querySelectorAll("[data-i18n]")) {
       const v = t[node.dataset.i18n];
       if (typeof v === "string") node.textContent = v;
+    }
+    for (const node of document.querySelectorAll("[data-i18n-aria]")) {
+      const v = t[node.dataset.i18nAria];
+      if (typeof v === "string") node.setAttribute("aria-label", v);
     }
     const list = $("method-list");
     list.replaceChildren(...t.method.map((m) => el("li", null, m)));
@@ -550,7 +652,7 @@
       [t.sh_head, n0(r.head) + " " + t.u_m],
       [fill(t.sh_volume, { month }), n0(r.needDay[s.peakMonth]) + " " + t.u_m3],
       [t.sh_flow, n1(s.peakFlowM3h) + " " + t.u_m3h],
-      [t.sh_pv, s.panels + " × 500 Wc = " + n1(s.kwp) + " kWc"],
+      [t.sh_pv, s.panels + " × 500 " + t.u_wp + " = " + n1(s.kwp) + " " + t.u_kwp],
       [t.sh_pump, n1(s.pumpCv) + " " + t.u_cv + " (" + n1(s.pumpKw) + " kW)"],
       [t.sh_basin, n0(Math.ceil(s.basinM3)) + " " + t.u_m3],
     ];
@@ -673,7 +775,11 @@
     } catch (e) { cities = []; }
 
     const fromLink = readHash();
-    if (!fromLink && /^ar\b/i.test(navigator.language || "")) lang = "ar";
+    if (!fromLink) {
+      const nav = navigator.language || "";
+      if (/^ar\b/i.test(nav)) lang = "ar";
+      else if (/^en\b/i.test(nav)) lang = "en";
+    }
     writeForm();
     applyLang(lang);
 
