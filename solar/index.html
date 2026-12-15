@@ -81,14 +81,46 @@
 
 <main id="app">
 
-  <!-- STEP 1: address + instant estimate -->
+  <!-- STEP 1: city and bill, or address -->
   <section id="step1" class="step active">
     <div class="landing">
       <div class="hero">
         <p class="w-kicker hero-tag"><span class="live-dot" aria-hidden="true"></span>Estimateur solaire · Maroc</p>
         <h1>Combien vous rapporterait un toit solaire&nbsp;?</h1>
-        <p class="lede">Votre adresse suffit&nbsp;: production, économies en dirhams et amortissement, calculés pour votre toit en quelques secondes.</p>
+        <p class="lede">Votre ville et votre facture suffisent&nbsp;: économies en dirhams et amortissement en quelques secondes. Votre adresse, ensuite, place les panneaux sur votre toit.</p>
 
+        <!-- Maison / Appartement: labels written by copro.js in the page's language -->
+        <div class="mode-switch mode-switch-landing"></div>
+
+        <!-- City and bill first: an estimate in two taps. The address is
+             the optional next step that places the panels on the roof. -->
+        <form id="quick-form" class="quick-form" novalidate>
+          <div class="quick-field">
+            <span class="quick-label" id="quick-city-label">Votre ville</span>
+            <div class="samples" role="group" aria-labelledby="quick-city-label">
+              <button type="button" class="chip" aria-pressed="false" data-lat="33.5731" data-lon="-7.5898" data-label="Casablanca">Casablanca</button>
+              <button type="button" class="chip" aria-pressed="false" data-lat="31.6295" data-lon="-7.9811" data-label="Marrakech">Marrakech</button>
+              <button type="button" class="chip" aria-pressed="false" data-lat="30.9335" data-lon="-6.9370" data-label="Ouarzazate">Ouarzazate</button>
+              <button type="button" class="chip" aria-pressed="false" data-lat="34.0209" data-lon="-6.8416" data-label="Rabat">Rabat</button>
+              <button type="button" class="chip" aria-pressed="false" data-lat="35.7595" data-lon="-5.8340" data-label="Tanger">Tanger</button>
+              <select id="quick-city-other" class="quick-select" aria-labelledby="quick-city-label">
+                <option value="">Votre ville…</option>
+              </select>
+            </div>
+          </div>
+          <div class="quick-field">
+            <label class="quick-label" for="quick-bill">Votre facture d'électricité mensuelle</label>
+            <div class="param-hint bill-scope">Le montant de l'électricité seule&nbsp;: sur une facture SRM, Lydec, Redal ou Amendis, sans l'eau ni l'assainissement.</div>
+            <div class="quick-bill-wrap">
+              <input id="quick-bill" type="number" inputmode="numeric" min="100" max="3000" step="1" placeholder="450" required>
+              <span class="quick-unit">MAD</span>
+            </div>
+          </div>
+          <div id="quick-error" class="error" hidden></div>
+          <button type="submit" id="quick-btn">Estimer</button>
+        </form>
+
+        <p class="quick-or">Ou partez de votre adresse exacte&nbsp;: les panneaux sont placés sur votre toit.</p>
         <form id="address-form" class="address-form">
           <div class="input-wrap">
             <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -103,22 +135,11 @@
           <button type="submit" id="estimate-btn">Estimer</button>
         </form>
 
-        <!-- Maison / Appartement: labels written by copro.js in the page's language -->
-        <div class="mode-switch mode-switch-landing"></div>
-
         <div class="hero-alt">
           <button type="button" id="geo-btn" class="geo-btn">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             <span id="geo-btn-label">Utiliser ma position</span>
           </button>
-          <span class="samples-label">ou essayez</span>
-          <div class="samples">
-            <button class="chip" data-lat="33.5731" data-lon="-7.5898" data-label="Casablanca">Casablanca</button>
-            <button class="chip" data-lat="31.6295" data-lon="-7.9811" data-label="Marrakech">Marrakech</button>
-            <button class="chip" data-lat="30.9335" data-lon="-6.9370" data-label="Ouarzazate">Ouarzazate</button>
-            <button class="chip" data-lat="34.0209" data-lon="-6.8416" data-label="Rabat">Rabat</button>
-            <button class="chip" data-lat="35.7595" data-lon="-5.8340" data-label="Tanger">Tanger</button>
-          </div>
         </div>
 
         <div id="step1-error" class="error" hidden></div>
@@ -140,13 +161,13 @@
       <ol class="how">
         <li>
           <span class="how-n">01</span>
-          <h2>Votre adresse</h2>
-          <p>Tapez-la, ou utilisez votre position si vous êtes chez vous.</p>
+          <h2>Votre ville et votre facture</h2>
+          <p>Deux clics&nbsp;: la ville, puis le montant de l'électricité sur votre facture.</p>
         </li>
         <li>
           <span class="how-n">02</span>
           <h2>Votre toit</h2>
-          <p>Le bâtiment est repéré sur OpenStreetMap et les panneaux sont placés dessus. Vous pouvez aussi le dessiner.</p>
+          <p>Facultatif&nbsp;: avec votre adresse, le bâtiment est repéré sur OpenStreetMap et les panneaux sont placés dessus. Vous pouvez aussi le dessiner.</p>
         </li>
         <li>
           <span class="how-n">03</span>
