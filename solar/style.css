@@ -156,7 +156,7 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 .address-form {
   display: flex; gap: 6px;
   max-width: 580px; margin: 0; padding: 6px;
-  background: var(--card); border: 1.5px solid var(--text); border-radius: 14px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
   transition: border-color .15s, box-shadow .15s;
 }
 .address-form:focus-within {
@@ -177,12 +177,12 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 #address-input::placeholder { color: #7D8799; }
 #estimate-btn {
   height: 52px; padding: 0 28px; flex-shrink: 0;
-  background: var(--orange); color: #fff;
+  background: var(--navy); color: #fff;
   border: none; border-radius: 10px;
   font-weight: 600; font-size: 16px;
   transition: background .15s;
 }
-#estimate-btn:hover { background: var(--orange-2); }
+#estimate-btn:hover { background: var(--navy-2); }
 #estimate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .hero-alt {
@@ -200,6 +200,50 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 .geo-btn:disabled { opacity: .7; cursor: progress; }
 .samples-label { font-size: 13px; color: var(--muted); }
 .samples { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* City and bill first (step 1): the primary panel, framed in ink. The
+   address form below is the optional, roof-exact route. */
+.quick-form {
+  max-width: 580px; margin: 0; padding: 20px 22px 22px;
+  display: flex; flex-direction: column; gap: 18px;
+  background: var(--card); border: 1.5px solid var(--text); border-radius: 16px;
+}
+.quick-field { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.quick-label { font-size: 15px; font-weight: 600; color: var(--text); }
+.quick-field .bill-scope { margin: 0; text-align: start; }
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.chip[aria-pressed="true"]:hover { color: #fff; }
+.quick-select {
+  height: 36px; padding: 0 10px; max-width: 100%;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: 16px;   /* 16 px: iOS does not zoom on focus */
+}
+.quick-select:focus-visible, .chip:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.quick-bill-wrap { position: relative; width: 200px; max-width: 100%; }
+#quick-bill {
+  width: 100%; height: 52px; padding-block: 0; padding-inline: 16px 56px;
+  font-family: var(--font-display); font-size: 26px; font-weight: 400; color: var(--text);
+  font-variant-numeric: lining-nums tabular-nums;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--bg, #fff);
+}
+#quick-bill:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+#quick-bill::placeholder { color: #8A94A6; }
+.quick-unit {
+  position: absolute; inset-inline-end: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; color: var(--muted); pointer-events: none;
+}
+.quick-form .error { margin: 0; }
+#quick-btn {
+  align-self: flex-start; height: 52px; padding: 0 36px;
+  background: var(--orange); color: #fff;
+  border: none; border-radius: 10px;
+  font-weight: 600; font-size: 16px;
+  transition: background .15s;
+}
+#quick-btn:hover { background: var(--orange-2); }
+.mode-switch-landing { margin: 0 0 12px; }
+.quick-or { max-width: 580px; margin: 30px 0 10px; font-size: 14px; color: var(--muted); }
 
 /* What the estimate rests on: a quiet row of sources, not four cards */
 .trust {

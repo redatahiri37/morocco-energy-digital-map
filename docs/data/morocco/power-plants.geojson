@@ -84,30 +84,6 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -9.8,
-          31.5
-        ]
-      },
-      "properties": {
-        "id": "tensift-essaouira",
-        "name": "Tensift Wind Farm (Essaouira)",
-        "capacity_mw": 100,
-        "fuel_type": "wind",
-        "tech": "Onshore wind",
-        "status": "operational",
-        "commissioning_year": 2022,
-        "operator": "ONEE",
-        "region": "Marrakech-Safi",
-        "precision": "approximate",
-        "source": "ONEE",
-        "source_url": "http://www.one.org.ma/"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
           -4.0101,
           34.2302
         ]

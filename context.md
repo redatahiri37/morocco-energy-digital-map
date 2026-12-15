@@ -61,8 +61,11 @@ handoff below). No open correction issue left.
 - WRI is wrong too in places: "Parc Eolien Tarfaya" sits near Tétouan,
   Hassan I 24 km off. Not ported (no position found): Noor Laâyoune /
   Boujdour PV, Boujdour wind 300 MW, and the planned Tiskrad, Jbel Lahdid,
-  Tanger II, Noor Atlas, Sebkhate Tah. Unchecked: tensift-essaouira.
-- Morocco now covers 84 % of Ember's installed capacity (was 71 %).
+  Tanger II, Noor Atlas, Sebkhate Tah. "Tensift Wind Farm (Essaouira)",
+  100 MW, removed on 2026-12-15: no such farm in WRI, the Wikipedia fr
+  list of wind farms or search; Essaouira's farm is Amogdoul, 11 km away.
+- Morocco now covers 83 % of Ember's installed capacity (was 71 %; 84 %
+  until the Tensift removal).
 
 ## Session handoff — 2026-11-08 (map: water perspective, phase 1)
 - New layer kind `water` (DATA_SCHEMA.md): `category` transfer (line, flow
