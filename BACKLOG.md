@@ -186,11 +186,11 @@ the low-voltage decree it calls pending passed as Law 82-21).
   the panels). Butane at 50 MAD: ≈ 20 years, longer than the heater
   lasts; ≈ 8 years without the subsidy. Price 12,000 MAD for 200 L
   (8,500–18,000: lechantier.ma, sba.ma), to re-check from an installer.
-- **Farmer mode (solar pumping)** — a third profile for irrigation: pump
-  kW, hours a day, irrigation months, butane/diesel replaced. Why: the
-  review cites subsidised solar pumping for plots under 5 ha and an AMEE
-  2018–2030 pumping strategy (ch. 5). Check that the subsidy still exists
-  and its current terms first.
+- ~~**Farmer mode (solar pumping)**~~ — done: `/pompage/` already is
+  this (crop or own volume, well depth, butane/diesel/ONEE replaced, FDA
+  grant), in French and Darija. Added English on 2026-12-15, linked from
+  the English estimator. The FDA grant terms (30 %, 30,000 MAD cap) date
+  from the 2024 programme: re-check with a DPA before relying on them.
 - **"Use more at midday" advice** — next to the 20 % export cap, suggest
   moving the water heater, pool pump and washing machine to midday, and
   show how much that raises self-consumption. The cap is already in the
