@@ -85,7 +85,31 @@
   <section id="step1" class="step active">
     <div class="landing">
       <div class="hero">
-        <h1>Combien vous rapporterait un toit solaire&nbsp;?</h1>
+        <div class="hero-head">
+          <h1>Combien vous rapporterait un toit solaire&nbsp;?</h1>
+          <!-- The sun over a flat Moroccan roof on 21 December, 21 March and
+               21 June: the three days of the 3D view's sun bar. Drawing only. -->
+          <figure class="sun-art" aria-hidden="true">
+            <svg viewBox="8 30 504 300" width="504" height="300" focusable="false">
+              <path class="sa-arc sa-winter" d="M110 320 A150 115 0 0 1 410 320"/>
+              <path class="sa-arc sa-equinox" d="M70 320 A190 185 0 0 1 450 320"/>
+              <path class="sa-arc sa-summer" d="M40 320 A220 250 0 0 1 480 320"/>
+              <path class="sa-ray" d="M260 70 L266 228"/>
+              <rect class="sa-wall" x="170" y="250" width="180" height="70"/>
+              <rect class="sa-wall" x="164" y="242" width="192" height="9" rx="1"/>
+              <rect class="sa-wall" x="180" y="212" width="36" height="30"/>
+              <rect class="sa-tank" x="318" y="222" width="26" height="20" rx="4"/>
+              <path class="sa-arch" d="M246 320 V296 a11 11 0 0 1 22 0 V320"/>
+              <path class="sa-arch" d="M196 292 V280 a8 8 0 0 1 16 0 V292 Z M306 292 V280 a8 8 0 0 1 16 0 V292 Z"/>
+              <path class="sa-panel" d="M228 240 L250 222 M258 240 L280 222 M288 240 L310 222"/>
+              <path class="sa-ground" d="M16 320 H504"/>
+              <g class="sa-sun" transform="translate(260 70)">
+                <circle class="sa-halo" r="30"/>
+                <circle class="sa-disc" r="15"/>
+              </g>
+            </svg>
+          </figure>
+        </div>
         <p class="lede">Votre ville et votre facture suffisent&nbsp;: économies en dirhams et amortissement en quelques secondes. Votre adresse, ensuite, place les panneaux sur votre toit.</p>
 
         <!-- Maison / Appartement: labels written by copro.js in the page's language -->
@@ -150,28 +174,6 @@
         </div>
       </div>
 
-      <!-- The sun over a flat Moroccan roof on 21 December, 21 March and
-           21 June: the three days of the 3D view's sun bar. Drawing only. -->
-      <figure class="sun-art" aria-hidden="true">
-        <svg viewBox="8 30 504 300" width="504" height="300" focusable="false">
-          <path class="sa-arc sa-winter" d="M110 320 A150 115 0 0 1 410 320"/>
-          <path class="sa-arc sa-equinox" d="M70 320 A190 185 0 0 1 450 320"/>
-          <path class="sa-arc sa-summer" d="M40 320 A220 250 0 0 1 480 320"/>
-          <path class="sa-ray" d="M260 70 L266 228"/>
-          <rect class="sa-wall" x="170" y="250" width="180" height="70"/>
-          <rect class="sa-wall" x="164" y="242" width="192" height="9" rx="1"/>
-          <rect class="sa-wall" x="180" y="212" width="36" height="30"/>
-          <rect class="sa-tank" x="318" y="222" width="26" height="20" rx="4"/>
-          <path class="sa-arch" d="M246 320 V296 a11 11 0 0 1 22 0 V320"/>
-          <path class="sa-arch" d="M196 292 V280 a8 8 0 0 1 16 0 V292 Z M306 292 V280 a8 8 0 0 1 16 0 V292 Z"/>
-          <path class="sa-panel" d="M228 240 L250 222 M258 240 L280 222 M288 240 L310 222"/>
-          <path class="sa-ground" d="M16 320 H504"/>
-          <g class="sa-sun" transform="translate(260 70)">
-            <circle class="sa-halo" r="30"/>
-            <circle class="sa-disc" r="15"/>
-          </g>
-        </svg>
-      </figure>
 
       <ul class="trust" aria-label="Sur quoi repose l'estimation">
         <li><b>PVGIS</b><span>Production, Commission européenne</span></li>

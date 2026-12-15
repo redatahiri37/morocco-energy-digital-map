@@ -100,21 +100,23 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 .step.active { display: block; }
 
 /* ── Step 1 · landing ───────────────────────────── */
-/* Left-aligned answer-first hero, the sun-path drawing beside it; the
-   sources and the three steps run full width underneath. */
+/* One left-aligned column: the headline with its drawing, the form under
+   it, then the sources and the three steps. */
 .landing {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  grid-template-areas: "hero art" "trust trust" "how how";
-  column-gap: 56px; align-items: center;
   max-width: 1200px; margin: 0 auto;
-  padding: 64px 24px 24px;
+  padding: 56px 24px 24px;
 }
-.hero { grid-area: hero; text-align: start; }
+.hero { text-align: start; }
+/* The drawing illustrates the question, so it sits with the headline */
+.hero-head {
+  display: flex; align-items: flex-end; gap: 48px;
+  margin-bottom: 22px;
+}
+.hero-head h1 { flex: 0 1 auto; }
 .hero h1 {
   font-family: var(--font-display); font-weight: 400;
   font-size: clamp(42px, 5.6vw, 74px); line-height: 1; letter-spacing: -0.028em;
-  color: var(--text); margin: 0 0 22px; max-width: 12ch;
+  color: var(--text); margin: 0; max-width: 12ch;
   text-wrap: balance;
 }
 .hero .lede {
@@ -124,7 +126,7 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 
 /* Sun paths over a flat roof terrace. One moment of motion: the June sun
    climbs to noon when the page opens. */
-.sun-art { grid-area: art; margin: 0; align-self: end; }
+.sun-art { flex: 0 0 360px; margin: 0 0 4px; }
 .sun-art svg { display: block; width: 100%; height: auto; overflow: visible; }
 .sa-arc { fill: none; stroke-width: 1.5; stroke-linecap: round; }
 .sa-winter  { stroke: #A9B4C4; stroke-dasharray: 2 7; }
@@ -247,7 +249,6 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 
 /* What the estimate rests on: a quiet row of sources, not four cards */
 .trust {
-  grid-area: trust;
   list-style: none; padding: 0;
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 28px;
   margin: 56px 0 0; padding-top: 18px;
@@ -259,7 +260,6 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 
 /* The three steps really are a sequence: numbered, ruled, no boxes */
 .how {
-  grid-area: how;
   list-style: none; padding: 0;
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
   margin: 48px 0 0;
@@ -982,8 +982,8 @@ html[dir="rtl"] .seg-btn + .seg-btn { border-left: 0; border-right: 1px solid va
   .trust { grid-template-columns: 1fr 1fr; gap: 14px 24px; }
   .how, .about-grid { grid-template-columns: 1fr; }
   .how { gap: 22px; }
-  .landing { grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "art" "trust" "how"; }
-  .sun-art { max-width: 420px; margin-top: 28px; }
+  .hero-head { flex-direction: column-reverse; align-items: flex-start; gap: 18px; }
+  .sun-art { flex: none; width: 100%; max-width: 300px; }
 }
 
 /* Arabic page (/ar/): letter spacing pulls Arabic letters apart and
@@ -1004,7 +1004,7 @@ html:lang(ar) { --w-font-mono: var(--w-font-ui); }
 
   .landing { padding: 36px 16px 24px; }
   .hero .lede { font-size: 16px; margin-bottom: 24px; }
-  .sun-art { max-width: 320px; margin-top: 20px; }
+  .sun-art { max-width: 240px; }
   .how-n { font-size: 32px; }
   #address-input { height: 48px; }
   #estimate-btn { height: 48px; padding: 0 18px; }
@@ -1225,3 +1225,4 @@ html:lang(ar) { --w-font-mono: var(--w-font-ui); }
 }
 /* Arabic sets wider than the 12-character Latin measure */
 html[dir="rtl"] .hero h1 { max-width: 16ch; }
+.quick-form, .address-form, .quick-or { max-width: 640px; }
