@@ -186,6 +186,52 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 .samples-label { font-size: 13px; color: var(--muted); }
 .samples { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 
+/* City and bill first (step 1). The address form below is the optional,
+   roof-exact route. */
+.quick-form {
+  max-width: 600px; margin: 0 auto; padding: 18px 18px 20px;
+  display: flex; flex-direction: column; gap: 16px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+}
+.quick-field { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.quick-label { font-size: 15px; font-weight: 600; color: var(--text); }
+.quick-field .bill-scope { margin: 0; text-align: center; }
+.chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.chip[aria-pressed="true"]:hover { color: #fff; }
+.quick-select {
+  height: 36px; padding: 0 10px; max-width: 100%;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--card); color: var(--text);
+  font: inherit; font-size: 16px;   /* 16 px: iOS does not zoom on focus */
+}
+.quick-select:focus-visible, .chip:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+.quick-bill-wrap { position: relative; width: 200px; max-width: 100%; }
+#quick-bill {
+  width: 100%; height: 52px; padding: 0 56px 0 16px;
+  font-size: 20px; font-weight: 600; color: var(--text); text-align: center;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--bg, #fff);
+}
+#quick-bill:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
+#quick-bill::placeholder { color: #8A94A6; font-weight: 400; }
+.quick-unit {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; color: var(--muted); pointer-events: none;
+}
+[dir="rtl"] .quick-unit { right: auto; left: 14px; }
+[dir="rtl"] #quick-bill { padding: 0 16px 0 56px; }
+.quick-form .error { margin: 0; }
+#quick-btn {
+  align-self: center; height: 52px; padding: 0 36px;
+  background: var(--orange); color: #fff;
+  border: none; border-radius: 12px;
+  font-weight: 600; font-size: 16px;
+  box-shadow: 0 6px 16px rgba(255,107,53,0.32);
+  transition: background .15s, transform .15s, box-shadow .15s;
+}
+#quick-btn:hover { background: var(--orange-2); transform: translateY(-1px); }
+.quick-or { max-width: 600px; margin: 28px auto 10px; font-size: 14px; color: var(--muted); }
+
 .trust {
   list-style: none; padding: 0;
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
