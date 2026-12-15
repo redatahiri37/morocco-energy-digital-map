@@ -1,6 +1,6 @@
 // Engine tests: node solar/engine.test.mjs (no framework, no install).
 import engine from "./engine.js";
-const { CONFIG, PV, Tariff, ROI, Sizing, Quote, WaterHeater } = engine;
+const { CONFIG, PV, Tariff, ROI, Sizing, Quote, WaterHeater, LoadShift } = engine;
 
 let failed = 0;
 const ok = (name, cond, detail = "") => {
@@ -99,6 +99,25 @@ ok("other sources: nothing to compute", WaterHeater.compute({ source: "solar", m
 const { PUMP_CONFIG } = await import("./pumping.js").then(m => m.default ?? m);
 ok("butane prices match the pumping engine", CONFIG.BUTANE_BOTTLE_MAD === PUMP_CONFIG.BUTANE_BOTTLE_MAD
   && CONFIG.BUTANE_BOTTLE_UNSUBSIDISED_MAD === PUMP_CONFIG.BUTANE_BOTTLE_UNSUBSIDISED_MAD && CONFIG.BUTANE_BOTTLE_KG === PUMP_CONFIG.BUTANE_BOTTLE_KG);
+
+// ── Load shift (« Faites tourner à midi ») ─────────────────────────────
+{
+  const cons = Tariff.kwhFromBill(500), pv3 = PV.scale(perKw, 3);
+  const ls = (appliances, extra = {}) => LoadShift.compute({ pv: pv3, monthlyConsumption: cons, capexMAD: 33000, exportAllowed: false, profile: "mixed", appliances, ...extra });
+  const none = ls([]);
+  ok("load shift: nothing moved, nothing changes", none.gainMAD === 0 && none.daytimeAfter === none.daytimeBefore
+    && near(none.paybackAfter, ROI.compute({ pv: pv3, monthlyConsumption: cons, capexMAD: 33000, exportAllowed: false, profile: "mixed" }).paybackYr));
+  ok("load shift: a profile's share and the same share as a number agree", near(CONFIG.selfConsumptionRatio(1, "home"), CONFIG.selfConsumptionRatio(1, CONFIG.SELF_USE_PROFILES.home)));
+  const w = ls(["washer"]), h = ls(["heater"]), all = ls(["washer", "heater", "pool"]);
+  ok("load shift: moving load raises self-use, savings, and shortens the payback", w.gainMAD > 0 && w.selfRatioAfter > w.selfRatioBefore && w.paybackAfter < w.paybackBefore);
+  ok("load shift: more moved, never less gained", all.gainMAD >= h.gainMAD && h.gainMAD >= w.gainMAD);
+  ok("load shift: the daytime share is capped", all.daytimeAfter <= CONFIG.LOAD_SHIFT_MAX_DAYTIME + 1e-12);
+  ok("load shift: an appliance counts once", near(ls(["washer", "washer"]).shiftedKwhDay, CONFIG.LOAD_SHIFT_KWH_DAY.washer));
+  ok("load shift: the heater follows the water heater's capped draw", near(LoadShift.kwhDay("heater", 90),
+    90 * 12 / 365 * CONFIG.ELECTRIC_HEATER_MAX_SHARE * CONFIG.LOAD_SHIFT_HEATER_SHARE));
+  ok("load shift: worth less on a small system, with little surplus", ls(["pool"], { profile: "home" }).gainMAD >= 0
+    && LoadShift.compute({ pv: PV.scale(perKw, 0.5), monthlyConsumption: cons, capexMAD: 5500, profile: "mixed", appliances: ["pool"] }).gainMAD < ls(["pool"]).gainMAD / 4);
+}
 
 // ── Quote ─────────────────────────────────────────────────────────────
 ok("quote levels", Quote.check({ kw: 3, priceMAD: 21000 }).level === "low" && Quote.check({ kw: 3, priceMAD: 33000 }).level === "fair"

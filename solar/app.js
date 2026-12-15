@@ -93,6 +93,12 @@ const I18N = {
       butaneUnsub: (bottle, y) => `Sans la subvention de l'État (environ ${bottle} la bouteille), il serait remboursé en ${y}.`,
       solar: "Votre eau chaude est déjà solaire : les panneaux ci-dessus ne concernent que l'électricité.",
     },
+    midday: {
+      now: (pct, v) => `Aujourd'hui, environ ${pct} % de votre production sert chez vous. Chaque kWh utilisé chez vous vaut environ ${v} MAD ; le surplus est perdu.`,
+      nowExport: (pct, v, x) => `Aujourd'hui, environ ${pct} % de votre production sert chez vous. Chaque kWh utilisé chez vous vaut environ ${v} MAD ; revendu, ${x} MAD, et seulement jusqu'à 20 % de la production.`,
+      gain: (k, pa, pb, g, ya, yb) => `En déplaçant environ ${k} kWh par jour vers midi, ${pb} % de votre production servirait chez vous au lieu de ${pa} % : ${g} de plus par an, et l'installation remboursée en ${yb} au lieu de ${ya}.`,
+      small: (g) => `Peu d'effet ici (environ ${g} par an) : vos panneaux sont déjà presque tous utilisés chez vous.`,
+    },
     quote: {
       low: (c, lo) => `${c} MAD/Wc : sous les prix habituels (à partir de ${lo}). Vérifiez ce qui est compris : marque des panneaux, onduleur, compteur, garantie.`,
       fair: (c, lo, hi) => `${c} MAD/Wc : dans les prix du marché (${lo} à ${hi}).`,
@@ -169,6 +175,12 @@ const I18N = {
       butaneLong: (life) => ` هادشي كثر من العمر ديالو (تقريبا ${life} عام): بالثمن المدعم، الغاز باقي أرخص.`,
       butaneUnsub: (bottle, y) => `بلا الدعم ديال الدولة (تقريبا ${bottle} للبوطة)، كان غادي يرجع فلوسو ف${y}.`,
       solar: "الماء السخون عندك ديجا بالشمس: البلاكات اللي فوق كتخص غير الضو.",
+    },
+    midday: {
+      now: (pct, v) => `دابا، تقريبا ${bidi(pct + " %")} من الإنتاج ديالك كيتستعمل فالدار. كل ${bidi("kWh")} كتستعملو فالدار كيسوا تقريبا ${bidi(v)} درهم؛ والفايض كيضيع.`,
+      nowExport: (pct, v, x) => `دابا، تقريبا ${bidi(pct + " %")} من الإنتاج ديالك كيتستعمل فالدار. كل ${bidi("kWh")} كتستعملو فالدار كيسوا تقريبا ${bidi(v)} درهم؛ إلا بعتيه، ${bidi(x)} درهم، وغير حتى ل ${bidi("20 %")} من الإنتاج.`,
+      gain: (k, pa, pb, g, ya, yb) => `إلا دوزتي تقريبا ${bidi(k + " kWh")} فالنهار للوقت ديال الظهر، ${bidi(pb + " %")} من الإنتاج ديالك غادي يتستعمل فالدار بلاصة ${bidi(pa + " %")}: ${g} زايدين فالعام، والتركيب كيرجع فلوسو ف${yb} بلاصة ${ya}.`,
+      small: (g) => `ماشي فرق كبير هنا (تقريبا ${g} فالعام): البلاكات ديالك ديجا كيتستعملو تقريبا كاملين فالدار.`,
     },
     quote: {
       low: (c, lo) => `${bidi(c)} درهم للواط: تحت الأثمنة المعروفة (من ${bidi(lo)}). شوف شنو داخل فيه: ماركة البلاكات، الأوندولور، الكونتور، الضمانة.`,
@@ -249,6 +261,12 @@ const I18N = {
       butaneUnsub: (bottle, y) => `ⴱⵍⴰ ⴰⵙⵏⵓⵔⵏ ⵏ ⵜⵏⴱⴹⴰⵏⵜ (ⵎⴰⵙ ${bottle} ⵉ ⵜⵇⵔⵄⵜ), ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}.`,
       solar: "ⴰⵎⴰⵏ ⵉⵃⵎⴰⵏ ⵏⵏⴽ ⵙ ⵜⴼⵓⴽⵜ ⴷⴳ: ⵜⵉⵍⵓⵃⵉⵏ ⴰⴷ ⵖⴰⵙ ⵉ ⵜⴰⴼⴰⵡⵜ.",
     },
+    midday: {
+      now: (pct, v) => `ⴰⵙⵙⴰ, ⵎⴰⵙ ${pct} % ⵏ ⵓⵙⵢⴰⴼⵓ ⵏⵏⴽ ⴰⵔ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ. ⴽⵓ kWh ⵍⵍⵉ ⵜⵙⵎⵔⴰⵙⴷ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵙⵡⴰ ⵎⴰⵙ ${v} MAD; ⴰⵙⵓⵜⵜⵓⵔ ⴰⵔ ⵉⵜⵜⵕⵥⴰ.`,
+      nowExport: (pct, v, x) => `ⴰⵙⵙⴰ, ⵎⴰⵙ ${pct} % ⵏ ⵓⵙⵢⴰⴼⵓ ⵏⵏⴽ ⴰⵔ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ. ⴽⵓ kWh ⵍⵍⵉ ⵜⵙⵎⵔⴰⵙⴷ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵙⵡⴰ ⵎⴰⵙ ${v} MAD; ⵉⵜⵜⵓⵣⵏⵣⴰ ⵙ ${x} MAD, ⴰⵔ 20 % ⵏ ⵓⵙⵢⴰⴼⵓ ⵅⴰⵙ.`,
+      gain: (k, pa, pb, g, ya, yb) => `ⵎⴰ ⵜⵙⵎⵓⵜⵜⵉⴷ ⵎⴰⵙ ${k} kWh ⴳ ⵡⴰⵙⵙ ⵙ ⵜⵉⵣⵉ ⵏ ⵜⵣⵡⴰⵔⵏⵉⵏ, ${pb} % ⵏ ⵓⵙⵢⴰⴼⵓ ⴰⴷ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⴳ ⵓⵎⴽⴰⵏ ⵏ ${pa} %: ${g} ⵢⵓⴳⴳⴰⵔⵏ ⴳ ⵓⵙⴳⴳⵯⴰⵙ, ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${yb} ⴳ ⵓⵎⴽⴰⵏ ⵏ ${ya}.`,
+      small: (g) => `ⵓⵔ ⵉⴳⵉ ⵎⴰⵢⴷ ⵉⵎⵇⵇⵓⵔⵏ ⴷⴰ (ⵎⴰⵙ ${g} ⴳ ⵓⵙⴳⴳⵯⴰⵙ): ⵜⵉⵍⵓⵃⵉⵏ ⵏⵏⴽ ⴰⵔ ⵜⵜⵓⵙⵎⵔⴰⵙⵏⵜ ⵎⴰⵙ ⴰⴽⴽⵯ ⴳ ⵜⴰⴷⴷⴰⵔⵜ.`,
+    },
     quote: {
       low: (c, lo) => `${c} MAD/Wc: ⴷⴷⴰⵡ ⵉⵜⵉⴳⵏ ⵉⵜⵜⵡⴰⵙⵙⵏⵏ (ⵙⴳ ${lo}). ⵥⵕ ⵎⴰⴷ ⴳⵉⵙ ⵉⵍⵍⴰⵏ.`,
       fair: (c, lo, hi) => `${c} MAD/Wc: ⴳ ⵉⵜⵉⴳⵏ ⵏ ⵓⴳⴰⴷⴰⵣ (${lo} ⴰⵔ ${hi}).`,
@@ -325,6 +343,12 @@ const I18N = {
       butaneLong: (life) => ` That is longer than it lasts (about ${life} years): at the subsidised price, gas stays cheaper.`,
       butaneUnsub: (bottle, y) => `Without the state subsidy (about ${bottle} a bottle), it would pay for itself in ${y}.`,
       solar: "Your hot water is already solar: the panels above are for electricity only.",
+    },
+    midday: {
+      now: (pct, v) => `Today, about ${pct} % of your production is used at home. Each kWh used at home is worth about ${v} MAD; the surplus is lost.`,
+      nowExport: (pct, v, x) => `Today, about ${pct} % of your production is used at home. Each kWh used at home is worth about ${v} MAD; sold, ${x} MAD, and only up to 20 % of the production.`,
+      gain: (k, pa, pb, g, ya, yb) => `By moving about ${k} kWh a day to midday, ${pb} % of your production would be used at home instead of ${pa} %: ${g} more a year, and the system paid back in ${yb} instead of ${ya}.`,
+      small: (g) => `Little effect here (about ${g} a year): your panels are already almost all used at home.`,
     },
     quote: {
       low: (c, lo) => `${c} MAD/Wp: below usual prices (from ${lo}). Check what is included: panel brand, inverter, meter, warranty.`,
@@ -1060,6 +1084,7 @@ const State = {
     exportAllowed: false,
     profile: CONFIG.DEFAULT_PROFILE,   // who is home in daytime (engine.js › SELF_USE_PROFILES)
     tariffRise: CONFIG.TARIFF_INFLATION_YR, // yearly ONEE price rise, one of CONFIG.TARIFF_RISE_OPTIONS
+    midday: [],       // appliances run at midday (« Faites tourner à midi »): engine.js › LoadShift.APPLIANCES
     waterHeat: null,  // how the home heats water: "electric" | "butane" | "solar" | null (not asked yet)
   },
   sizeAuto: true,   // auto-recommend peakpower from the bill until user overrides
@@ -1170,12 +1195,22 @@ const UI = {
         this.recalc();
       });
     });
+    document.querySelectorAll(".midday-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        Analytics.once("param_change:midday", "param_change", { field: "midday" });
+        const k = chip.dataset.load, m = State.params.midday;
+        State.params.midday = m.includes(k) ? m.filter(x => x !== k) : [...m, k];
+        this.syncChoices();
+        this.renderMidday();
+      });
+    });
     document.querySelectorAll(".swh-chip").forEach(chip => {
       chip.addEventListener("click", () => {
         Analytics.once("param_change:water_heat", "param_change", { field: "water_heat" });
         State.params.waterHeat = chip.dataset.swh;
         this.syncChoices();
         this.renderWaterHeater();
+        this.renderMidday();
       });
     });
     $("export-toggle").addEventListener("change", (e) => {
@@ -1308,6 +1343,15 @@ const UI = {
       c.classList.toggle("active", on);
       c.setAttribute("aria-pressed", String(on));
     });
+    // No electric water heater to move when the water is heated otherwise.
+    const noHeater = State.params.waterHeat === "butane" || State.params.waterHeat === "solar";
+    if (noHeater) State.params.midday = State.params.midday.filter(k => k !== "heater");
+    document.querySelectorAll(".midday-chip").forEach(c => {
+      const on = State.params.midday.includes(c.dataset.load);
+      c.hidden = noHeater && c.dataset.load === "heater";
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
     document.querySelectorAll(".swh-chip").forEach(c => {
       const on = c.dataset.swh === State.params.waterHeat;
       c.classList.toggle("active", on);
@@ -1348,6 +1392,32 @@ const UI = {
       verdict.className = "quote-verdict " + (long ? "low" : "fair");
       detail.textContent = W.butaneUnsub(fmtMAD(CONFIG.BUTANE_BOTTLE_UNSUBSIDISED_MAD), yrs(r.paybackUnsubsidisedYr));
     }
+  },
+
+  // « Faites tourner à midi »: what this system's surplus is worth, and
+  // what running the chosen appliances at midday adds (engine.js › LoadShift).
+  // Advice only: the estimate above stays on the daytime answer.
+  renderMidday() {
+    const a = State.midday;
+    if (!a) return;
+    const p = State.params, M = STR.midday;
+    const pct = (r) => fmtNum(Math.round(r * 100));
+    const v = fmtDec(Math.round(a.roi.selfKwhValueMAD * 100) / 100, { digits: 2 });
+    $("midday-now").textContent = p.exportAllowed
+      ? M.nowExport(pct(a.roi.selfRatio), v, fmtDec(CONFIG.EXPORT_PRICE_MAD_PER_KWH, { digits: 2 }))
+      : M.now(pct(a.roi.selfRatio), v);
+    this.syncChoices();
+    const chosen = p.midday;
+    $("midday-result").hidden = chosen.length === 0;
+    if (!chosen.length) return;
+    const r = LoadShift.compute({ ...a.args, appliances: chosen });
+    const yrs = (y) => isFinite(y) ? STR.years(fmtDec(y), y) : "—";
+    const gain = fmtMAD(Math.round(r.gainMAD / 10) * 10);
+    const verdict = $("midday-verdict");
+    const small = r.gainMAD < CONFIG.LOAD_SHIFT_SMALL_GAIN_MAD;
+    verdict.textContent = small ? M.small(gain)
+      : M.gain(fmtDec(r.shiftedKwhDay), pct(r.selfRatioBefore), pct(r.selfRatioAfter), gain, yrs(r.paybackBefore), yrs(r.paybackAfter));
+    verdict.className = "quote-verdict " + (small ? "low" : "fair");
   },
 
   // The quote typed in the form, or null: { kw, priceMAD, perWc, level }.
@@ -1949,6 +2019,8 @@ const UI = {
     if (!$("quote-result").hidden) this.renderQuote();
     State.pvPaybackYr = roi.paybackYr;
     this.renderWaterHeater();
+    State.midday = { roi, args: { pv, monthlyConsumption: consumption, capexMAD, exportAllowed: p.exportAllowed, profile: p.profile, tariffRise: p.tariffRise } };
+    this.renderMidday();
 
     const co2Tons = (pv.annualKwh * CONFIG.CO2_KG_PER_KWH) / 1000;
     $("co2-line").textContent = STR.co2Line(fmtDec(co2Tons), CONFIG.CO2_KG_PER_KWH.toLocaleString(NUM_LOCALE));

@@ -191,11 +191,13 @@ the low-voltage decree it calls pending passed as Law 82-21).
   grant), in French and Darija. Added English on 2026-12-15, linked from
   the English estimator. The FDA grant terms (30 %, 30,000 MAD cap) date
   from the 2024 programme: re-check with a DPA before relying on them.
-- **"Use more at midday" advice** — next to the 20 % export cap, suggest
-  moving the water heater, pool pump and washing machine to midday, and
-  show how much that raises self-consumption. The cap is already in the
-  engine (`solar/engine.js`, `EXPORT_CAP_PCT`); this is copy plus a
-  load-shift slider.
+- ~~**"Use more at midday" advice**~~ — done 2026-12-15: the « Faites
+  tourner à midi » card. It shows the share of production used at home
+  and what a kWh is worth against the surplus (lost, or sold at 0.18 MAD
+  up to 20 %). Appliance chips (washer, electric water heater, pool pump)
+  replace the slider; `LoadShift` in `engine.js` raises the daytime share
+  by the kWh moved. Advice only: the main estimate is unchanged. The kWh
+  per appliance are assumptions (`CONFIG.LOAD_SHIFT_*`).
 - **Summer cooling message** — demand peaks in summer with air
   conditioning, when panels produce the most (review ch. 1 and
   ch. 7). Use it in the hero copy or the monthly chart caption.

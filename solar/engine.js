@@ -159,6 +159,20 @@ const CONFIG = {
   BUTANE_BOTTLE_MAD: 50,
   BUTANE_BOTTLE_UNSUBSIDISED_MAD: 128,
 
+  // « Faites tourner à midi »: kWh a day an appliance can move from the
+  // evening or the night to the hours the panels produce (LoadShift below).
+  // Assumptions, year averages, no Moroccan measurement:
+  //   washer  ≈ 1 kWh a wash (EU energy label, 7 kg, 40–60 °C), 4 a week;
+  //   pool    a 0.75 kW pump, ≈ 5 h a day over the year;
+  //   heater  the electric water heater (WaterHeater's figure), on a timer
+  //           at midday: 70 %, as a tank heated at noon still tops up at night.
+  LOAD_SHIFT_KWH_DAY: { washer: 0.6, pool: 4 },
+  LOAD_SHIFT_HEATER_SHARE: 0.7,
+  // The most of a home's use that can fall in daylight, whatever it moves.
+  LOAD_SHIFT_MAX_DAYTIME: 0.7,
+  // Below this, the card says moving load does little here (MAD a year).
+  LOAD_SHIFT_SMALL_GAIN_MAD: 100,
+
   // Sizes the simulator proposes: MIN to MAX kWc in SIZE_STEP_KW steps.
   SIZE_MIN_KW: 1, SIZE_MAX_KW: 10, SIZE_STEP_KW: 0.5,
 
@@ -194,7 +208,9 @@ const CONFIG = {
   selfConsumptionRatio(sizingRatio, profile) {
     // mixed: r=0.5 → 0.57, r=0.8 → 0.43, r=1 → 0.37, r=2 → 0.20
     if (!(sizingRatio > 0)) return 1;
-    const D = CONFIG.SELF_USE_PROFILES[profile] || CONFIG.SELF_USE_PROFILES[CONFIG.DEFAULT_PROFILE];
+    // A profile name, or a daytime share itself (LoadShift passes one).
+    const D = typeof profile === "number" ? profile
+      : CONFIG.SELF_USE_PROFILES[profile] || CONFIG.SELF_USE_PROFILES[CONFIG.DEFAULT_PROFILE];
     return Math.min(1, (D / sizingRatio) * (1 - Math.exp(-sizingRatio / D)));
   },
 };
@@ -524,6 +540,44 @@ const WaterHeater = {
   },
 };
 
+// ── Load shift ─────────────────────────────────────
+// « Faites tourner à midi »: running the washer, the water heater or the
+// pool pump while the panels produce. The kWh moved raise the daytime
+// share D of the self-consumption curve (CONFIG.selfConsumptionRatio) by
+// their share of the day's use, up to LOAD_SHIFT_MAX_DAYTIME; the rest of
+// the estimate is unchanged. It only pays where the panels have surplus.
+const LoadShift = {
+  APPLIANCES: ["washer", "heater", "pool"],
+  // kWh a day the appliance moves, for a home using `monthlyKwh`.
+  kwhDay(appliance, monthlyKwh) {
+    const C = CONFIG;
+    if (appliance === "heater") {
+      const heater = Math.min(C.HOT_WATER_KWH_DAY / C.ELECTRIC_HEATER_EFF, monthlyKwh * 12 / 365 * C.ELECTRIC_HEATER_MAX_SHARE);
+      return heater * C.LOAD_SHIFT_HEATER_SHARE;
+    }
+    return C.LOAD_SHIFT_KWH_DAY[appliance] || 0;
+  },
+  compute({ pv, monthlyConsumption, capexMAD, exportAllowed, profile, tariffRise, appliances = [] }) {
+    const C = CONFIG;
+    const dayKwh = Math.max(monthlyConsumption * 12 / 365, 1e-9);
+    const shiftedKwhDay = [...new Set(appliances)].reduce((a, k) => a + LoadShift.kwhDay(k, monthlyConsumption), 0);
+    const daytimeBefore = C.SELF_USE_PROFILES[profile] || C.SELF_USE_PROFILES[C.DEFAULT_PROFILE];
+    const daytimeAfter = Math.max(daytimeBefore, Math.min(C.LOAD_SHIFT_MAX_DAYTIME, daytimeBefore + shiftedKwhDay / dayKwh));
+    const args = { pv, monthlyConsumption, capexMAD, exportAllowed, tariffRise };
+    const before = ROI.compute({ ...args, profile });
+    const after = ROI.compute({ ...args, profile: daytimeAfter });
+    return {
+      shiftedKwhDay, daytimeBefore, daytimeAfter,
+      // share of the production used at home
+      selfRatioBefore: before.selfRatio, selfRatioAfter: after.selfRatio,
+      gainMAD: after.annualSavingsMAD - before.annualSavingsMAD,
+      paybackBefore: before.paybackYr, paybackAfter: after.paybackYr,
+      // MAD per kWh used at home, and per kWh sold (when allowed)
+      selfKwhValueMAD: before.selfKwhValueMAD,
+    };
+  },
+};
+
 // Morocco, Southern Provinces included.
 function inMorocco(lat, lon) {
   return Number.isFinite(lat) && Number.isFinite(lon) &&
@@ -531,5 +585,5 @@ function inMorocco(lat, lon) {
 }
 
 if (typeof module === "object" && module.exports) {
-  module.exports = { CONFIG, PV, Tariff, ROI, Finance, Sizing, Quote, WaterHeater, inMorocco };
+  module.exports = { CONFIG, PV, Tariff, ROI, Finance, Sizing, Quote, WaterHeater, LoadShift, inMorocco };
 }

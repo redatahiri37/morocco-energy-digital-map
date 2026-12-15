@@ -443,6 +443,24 @@
           </div>
         </div>
 
+        <!-- « Faites tourner à midi »: the washer, the water heater or the
+             pool pump in the hours the panels produce, and what that adds
+             (engine.js › LoadShift). Advice only: the estimate is unchanged. -->
+        <div class="quote-card midday-card" data-depth="midday">
+          <p class="w-kicker">Faites tourner à midi</p>
+          <p class="quote-intro" id="midday-label">Vos panneaux produisent surtout entre 10&nbsp;h et 16&nbsp;h. Ce qui tourne à ce moment-là, vous ne l'achetez plus au réseau. Que pourriez-vous faire tourner à midi&nbsp;?</p>
+          <p class="midday-now" id="midday-now"></p>
+          <div class="swh-choices" role="group" aria-labelledby="midday-label">
+            <button type="button" class="midday-chip" data-load="washer" aria-pressed="false">Le lave-linge</button>
+            <button type="button" class="midday-chip" data-load="heater" aria-pressed="false">Le chauffe-eau électrique</button>
+            <button type="button" class="midday-chip" data-load="pool" aria-pressed="false">La pompe de piscine</button>
+          </div>
+          <div class="quote-result" id="midday-result" aria-live="polite" hidden>
+            <p class="quote-verdict" id="midday-verdict"></p>
+            <p class="swh-note">L'estimation ci-dessus n'en tient pas compte. Utilisez le départ différé ou une minuterie.<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Lave-linge&nbsp;: environ 1&nbsp;kWh par lavage, quatre par semaine. Chauffe-eau électrique sur minuterie&nbsp;: 70&nbsp;% de sa consommation passe à midi. Pompe de piscine&nbsp;: 0,75&nbsp;kW, environ 5&nbsp;h par jour sur l'année. Au plus 70&nbsp;% de la consommation d'un foyer tombe en journée. Ce sont des hypothèses, pas des mesures.</span></button></p>
+          </div>
+        </div>
+
         <div class="disclaimer">
           <strong>Ceci est une estimation, pas un devis.</strong> Elle vous dit si le solaire vaut le coup chez vous. Pour un chiffre définitif, consultez un installateur.<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Production issue de PVGIS v5.2 (Commission européenne, données 1990–2020). Tarifs résidentiels de l'ONEE&nbsp;: un distributeur régional peut appliquer une grille un peu différente, et les frais fixes et taxes de la facture ne sont pas comptés. La part d'électricité que vous consommez directement dépend de votre présence en journée&nbsp;: c'est une hypothèse, pas une mesure. Surface du toit : contour du bâtiment OpenStreetMap (via Overpass) ou tracé par vous, avec 1 m de marge sur les bords et des rangées espacées pour éviter l'ombrage. L'ombrage d'arbres ou de bâtiments voisins, l'état du toit et les prix locaux ne sont pas pris en compte.</span></button>
         </div>
