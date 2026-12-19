@@ -35,8 +35,6 @@ export const ZGH = new Map([
    "<a href=\"villes/\">ⵜⵉⵎⴷⵉⵏⵉⵏ</a>"],
   ["<a class=\"nav-method\" href=\"#about\">Méthode</a>",
    "<a class=\"nav-method\" href=\"#about\">ⵜⴰⵔⵔⴰⵢⵜ</a>"],
-  ["Estimateur solaire · Maroc",
-   "ⴰⵙⵙⵉⴹⵏ ⵏ ⵜⴼⵓⴽⵜ · ⵍⵎⵖⵔⵉⴱ"],
   ["<h1>Combien vous rapporterait un toit solaire&nbsp;?</h1>",
    "<h1>ⵎⵏⵛⴽ ⴰⴷ ⴰⴽ ⵢⴰⵡⵉ ⵓⵙⵇⵇⵓⴼ ⵏ ⵜⴼⵓⴽⵜ?</h1>"],
   // City-and-bill landing: built only from words this file already uses.
