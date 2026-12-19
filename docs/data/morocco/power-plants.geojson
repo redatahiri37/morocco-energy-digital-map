@@ -591,8 +591,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -14.683,
-          25.6146
+          -14.5492,
+          25.7106
         ]
       },
       "properties": {
@@ -605,9 +605,9 @@
         "commissioning_year": 2023,
         "operator": "Nareva",
         "region": "Laâyoune-Sakia El Hamra",
-        "precision": "approximate",
-        "source": "Wikipedia (fr), list of Moroccan wind farms · position: Aftissat village (OpenStreetMap)",
-        "source_url": "https://fr.wikipedia.org/wiki/Liste_des_parcs_%C3%A9oliens_au_Maroc"
+        "precision": "exact",
+        "source": "Wikipedia (fr), list of Moroccan wind farms · position: OpenStreetMap, centre of the 96 turbines of Aftissat 1 and 2",
+        "source_url": "https://www.openstreetmap.org/relation/11382322"
       }
     },
     {
@@ -681,6 +681,78 @@
         "precision": "exact",
         "source": "WRI GPPD v1.3 (capacity; its point is 24 km off) · position: Wikipedia",
         "source_url": "https://en.wikipedia.org/wiki/Hassan_I_Dam"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -12.9466,
+          26.9893
+        ]
+      },
+      "properties": {
+        "id": "noor-laayoune-pv",
+        "name": "Noor Laâyoune I",
+        "capacity_mw": 85,
+        "fuel_type": "solar",
+        "tech": "Solar PV",
+        "status": "operational",
+        "commissioning_year": 2018,
+        "operator": "MASEN",
+        "region": "Laâyoune-Sakia El Hamra",
+        "precision": "exact",
+        "source": "Wikipedia (fr), solar energy in Morocco (Ministry of Energy) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/834066928"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -14.3603,
+          26.1628
+        ]
+      },
+      "properties": {
+        "id": "noor-boujdour-pv",
+        "name": "Noor Boujdour I",
+        "capacity_mw": 20,
+        "fuel_type": "solar",
+        "tech": "Solar PV",
+        "status": "operational",
+        "commissioning_year": 2018,
+        "operator": "MASEN",
+        "region": "Laâyoune-Sakia El Hamra",
+        "precision": "exact",
+        "source": "Wikipedia (fr), solar energy in Morocco (Ministry of Energy) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/697463386"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -14.2858,
+          26.2176
+        ]
+      },
+      "properties": {
+        "id": "boujdour-wind",
+        "name": "Boujdour Wind Farm",
+        "capacity_mw": 300,
+        "fuel_type": "wind",
+        "tech": "Onshore wind, 87 turbines (Integrated Wind Programme)",
+        "status": "operational",
+        "commissioning_year": 2023,
+        "operator": "Nareva",
+        "region": "Laâyoune-Sakia El Hamra",
+        "precision": "exact",
+        "source": "Wikipedia (fr), Nareva (La Vie Éco, July 2023) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/16129429"
       }
     }
   ]
