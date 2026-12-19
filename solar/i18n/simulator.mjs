@@ -40,7 +40,6 @@ export const PAIRS = [
   ['<a class="nav-method" href="#about">Méthode</a>', '<a class="nav-method" href="#about">كيفاش كنحسبو</a>', '<a class="nav-method" href="#about">Method</a>'],
 
   // ── step 1
-  ["Estimateur solaire · Maroc", "حاسبة الطاقة الشمسية · المغرب", "Solar estimator · Morocco"],
   ["<h1>Combien vous rapporterait un toit solaire&nbsp;?</h1>", "<h1>شحال غادي يربحك سطح شمسي؟</h1>", "<h1>How much would a solar roof save you?</h1>"],
   ["Votre ville et votre facture suffisent&nbsp;: économies en dirhams et amortissement en quelques secondes. Votre adresse, ensuite, place les panneaux sur votre toit.",
    "المدينة ديالك والفاتورة ديالك كافيين: التوفير بالدرهم وفوقاش كترجع فلوسك فثواني. ومن بعد، العنوان ديالك كيحط البلاكات على السطح ديالك.",
