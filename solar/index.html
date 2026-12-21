@@ -81,14 +81,69 @@
 
 <main id="app">
 
-  <!-- STEP 1: address + instant estimate -->
+  <!-- STEP 1: city and bill, or address -->
   <section id="step1" class="step active">
     <div class="landing">
       <div class="hero">
-        <p class="w-kicker hero-tag"><span class="live-dot" aria-hidden="true"></span>Estimateur solaire · Maroc</p>
-        <h1>Combien vous rapporterait un toit solaire&nbsp;?</h1>
-        <p class="lede">Votre adresse suffit&nbsp;: production, économies en dirhams et amortissement, calculés pour votre toit en quelques secondes.</p>
+        <div class="hero-head">
+          <h1>Combien vous rapporterait un toit solaire&nbsp;?</h1>
+          <!-- The sun over a flat Moroccan roof on 21 December, 21 March and
+               21 June: the three days of the 3D view's sun bar. Drawing only. -->
+          <figure class="sun-art" aria-hidden="true">
+            <svg viewBox="8 30 504 300" width="504" height="300" focusable="false">
+              <path class="sa-arc sa-winter" d="M110 320 A150 115 0 0 1 410 320"/>
+              <path class="sa-arc sa-equinox" d="M70 320 A190 185 0 0 1 450 320"/>
+              <path class="sa-arc sa-summer" d="M40 320 A220 250 0 0 1 480 320"/>
+              <path class="sa-ray" d="M260 70 L266 228"/>
+              <rect class="sa-wall" x="170" y="250" width="180" height="70"/>
+              <rect class="sa-wall" x="164" y="242" width="192" height="9" rx="1"/>
+              <rect class="sa-wall" x="180" y="212" width="36" height="30"/>
+              <rect class="sa-tank" x="318" y="222" width="26" height="20" rx="4"/>
+              <path class="sa-arch" d="M246 320 V296 a11 11 0 0 1 22 0 V320"/>
+              <path class="sa-arch" d="M196 292 V280 a8 8 0 0 1 16 0 V292 Z M306 292 V280 a8 8 0 0 1 16 0 V292 Z"/>
+              <path class="sa-panel" d="M228 240 L250 222 M258 240 L280 222 M288 240 L310 222"/>
+              <path class="sa-ground" d="M16 320 H504"/>
+              <g class="sa-sun" transform="translate(260 70)">
+                <circle class="sa-halo" r="30"/>
+                <circle class="sa-disc" r="15"/>
+              </g>
+            </svg>
+          </figure>
+        </div>
+        <p class="lede">Votre ville et votre facture suffisent&nbsp;: économies en dirhams et amortissement en quelques secondes. Votre adresse, ensuite, place les panneaux sur votre toit.</p>
 
+        <!-- Maison / Appartement: labels written by copro.js in the page's language -->
+        <div class="mode-switch mode-switch-landing"></div>
+
+        <!-- City and bill first: an estimate in two taps. The address is
+             the optional next step that places the panels on the roof. -->
+        <form id="quick-form" class="quick-form" novalidate>
+          <div class="quick-field">
+            <span class="quick-label" id="quick-city-label">Votre ville</span>
+            <div class="samples" role="group" aria-labelledby="quick-city-label">
+              <button type="button" class="chip" aria-pressed="false" data-lat="33.5731" data-lon="-7.5898" data-label="Casablanca">Casablanca</button>
+              <button type="button" class="chip" aria-pressed="false" data-lat="31.6295" data-lon="-7.9811" data-label="Marrakech">Marrakech</button>
+              <button type="button" class="chip" aria-pressed="false" data-lat="30.9335" data-lon="-6.9370" data-label="Ouarzazate">Ouarzazate</button>
+              <button type="button" class="chip" aria-pressed="false" data-lat="34.0209" data-lon="-6.8416" data-label="Rabat">Rabat</button>
+              <button type="button" class="chip" aria-pressed="false" data-lat="35.7595" data-lon="-5.8340" data-label="Tanger">Tanger</button>
+              <select id="quick-city-other" class="quick-select" aria-labelledby="quick-city-label">
+                <option value="">Votre ville…</option>
+              </select>
+            </div>
+          </div>
+          <div class="quick-field">
+            <label class="quick-label" for="quick-bill">Votre facture d'électricité mensuelle</label>
+            <div class="param-hint bill-scope">Le montant de l'électricité seule&nbsp;: sur une facture SRM, Lydec, Redal ou Amendis, sans l'eau ni l'assainissement.</div>
+            <div class="quick-bill-wrap">
+              <input id="quick-bill" type="number" inputmode="numeric" min="100" max="3000" step="1" placeholder="450" required>
+              <span class="quick-unit">MAD</span>
+            </div>
+          </div>
+          <div id="quick-error" class="error" hidden></div>
+          <button type="submit" id="quick-btn">Estimer</button>
+        </form>
+
+        <p class="quick-or">Ou partez de votre adresse exacte&nbsp;: les panneaux sont placés sur votre toit.</p>
         <form id="address-form" class="address-form">
           <div class="input-wrap">
             <svg class="input-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
@@ -103,22 +158,11 @@
           <button type="submit" id="estimate-btn">Estimer</button>
         </form>
 
-        <!-- Maison / Appartement: labels written by copro.js in the page's language -->
-        <div class="mode-switch mode-switch-landing"></div>
-
         <div class="hero-alt">
           <button type="button" id="geo-btn" class="geo-btn">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
             <span id="geo-btn-label">Utiliser ma position</span>
           </button>
-          <span class="samples-label">ou essayez</span>
-          <div class="samples">
-            <button class="chip" data-lat="33.5731" data-lon="-7.5898" data-label="Casablanca">Casablanca</button>
-            <button class="chip" data-lat="31.6295" data-lon="-7.9811" data-label="Marrakech">Marrakech</button>
-            <button class="chip" data-lat="30.9335" data-lon="-6.9370" data-label="Ouarzazate">Ouarzazate</button>
-            <button class="chip" data-lat="34.0209" data-lon="-6.8416" data-label="Rabat">Rabat</button>
-            <button class="chip" data-lat="35.7595" data-lon="-5.8340" data-label="Tanger">Tanger</button>
-          </div>
         </div>
 
         <div id="step1-error" class="error" hidden></div>
@@ -130,6 +174,7 @@
         </div>
       </div>
 
+
       <ul class="trust" aria-label="Sur quoi repose l'estimation">
         <li><b>PVGIS</b><span>Production, Commission européenne</span></li>
         <li><b>ONEE 2025</b><span>Tarifs résidentiels</span></li>
@@ -140,13 +185,13 @@
       <ol class="how">
         <li>
           <span class="how-n">01</span>
-          <h2>Votre adresse</h2>
-          <p>Tapez-la, ou utilisez votre position si vous êtes chez vous.</p>
+          <h2>Votre ville et votre facture</h2>
+          <p>Deux clics&nbsp;: la ville, puis le montant de l'électricité sur votre facture.</p>
         </li>
         <li>
           <span class="how-n">02</span>
           <h2>Votre toit</h2>
-          <p>Le bâtiment est repéré sur OpenStreetMap et les panneaux sont placés dessus. Vous pouvez aussi le dessiner.</p>
+          <p>Facultatif&nbsp;: avec votre adresse, le bâtiment est repéré sur OpenStreetMap et les panneaux sont placés dessus. Vous pouvez aussi le dessiner.</p>
         </li>
         <li>
           <span class="how-n">03</span>
@@ -220,6 +265,7 @@
           <div class="bill-block">
             <label for="bill">Votre facture d'électricité mensuelle
               <span class="pval" id="bill-val">500 MAD</span></label>
+            <div class="param-hint bill-scope">Le montant de l'électricité seule&nbsp;: sur une facture SRM, Lydec, Redal ou Amendis, sans l'eau ni l'assainissement.</div>
             <div class="bill-presets">
               <button type="button" class="bill-chip" data-bill="300" aria-pressed="false">300 MAD</button>
               <button type="button" class="bill-chip active" data-bill="500" aria-pressed="true">500 MAD</button>
@@ -403,10 +449,39 @@
         <div class="chart-card">
           <div class="chart-header">
             <h3>Gains cumulés sur 25 ans</h3>
-            <span class="chart-sub">après remboursement de l'investissement<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">La courbe part du coût de l'installation et remonte avec les économies annuelles. Elle tient compte d'une baisse de rendement des panneaux de 0,5 % par an et d'une hausse des tarifs de 2 % par an.</span></button></span>
+            <span class="chart-sub">après remboursement de l'investissement<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">La courbe part du coût de l'installation et remonte avec les économies annuelles. Elle tient compte d'une baisse de rendement des panneaux de 0,5 % par an et de la hausse des tarifs choisie ci-dessous.</span></button></span>
+          </div>
+          <!-- The yearly rise in ONEE prices: moves this curve and the
+               suggested size (most value over 25 years), not the payback. -->
+          <div class="rise-row" role="group" aria-labelledby="rise-label">
+            <span class="rise-label" id="rise-label">Hausse du prix de l'électricité, par an&nbsp;:</span>
+            <span class="rise-chips">
+              <button type="button" class="rise-chip" data-rise="0" aria-pressed="false">0&nbsp;%</button>
+              <button type="button" class="rise-chip active" data-rise="2" aria-pressed="true">2&nbsp;%</button>
+              <button type="button" class="rise-chip" data-rise="4" aria-pressed="false">4&nbsp;%</button>
+            </span>
+            <button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Les tarifs résidentiels de l'ONEE restent sous le coût de production (AIE, revue du Maroc 2019)&nbsp;: une hausse est plus probable qu'une baisse, mais son rythme est inconnu. Ce choix change la courbe et la taille conseillée, celle qui rapporte le plus sur 25 ans. À taille égale, l'amortissement ne bouge pas&nbsp;: il est calculé aux prix d'aujourd'hui.</span></button>
           </div>
           <div class="chart-wrap">
             <canvas id="cashflow-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- « Faites tourner à midi »: the washer, the water heater or the
+             pool pump in the hours the panels produce, and what that adds
+             (engine.js › LoadShift). Advice only: the estimate is unchanged. -->
+        <div class="quote-card midday-card" data-depth="midday">
+          <p class="w-kicker">Faites tourner à midi</p>
+          <p class="quote-intro" id="midday-label">Vos panneaux produisent surtout entre 10&nbsp;h et 16&nbsp;h. Ce qui tourne à ce moment-là, vous ne l'achetez plus au réseau. Que pourriez-vous faire tourner à midi&nbsp;?</p>
+          <p class="midday-now" id="midday-now"></p>
+          <div class="swh-choices" role="group" aria-labelledby="midday-label">
+            <button type="button" class="midday-chip" data-load="washer" aria-pressed="false">Le lave-linge</button>
+            <button type="button" class="midday-chip" data-load="heater" aria-pressed="false">Le chauffe-eau électrique</button>
+            <button type="button" class="midday-chip" data-load="pool" aria-pressed="false">La pompe de piscine</button>
+          </div>
+          <div class="quote-result" id="midday-result" aria-live="polite" hidden>
+            <p class="quote-verdict" id="midday-verdict"></p>
+            <p class="swh-note">L'estimation ci-dessus n'en tient pas compte. Utilisez le départ différé ou une minuterie.<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Lave-linge&nbsp;: environ 1&nbsp;kWh par lavage, quatre par semaine. Chauffe-eau électrique sur minuterie&nbsp;: 70&nbsp;% de sa consommation passe à midi. Pompe de piscine&nbsp;: 0,75&nbsp;kW, environ 5&nbsp;h par jour sur l'année. Au plus 70&nbsp;% de la consommation d'un foyer tombe en journée. Ce sont des hypothèses, pas des mesures.</span></button></p>
           </div>
         </div>
 
@@ -440,6 +515,23 @@
             <p id="quote-roi"></p>
             <p id="quote-size" hidden></p>
             <button type="button" class="linkbtn small" id="quote-apply">Appliquer ce devis à mon estimation</button>
+          </div>
+        </div>
+
+        <!-- « Et l'eau chaude ? »: a solar water heater against the home's
+             electric or butane one (engine.js › WaterHeater) -->
+        <div class="quote-card swh-card" data-depth="water">
+          <p class="w-kicker">Et l'eau chaude&nbsp;?</p>
+          <p class="quote-intro" id="swh-label">Comment chauffez-vous l'eau chez vous&nbsp;? Un chauffe-eau solaire est parfois un meilleur premier pas que des panneaux.</p>
+          <div class="swh-choices" role="group" aria-labelledby="swh-label">
+            <button type="button" class="swh-chip" data-swh="electric" aria-pressed="false">Électricité</button>
+            <button type="button" class="swh-chip" data-swh="butane" aria-pressed="false">Gaz butane</button>
+            <button type="button" class="swh-chip" data-swh="solar" aria-pressed="false">Déjà au solaire</button>
+          </div>
+          <div class="quote-result" id="swh-result" aria-live="polite" hidden>
+            <p class="quote-verdict" id="swh-verdict"></p>
+            <p id="swh-detail"></p>
+            <p class="swh-note">Ordre de grandeur, pas un devis.<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Foyer de quatre personnes, 160&nbsp;L d'eau chaude par jour. Chauffe-eau solaire de 200&nbsp;L à environ 12&nbsp;000&nbsp;MAD posé (8&nbsp;500 à 18&nbsp;000 selon la marque et la pose), qui couvre 75&nbsp;% des besoins de l'année. Butane&nbsp;: bouteille de 12&nbsp;kg à 50&nbsp;MAD, environ 128&nbsp;MAD sans la subvention.</span></button></p>
           </div>
         </div>
 

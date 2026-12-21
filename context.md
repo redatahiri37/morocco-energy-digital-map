@@ -45,6 +45,33 @@ grid economics, infrastructure finance.
 Map correction issues #59, #60, #61 and #70 handled on 2026-11-08 (see the
 handoff below). No open correction issue left.
 
+## Session handoff — 2026-11-09 (map: one Moroccan plant list)
+- This map's docs/data/morocco/power-plants.geojson is the reference; the
+  older morocco-grid repo (42 plants, never deployed; README points here
+  since morocco-grid#8, repo to archive) had wrong points (Hassan I dam
+  181 km, Akhfennir 139 km, Idriss I 73 km, Tahaddart 42 km), Taza at
+  150 MW, and plants that don't exist (Nador West Med coal, Hassan II
+  "STEP"). The Taza point 200 km off, near Ouezzane, was this map's own.
+- Ported 11 plants, each checked against two sources (WRI, OSM, Wikipedia
+  fr list of wind farms, en/fr articles): Akhfennir 197.1, Amogdoul 60,
+  Foum El Oued 50, Haouma 50, Khalladi 120, Tanger I 140, Midelt 210
+  (gppd_capacity_note: WRI has 150), Aftissat 401.6, Jerada 515, Allal Al
+  Fassi 240, Hassan I 67 (no gppd_id: WRI's point is 24 km off). Taza
+  fixed: 87 MW (27 turbines), at Taza, not near Ouezzane.
+- WRI is wrong too in places: "Parc Eolien Tarfaya" sits near Tétouan,
+  Hassan I 24 km off. Added on 2026-12-15, positions from the OSM API
+  (api.openstreetmap.org, now allowed; Overpass keeps dropping): Noor
+  Laâyoune I 85 and Noor Boujdour I 20 (2018, Ministry of Energy via
+  Wikipedia fr), Boujdour wind 300 (87 turbines, in service July 2023, La
+  Vie Éco via Wikipedia fr Nareva); Aftissat moved from the village to the
+  centre of its 96 turbines (about 17 km). Still not ported (no position
+  found): the planned Tiskrad, Jbel Lahdid, Tanger II, Noor Atlas, Sebkhate
+  Tah. "Tensift Wind Farm (Essaouira)",
+  100 MW, removed on 2026-12-15: no such farm in WRI, the Wikipedia fr
+  list of wind farms or search; Essaouira's farm is Amogdoul, 11 km away.
+- Morocco now covers 86 % of Ember's installed capacity (was 71 %; 84 %
+  after #117, 83 % after the Tensift removal).
+
 ## Session handoff — 2026-11-08 (map: water perspective, phase 1)
 - New layer kind `water` (DATA_SCHEMA.md): `category` transfer (line, flow
   arrows first → last vertex, dashed unless in service), dam (triangle,

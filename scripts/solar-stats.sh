@@ -15,6 +15,8 @@
 #   scripts/solar-stats.sh 30       # last 30 days
 #   scripts/solar-stats.sh 7 raw    # print each result as raw JSON
 #
+# SQL dialect: Analytics Engine has no CASE or multiIf; use nested if().
+#
 # Note on counts: Analytics Engine samples under load, so every count is
 # SUM(_sample_interval), never COUNT(). Using COUNT() would undercount.
 
@@ -160,13 +162,10 @@ WHERE ${SINCE} AND blob1 = 'outcome' AND double7 > 0
 GROUP BY bill_bucket_mad ORDER BY bill_bucket_mad"
 
 q "Payback distribution — is the answer good news or bad news?" "
-SELECT CASE
-         WHEN double9 = 0 THEN 'never (25 yr)'
-         WHEN double9 < 5 THEN '< 5 yr'
-         WHEN double9 < 8 THEN '5-8 yr'
-         WHEN double9 < 12 THEN '8-12 yr'
-         ELSE '12+ yr'
-       END AS payback_band,
+SELECT if(double9 = 0, 'never (25 yr)',
+       if(double9 < 5, '< 5 yr',
+       if(double9 < 8, '5-8 yr',
+       if(double9 < 12, '8-12 yr', '12+ yr')))) AS payback_band,
        COUNT(DISTINCT blob2) AS sessions
 FROM ${DATASET}
 WHERE ${SINCE} AND blob1 = 'outcome'

@@ -47,6 +47,7 @@ const I18N = {
     cityName: "name",
     roofCityHint: (city) => `Vous avez choisi une ville, pas une adresse\u00a0: zoomez jusqu'à votre maison, puis « Dessiner mon toit » et cliquez sur ses coins. D'ici là, les chiffres valent pour le centre de ${city}.`,
     searching: "Recherche…", estimate: "Estimer",
+    quickNoCity: "Choisissez votre ville.", quickNoBill: "Entrez le montant de l'électricité sur votre facture, en dirhams.",
     roofSearching: "Recherche du bâtiment sur OpenStreetMap…",
     roofNone: "Aucun bâtiment trouvé à cette adresse sur OpenStreetMap. Cliquez sur « Dessiner mon toit » et placez les coins de votre toit sur la carte.",
     roofDrawHint: "Cliquez sur chaque coin de votre toit, puis « Terminer ».",
@@ -83,6 +84,21 @@ const I18N = {
     verdictBill: (b) => `, ou une facture d'au moins ${b} par mois.`,
     trancheLine: (m, v) => `${m} mois sur 12 passent dans une tranche moins chère : chaque kWh solaire consommé vous évite ${v} MAD.`,
     profileHint: (lo, hi) => `Les panneaux produisent le jour. Selon la réponse : de ${lo} à ${hi} économisés par an.`,
+    swh: {
+      electricFaster: (s, y, pv) => `Commencez par l'eau chaude : un chauffe-eau solaire économiserait environ ${s} par an et serait remboursé en ${y}, plus vite que les panneaux (${pv}).`,
+      electric: (s, y, pv) => `Un chauffe-eau solaire économiserait environ ${s} par an et serait remboursé en ${y} (les panneaux : ${pv}).`,
+      electricBill: (k, b) => `Il retirerait environ ${k} kWh par mois de votre consommation : votre facture passerait à environ ${b}. Si vous faites les deux, simulez les panneaux sur cette facture.`,
+      butane: (n, s, y, bottle) => `Avec le butane à ${bottle} la bouteille, un chauffe-eau solaire vous ferait acheter environ ${n} bouteilles de moins par an (${s}) : remboursé en ${y}.`,
+      butaneLong: (life) => ` C'est plus que sa durée de vie (environ ${life} ans) : au prix subventionné, le gaz reste moins cher.`,
+      butaneUnsub: (bottle, y) => `Sans la subvention de l'État (environ ${bottle} la bouteille), il serait remboursé en ${y}.`,
+      solar: "Votre eau chaude est déjà solaire : les panneaux ci-dessus ne concernent que l'électricité.",
+    },
+    midday: {
+      now: (pct, v) => `Aujourd'hui, environ ${pct} % de votre production sert chez vous. Chaque kWh utilisé chez vous vaut environ ${v} MAD ; le surplus est perdu.`,
+      nowExport: (pct, v, x) => `Aujourd'hui, environ ${pct} % de votre production sert chez vous. Chaque kWh utilisé chez vous vaut environ ${v} MAD ; revendu, ${x} MAD, et seulement jusqu'à 20 % de la production.`,
+      gain: (k, pa, pb, g, ya, yb) => `En déplaçant environ ${k} kWh par jour vers midi, ${pb} % de votre production servirait chez vous au lieu de ${pa} % : ${g} de plus par an, et l'installation remboursée en ${yb} au lieu de ${ya}.`,
+      small: (g) => `Peu d'effet ici (environ ${g} par an) : vos panneaux sont déjà presque tous utilisés chez vous.`,
+    },
     quote: {
       low: (c, lo) => `${c} MAD/Wc : sous les prix habituels (à partir de ${lo}). Vérifiez ce qui est compris : marque des panneaux, onduleur, compteur, garantie.`,
       fair: (c, lo, hi) => `${c} MAD/Wc : dans les prix du marché (${lo} à ${hi}).`,
@@ -114,6 +130,7 @@ const I18N = {
     cityName: "name_ar",
     roofCityHint: (city) => `ختاريتي مدينة، ماشي عنوان: قرّب الخريطة حتى لدارك، ومن بعد « رسم السطح ديالي » وكليكي على الزوايا ديالو. حتى لداك الساعة، الأرقام كتخص وسط ${city}.`,
     searching: "كنقلبو…", estimate: "حسب",
+    quickNoCity: "ختار المدينة ديالك.", quickNoBill: "كتب ثمن الضو اللي فالفاتورة ديالك، بالدرهم.",
     roofSearching: "كنقلبو على الدار فـ OpenStreetMap…",
     roofNone: "ما لقينا حتى دار فهاد العنوان فـ OpenStreetMap. كليكي على « رسم السطح ديالي » وحط الزوايا ديال السطح على الخريطة.",
     roofDrawHint: "كليكي على كل زاوية من السطح ديالك، ومن بعد « ساليت ».",
@@ -150,6 +167,21 @@ const I18N = {
     verdictBill: (b) => `، ولا بفاتورة ديال ${b} فالشهر على الأقل.`,
     trancheLine: (m, v) => `${m} شهور من 12 كيهبطو لشطر رخص: كل ${bidi("kWh")} شمسي كتستهلكو كيوفر عليك ${bidi(v)} درهم.`,
     profileHint: (lo, hi) => `البلاكات كتنتج فالنهار. على حساب الجواب: من ${lo} حتى ل${hi} كتوفرهم فالعام.`,
+    swh: {
+      electricFaster: (s, y, pv) => `بدا بالماء السخون: سخان شمسي غادي يوفر ليك تقريبا ${s} فالعام ويرجع فلوسو ف${y}، أسرع من البلاكات (${pv}).`,
+      electric: (s, y, pv) => `سخان شمسي غادي يوفر ليك تقريبا ${s} فالعام ويرجع فلوسو ف${y} (البلاكات: ${pv}).`,
+      electricBill: (k, b) => `غادي ينقص تقريبا ${k} ${bidi("kWh")} فالشهر من الاستهلاك ديالك: الفاتورة غادي تولي تقريبا ${b}. إلا درتي بجوج، حسب البلاكات على هاد الفاتورة.`,
+      butane: (n, s, y, bottle) => `مع الغاز ب${bottle} للبوطة، السخان الشمسي غادي يخليك تشري تقريبا ${n} ديال البوطات قل فالعام (${s}): كيرجع فلوسو ف${y}.`,
+      butaneLong: (life) => ` هادشي كثر من العمر ديالو (تقريبا ${life} عام): بالثمن المدعم، الغاز باقي أرخص.`,
+      butaneUnsub: (bottle, y) => `بلا الدعم ديال الدولة (تقريبا ${bottle} للبوطة)، كان غادي يرجع فلوسو ف${y}.`,
+      solar: "الماء السخون عندك ديجا بالشمس: البلاكات اللي فوق كتخص غير الضو.",
+    },
+    midday: {
+      now: (pct, v) => `دابا، تقريبا ${bidi(pct + " %")} من الإنتاج ديالك كيتستعمل فالدار. كل ${bidi("kWh")} كتستعملو فالدار كيسوا تقريبا ${bidi(v)} درهم؛ والفايض كيضيع.`,
+      nowExport: (pct, v, x) => `دابا، تقريبا ${bidi(pct + " %")} من الإنتاج ديالك كيتستعمل فالدار. كل ${bidi("kWh")} كتستعملو فالدار كيسوا تقريبا ${bidi(v)} درهم؛ إلا بعتيه، ${bidi(x)} درهم، وغير حتى ل ${bidi("20 %")} من الإنتاج.`,
+      gain: (k, pa, pb, g, ya, yb) => `إلا دوزتي تقريبا ${bidi(k + " kWh")} فالنهار للوقت ديال الظهر، ${bidi(pb + " %")} من الإنتاج ديالك غادي يتستعمل فالدار بلاصة ${bidi(pa + " %")}: ${g} زايدين فالعام، والتركيب كيرجع فلوسو ف${yb} بلاصة ${ya}.`,
+      small: (g) => `ماشي فرق كبير هنا (تقريبا ${g} فالعام): البلاكات ديالك ديجا كيتستعملو تقريبا كاملين فالدار.`,
+    },
     quote: {
       low: (c, lo) => `${bidi(c)} درهم للواط: تحت الأثمنة المعروفة (من ${bidi(lo)}). شوف شنو داخل فيه: ماركة البلاكات، الأوندولور، الكونتور، الضمانة.`,
       fair: (c, lo, hi) => `${bidi(c)} درهم للواط: فالأثمنة ديال السوق (من ${bidi(lo)} حتى ل${bidi(hi)}).`,
@@ -183,6 +215,7 @@ const I18N = {
     cityName: "name",
     roofCityHint: (city) => `ⵜⵙⵜⵉⴷ ⵜⴰⵎⴷⵉⵏⵜ, ⵓⵔ ⵜⴳⵉ ⵜⴰⵏⵙⴰ: ⵙⵎⵖⵔ ⵜⴰⴽⴰⵕⴹⴰ ⴰⵔ ⵜⴰⴷⴷⴰⵔⵜ ⵏⵏⴽ, ⵙ ⴷⴰⵔⵜ « ⵙⵓⵏⵖ ⴰⵙⵇⵇⵓⴼ ⵉⵏⵓ » ⴷ ⴽⵍⵉⴽⵉ ⵅⴼ ⵜⵉⵖⵎⵔⵉⵏ ⵏⵏⵙ. ⴰⵔ ⴷⵉⵖ, ⵉⵎⴹⴰⵏⵏ ⵉ ⵜⵏⵎⵎⴰⵙⵜ ⵏ ${city}.`,
     searching: "ⴰⵔ ⵏⵔⵣⵣⵓ…", estimate: "ⵙⵙⵉⴹⵏ",
+    quickNoCity: "ⵙⵜⵉ ⵜⴰⵎⴷⵉⵏⵜ ⵏⵏⴽ.", quickNoBill: "ⵜⴰⴼⴰⴽⵜⵓⵔⵜ ⵏ ⵜⴼⴰⵡⵜ ⵏⵏⴽ, ⵙ ⴷⴷⵔⵀⵎ.",
     roofSearching: "ⴰⵔ ⵏⵔⵣⵣⵓ ⵅⴼ ⵜⴷⴷⴰⵔⵜ ⴳ OpenStreetMap…",
     roofNone: "ⵓⵔ ⵏⵓⴼⵉ ⵜⴰⴷⴷⴰⵔⵜ ⴳ ⵜⵏⵙⴰ ⴰⴷ ⴳ OpenStreetMap. ⴽⵍⵉⴽⵉ ⵅⴼ « ⵙⵓⵏⵖ ⴰⵙⵇⵇⵓⴼ ⵉⵏⵓ » ⵜⴳⴷ ⵜⵉⵖⵎⵔⵉⵏ ⵏ ⵓⵙⵇⵇⵓⴼ ⴳ ⵜⴽⴰⵕⴹⴰ.",
     roofDrawHint: "ⴽⵍⵉⴽⵉ ⵅⴼ ⴽⵓ ⵜⵉⵖⵎⵔⵜ ⵏ ⵓⵙⵇⵇⵓⴼ ⵏⵏⴽ, ⵙ ⴷⴰⵔⵜ « ⵉⴽⵎⵍ ».",
@@ -219,6 +252,21 @@ const I18N = {
     verdictBill: (b) => `, ⵏⵖ ⵙ ⵜⴼⴰⴽⵜⵓⵔⵜ ⵏ ${b} ⴳ ⵡⴰⵢⵢⵓⵔ.`,
     trancheLine: (m, v) => `${m} ⵏ ⵉⵢⵢⵉⵔⵏ ⴳ 12 ⴰⵔ ⵜⵜⴰⴷⵔⵏ ⵙ ⵡⴰⵜⵉⴳ ⵉⵔⵅⵙⵏ: ⴽⵓ kWh ⵏ ⵜⴼⵓⴽⵜ ⴰⵔ ⴰⴽ ⵉⵜⵜⴰⵊⵊⴰ ${v} MAD.`,
     profileHint: (lo, hi) => `ⵜⵉⵍⵓⵃⵉⵏ ⴰⵔ ⵙⵙⵓⴼⵓⵖⵏⵜ ⴳ ⵡⴰⵙⵙ. ⵙ ⵜⵎⵔⴰⵔⵓⵜ: ⵙⴳ ${lo} ⴰⵔ ${hi} ⵏ ⵓⵔⴱⴰⵃ ⴳ ⵓⵙⴳⴳⵯⴰⵙ.`,
+    swh: {
+      electricFaster: (s, y, pv) => `ⵙⵏⵜⵉ ⵙ ⵡⴰⵎⴰⵏ ⵉⵃⵎⴰⵏ: ⴰⵙⵙⵃⵎⵓ ⵏ ⵜⴼⵓⴽⵜ ⴰⴷ ⴰⴽ ⵉⴼⴽ ⵎⴰⵙ ${s} ⵏ ⵓⵔⴱⴰⵃ ⴳ ⵓⵙⴳⴳⵯⴰⵙ, ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}, ⵓⴳⴳⴰⵔ ⵏ ⵜⵉⵍⵓⵃⵉⵏ (${pv}).`,
+      electric: (s, y, pv) => `ⴰⵙⵙⵃⵎⵓ ⵏ ⵜⴼⵓⴽⵜ ⴰⴷ ⴰⴽ ⵉⴼⴽ ⵎⴰⵙ ${s} ⵏ ⵓⵔⴱⴰⵃ ⴳ ⵓⵙⴳⴳⵯⴰⵙ, ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y} (ⵜⵉⵍⵓⵃⵉⵏ: ${pv}).`,
+      electricBill: (k, b) => `ⴰⴷ ⵉⵙⵎⵥⵥⵉ ⵎⴰⵙ ${k} kWh ⴳ ⵡⴰⵢⵢⵓⵔ: ⵜⴰⴼⴰⴽⵜⵓⵔⵜ ⴰⴷ ⵜⴳ ⵎⴰⵙ ${b}. ⵎⴰ ⵜⴳⵉⴷ ⵙⵉⵏ, ⵙⵙⵉⴹⵏ ⵜⵉⵍⵓⵃⵉⵏ ⵙ ⵜⴼⴰⴽⵜⵓⵔⵜ ⴰ.`,
+      butane: (n, s, y, bottle) => `ⵙ ⵓⴱⵓⵜⴰⵏ ⵙ ${bottle} ⵉ ⵜⵇⵔⵄⵜ, ⴰⵙⵙⵃⵎⵓ ⵏ ⵜⴼⵓⴽⵜ ⴰⴷ ⴰⴽ ⵉⵙⵎⵥⵥⵉ ⵎⴰⵙ ${n} ⵏ ⵜⵇⵔⵄⵉⵏ ⴳ ⵓⵙⴳⴳⵯⴰⵙ (${s}): ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}.`,
+      butaneLong: (life) => ` ⵓⴳⴳⴰⵔ ⵏ ⵜⵓⴷⵔⵜ ⵏⵏⵙ (ⵎⴰⵙ ${life} ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ): ⵙ ⵡⴰⵜⵉⴳ ⵍⵍⵉ ⵉⵜⵜⵓⵙⵏⵓⵔⵏ, ⴰⴱⵓⵜⴰⵏ ⵉⵇⵇⵉⵎ ⵉⵔⵅⵙ.`,
+      butaneUnsub: (bottle, y) => `ⴱⵍⴰ ⴰⵙⵏⵓⵔⵏ ⵏ ⵜⵏⴱⴹⴰⵏⵜ (ⵎⴰⵙ ${bottle} ⵉ ⵜⵇⵔⵄⵜ), ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}.`,
+      solar: "ⴰⵎⴰⵏ ⵉⵃⵎⴰⵏ ⵏⵏⴽ ⵙ ⵜⴼⵓⴽⵜ ⴷⴳ: ⵜⵉⵍⵓⵃⵉⵏ ⴰⴷ ⵖⴰⵙ ⵉ ⵜⴰⴼⴰⵡⵜ.",
+    },
+    midday: {
+      now: (pct, v) => `ⴰⵙⵙⴰ, ⵎⴰⵙ ${pct} % ⵏ ⵓⵙⵢⴰⴼⵓ ⵏⵏⴽ ⴰⵔ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ. ⴽⵓ kWh ⵍⵍⵉ ⵜⵙⵎⵔⴰⵙⴷ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵙⵡⴰ ⵎⴰⵙ ${v} MAD; ⴰⵙⵓⵜⵜⵓⵔ ⴰⵔ ⵉⵜⵜⵕⵥⴰ.`,
+      nowExport: (pct, v, x) => `ⴰⵙⵙⴰ, ⵎⴰⵙ ${pct} % ⵏ ⵓⵙⵢⴰⴼⵓ ⵏⵏⴽ ⴰⵔ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ. ⴽⵓ kWh ⵍⵍⵉ ⵜⵙⵎⵔⴰⵙⴷ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵙⵡⴰ ⵎⴰⵙ ${v} MAD; ⵉⵜⵜⵓⵣⵏⵣⴰ ⵙ ${x} MAD, ⴰⵔ 20 % ⵏ ⵓⵙⵢⴰⴼⵓ ⵅⴰⵙ.`,
+      gain: (k, pa, pb, g, ya, yb) => `ⵎⴰ ⵜⵙⵎⵓⵜⵜⵉⴷ ⵎⴰⵙ ${k} kWh ⴳ ⵡⴰⵙⵙ ⵙ ⵜⵉⵣⵉ ⵏ ⵜⵣⵡⴰⵔⵏⵉⵏ, ${pb} % ⵏ ⵓⵙⵢⴰⴼⵓ ⴰⴷ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⴳ ⵓⵎⴽⴰⵏ ⵏ ${pa} %: ${g} ⵢⵓⴳⴳⴰⵔⵏ ⴳ ⵓⵙⴳⴳⵯⴰⵙ, ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${yb} ⴳ ⵓⵎⴽⴰⵏ ⵏ ${ya}.`,
+      small: (g) => `ⵓⵔ ⵉⴳⵉ ⵎⴰⵢⴷ ⵉⵎⵇⵇⵓⵔⵏ ⴷⴰ (ⵎⴰⵙ ${g} ⴳ ⵓⵙⴳⴳⵯⴰⵙ): ⵜⵉⵍⵓⵃⵉⵏ ⵏⵏⴽ ⴰⵔ ⵜⵜⵓⵙⵎⵔⴰⵙⵏⵜ ⵎⴰⵙ ⴰⴽⴽⵯ ⴳ ⵜⴰⴷⴷⴰⵔⵜ.`,
+    },
     quote: {
       low: (c, lo) => `${c} MAD/Wc: ⴷⴷⴰⵡ ⵉⵜⵉⴳⵏ ⵉⵜⵜⵡⴰⵙⵙⵏⵏ (ⵙⴳ ${lo}). ⵥⵕ ⵎⴰⴷ ⴳⵉⵙ ⵉⵍⵍⴰⵏ.`,
       fair: (c, lo, hi) => `${c} MAD/Wc: ⴳ ⵉⵜⵉⴳⵏ ⵏ ⵓⴳⴰⴷⴰⵣ (${lo} ⴰⵔ ${hi}).`,
@@ -250,6 +298,7 @@ const I18N = {
     cityName: "name_en",
     roofCityHint: (city) => `You picked a city, not an address: zoom in to your house, then “Draw my roof” and click its corners. Until then, the figures are for central ${city}.`,
     searching: "Searching…", estimate: "Estimate",
+    quickNoCity: "Pick your city.", quickNoBill: "Enter the electricity amount on your bill, in dirhams.",
     roofSearching: "Looking for the building on OpenStreetMap…",
     roofNone: "No building found at this address on OpenStreetMap. Click “Draw my roof” and place your roof's corners on the map.",
     roofDrawHint: "Click each corner of your roof, then “Done”.",
@@ -286,6 +335,21 @@ const I18N = {
     verdictBill: (b) => `, or a bill of at least ${b} a month.`,
     trancheLine: (m, v) => `${m} months out of 12 drop into a cheaper tranche: each solar kWh you use saves you ${v} MAD.`,
     profileHint: (lo, hi) => `Panels produce in daytime. Depending on the answer: ${lo} to ${hi} saved a year.`,
+    swh: {
+      electricFaster: (s, y, pv) => `Start with hot water: a solar water heater would save about ${s} a year and pay for itself in ${y}, sooner than the panels (${pv}).`,
+      electric: (s, y, pv) => `A solar water heater would save about ${s} a year and pay for itself in ${y} (the panels: ${pv}).`,
+      electricBill: (k, b) => `It would take about ${k} kWh a month off your consumption: your bill would drop to about ${b}. If you do both, simulate the panels on that bill.`,
+      butane: (n, s, y, bottle) => `With butane at ${bottle} a bottle, a solar water heater would save you about ${n} bottles a year (${s}): it pays for itself in ${y}.`,
+      butaneLong: (life) => ` That is longer than it lasts (about ${life} years): at the subsidised price, gas stays cheaper.`,
+      butaneUnsub: (bottle, y) => `Without the state subsidy (about ${bottle} a bottle), it would pay for itself in ${y}.`,
+      solar: "Your hot water is already solar: the panels above are for electricity only.",
+    },
+    midday: {
+      now: (pct, v) => `Today, about ${pct} % of your production is used at home. Each kWh used at home is worth about ${v} MAD; the surplus is lost.`,
+      nowExport: (pct, v, x) => `Today, about ${pct} % of your production is used at home. Each kWh used at home is worth about ${v} MAD; sold, ${x} MAD, and only up to 20 % of the production.`,
+      gain: (k, pa, pb, g, ya, yb) => `By moving about ${k} kWh a day to midday, ${pb} % of your production would be used at home instead of ${pa} %: ${g} more a year, and the system paid back in ${yb} instead of ${ya}.`,
+      small: (g) => `Little effect here (about ${g} a year): your panels are already almost all used at home.`,
+    },
     quote: {
       low: (c, lo) => `${c} MAD/Wp: below usual prices (from ${lo}). Check what is included: panel brand, inverter, meter, warranty.`,
       fair: (c, lo, hi) => `${c} MAD/Wp: within market prices (${lo} to ${hi}).`,
@@ -1019,6 +1083,9 @@ const State = {
     cost: CONFIG.DEFAULT_COST_MAD_PER_WC,
     exportAllowed: false,
     profile: CONFIG.DEFAULT_PROFILE,   // who is home in daytime (engine.js › SELF_USE_PROFILES)
+    tariffRise: CONFIG.TARIFF_INFLATION_YR, // yearly ONEE price rise, one of CONFIG.TARIFF_RISE_OPTIONS
+    midday: [],       // appliances run at midday (« Faites tourner à midi »): engine.js › LoadShift.APPLIANCES
+    waterHeat: null,  // how the home heats water: "electric" | "butane" | "solar" | null (not asked yet)
   },
   sizeAuto: true,   // auto-recommend peakpower from the bill until user overrides
   sizeMode: "best", // which of the two proposed sizes: "best" (most value) or "quick" (shortest payback)
@@ -1037,6 +1104,8 @@ const State = {
 };
 
 const $ = (id) => document.getElementById(id);
+// Picked as a city, not an address: its centre is nobody's roof.
+const isCityCentre = (loc) => loc.src === "city" || loc.src === "quick";
 
 const UI = {
   init() {
@@ -1047,14 +1116,26 @@ const UI = {
     });
     $("address-input").addEventListener("input", () => Analytics.once("address_input", "address_input"));
 
+    // City and bill first: a chip or the list picks the city, the form
+    // sends both. The address form below it is the optional, roof-exact way.
     document.querySelectorAll(".chip").forEach(chip => {
       chip.addEventListener("click", () => {
-        const lat = parseFloat(chip.dataset.lat);
-        const lon = parseFloat(chip.dataset.lon);
-        State.candidates = [];
-        this.setLocationAndGo({ lat, lon, label: chip.dataset.label, src: "chip" });
+        this.pickQuickCity({ lat: parseFloat(chip.dataset.lat), lon: parseFloat(chip.dataset.lon), label: chip.dataset.label }, chip);
       });
     });
+    $("quick-city-other").addEventListener("change", (e) => {
+      const c = this._cityList && this._cityList[e.target.value];
+      this.pickQuickCity(c ? { lat: c.lat, lon: c.lon, label: c.name } : null, null);
+    });
+    $("quick-bill").addEventListener("input", () => {
+      Analytics.once("param_change:quick_bill", "param_change", { field: "quick_bill" });
+      $("quick-error").hidden = true;
+    });
+    $("quick-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      this.handleQuickSubmit();
+    });
+    this.loadCities();
 
     // Step 2 params
     const recalcSoon = debounce(() => this.recalc(), 300);
@@ -1080,7 +1161,7 @@ const UI = {
         Analytics.track("roof", { src: "drawn" });
         // A city picked from the list stood in for the address: the roof
         // now says where the house is, so production is fetched there.
-        if (State.location.src === "city") {
+        if (isCityCentre(State.location)) {
           const o = Roof.origin(pts);
           State.location = { ...State.location, lat: o.lat, lon: o.lon };
           $("coords-label").textContent = coordsText(o.lat, o.lon);
@@ -1107,6 +1188,32 @@ const UI = {
       Analytics.once("param_change:size_reset", "param_change", { field: "size_reset" });
       this.setSizeAuto(true);
       this.recalc();
+    });
+    document.querySelectorAll(".rise-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        Analytics.once("param_change:rise", "param_change", { field: "rise" });
+        State.params.tariffRise = parseFloat(chip.dataset.rise) / 100;
+        this.syncChoices();
+        this.recalc();
+      });
+    });
+    document.querySelectorAll(".midday-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        Analytics.once("param_change:midday", "param_change", { field: "midday" });
+        const k = chip.dataset.load, m = State.params.midday;
+        State.params.midday = m.includes(k) ? m.filter(x => x !== k) : [...m, k];
+        this.syncChoices();
+        this.renderMidday();
+      });
+    });
+    document.querySelectorAll(".swh-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        Analytics.once("param_change:water_heat", "param_change", { field: "water_heat" });
+        State.params.waterHeat = chip.dataset.swh;
+        this.syncChoices();
+        this.renderWaterHeater();
+        this.renderMidday();
+      });
     });
     $("export-toggle").addEventListener("change", (e) => {
       Analytics.once("param_change:export", "param_change", { field: "export" });
@@ -1233,11 +1340,86 @@ const UI = {
       c.classList.toggle("active", on);
       c.setAttribute("aria-pressed", String(on));
     });
+    document.querySelectorAll(".rise-chip").forEach(c => {
+      const on = Math.abs(parseFloat(c.dataset.rise) / 100 - State.params.tariffRise) < 1e-9;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    // No electric water heater to move when the water is heated otherwise.
+    const noHeater = State.params.waterHeat === "butane" || State.params.waterHeat === "solar";
+    if (noHeater) State.params.midday = State.params.midday.filter(k => k !== "heater");
+    document.querySelectorAll(".midday-chip").forEach(c => {
+      const on = State.params.midday.includes(c.dataset.load);
+      c.hidden = noHeater && c.dataset.load === "heater";
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
+    document.querySelectorAll(".swh-chip").forEach(c => {
+      const on = c.dataset.swh === State.params.waterHeat;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
     document.querySelectorAll(".size-opt").forEach(b => {
       const on = State.sizeAuto && b.dataset.size === State.sizeMode;
       b.classList.toggle("active", on);
       b.setAttribute("aria-pressed", String(on));
     });
+  },
+
+  // « Et l'eau chaude ? »: a solar water heater against the home's electric
+  // or butane one (engine.js › WaterHeater), next to the panels' payback.
+  renderWaterHeater() {
+    const src = State.params.waterHeat;
+    $("swh-result").hidden = !src;
+    if (!src) return;
+    const W = STR.swh, verdict = $("swh-verdict"), detail = $("swh-detail");
+    const yrs = (y) => isFinite(y) ? STR.years(fmtDec(y), y) : "—";
+    detail.hidden = src === "solar";
+    if (src === "solar") {
+      verdict.textContent = W.solar;
+      verdict.className = "quote-verdict fair";
+      return;
+    }
+    const r = WaterHeater.compute({ source: src, monthlyKwh: Tariff.kwhFromBill(State.params.bill) });
+    if (src === "electric") {
+      const pv = State.pvPaybackYr;
+      const faster = r.paybackYr < pv;
+      verdict.textContent = (faster ? W.electricFaster : W.electric)(fmtMAD(r.savedMAD), yrs(r.paybackYr), yrs(pv));
+      verdict.className = "quote-verdict " + (faster ? "fair" : "low");
+      detail.textContent = W.electricBill(fmtNum(r.savedKwh / 12), fmtMAD(r.billAfterMAD));
+    } else {
+      const long = r.paybackYr > CONFIG.SWH_LIFETIME_YR;
+      verdict.textContent = W.butane(fmtNum(r.bottles), fmtMAD(r.savedMAD), yrs(r.paybackYr), fmtMAD(CONFIG.BUTANE_BOTTLE_MAD))
+        + (long ? W.butaneLong(CONFIG.SWH_LIFETIME_YR) : "");
+      verdict.className = "quote-verdict " + (long ? "low" : "fair");
+      detail.textContent = W.butaneUnsub(fmtMAD(CONFIG.BUTANE_BOTTLE_UNSUBSIDISED_MAD), yrs(r.paybackUnsubsidisedYr));
+    }
+  },
+
+  // « Faites tourner à midi »: what this system's surplus is worth, and
+  // what running the chosen appliances at midday adds (engine.js › LoadShift).
+  // Advice only: the estimate above stays on the daytime answer.
+  renderMidday() {
+    const a = State.midday;
+    if (!a) return;
+    const p = State.params, M = STR.midday;
+    const pct = (r) => fmtNum(Math.round(r * 100));
+    const v = fmtDec(Math.round(a.roi.selfKwhValueMAD * 100) / 100, { digits: 2 });
+    $("midday-now").textContent = p.exportAllowed
+      ? M.nowExport(pct(a.roi.selfRatio), v, fmtDec(CONFIG.EXPORT_PRICE_MAD_PER_KWH, { digits: 2 }))
+      : M.now(pct(a.roi.selfRatio), v);
+    this.syncChoices();
+    const chosen = p.midday;
+    $("midday-result").hidden = chosen.length === 0;
+    if (!chosen.length) return;
+    const r = LoadShift.compute({ ...a.args, appliances: chosen });
+    const yrs = (y) => isFinite(y) ? STR.years(fmtDec(y), y) : "—";
+    const gain = fmtMAD(Math.round(r.gainMAD / 10) * 10);
+    const verdict = $("midday-verdict");
+    const small = r.gainMAD < CONFIG.LOAD_SHIFT_SMALL_GAIN_MAD;
+    verdict.textContent = small ? M.small(gain)
+      : M.gain(fmtDec(r.shiftedKwhDay), pct(r.selfRatioBefore), pct(r.selfRatioAfter), gain, yrs(r.paybackBefore), yrs(r.paybackAfter));
+    verdict.className = "quote-verdict " + (small ? "low" : "fair");
   },
 
   // The quote typed in the form, or null: { kw, priceMAD, perWc, level }.
@@ -1259,7 +1441,7 @@ const UI = {
     const p = State.params;
     const roi = ROI.compute({
       pv: PVGIS.scale(State.lastPerKw, q.kw), monthlyConsumption: Tariff.kwhFromBill(p.bill),
-      capexMAD: q.priceMAD, exportAllowed: p.exportAllowed, profile: p.profile,
+      capexMAD: q.priceMAD, exportAllowed: p.exportAllowed, profile: p.profile, tariffRise: p.tariffRise,
     });
     // A payback past the panels' lifetime is no payback at all (as in the results).
     $("quote-roi").textContent = Q.roi(fmtMAD(roi.annualSavingsMAD), isFinite(roi.paybackYr) && roi.paybackYr <= CONFIG.LIFETIME_YR
@@ -1314,6 +1496,7 @@ const UI = {
     else if (State.sizeMode === "quick") q.set("m", "q");
     if (p.profile !== CONFIG.DEFAULT_PROFILE) q.set("h", p.profile);
     if (p.exportAllowed) q.set("x", "1");
+    if (p.tariffRise !== CONFIG.TARIFF_INFLATION_YR) q.set("t", Math.round(p.tariffRise * 100));
     Copro.toUrl(q);
     if (withLabel && l.label) q.set("n", l.label.slice(0, 120));
     // Safari throws past ~100 calls in 30 s; a lost update is harmless.
@@ -1345,6 +1528,9 @@ const UI = {
     }
     State.sizeMode = q.get("m") === "q" ? "quick" : "best";
     State.params.profile = Object.hasOwn(CONFIG.SELF_USE_PROFILES, q.get("h")) ? q.get("h") : CONFIG.DEFAULT_PROFILE;
+    // Only a rise the page offers: a link cannot make up its own.
+    const rise = parseFloat(q.get("t")) / 100;
+    State.params.tariffRise = CONFIG.TARIFF_RISE_OPTIONS.find(r => Math.abs(r - rise) < 1e-9) ?? CONFIG.TARIFF_INFLATION_YR;
     this.syncChoices();
     State.params.exportAllowed = q.get("x") === "1";
     $("export-toggle").checked = State.params.exportAllowed;
@@ -1390,9 +1576,17 @@ const UI = {
   // The list is the city pages' own (data/cities.json); if it cannot be
   // read, the offline fallback cities do.
   async showCityFallback() {
-    const box = $("city-fallback"), select = $("city-select");
-    box.hidden = false;
-    if (this._cityList) return;
+    $("city-fallback").hidden = false;
+    await this.loadCities();
+  },
+
+  // Fills both city lists: the landing's (« Votre ville… ») and the
+  // fallback shown when an address is not found. Loaded once.
+  loadCities() {
+    this._citiesLoading ??= this._loadCities();
+    return this._citiesLoading;
+  },
+  async _loadCities() {
     let list;
     try {
       // From the site root: /ar/ and /en/ load the same file.
@@ -1404,12 +1598,51 @@ const UI = {
     }
     list = list.filter(c => inMorocco(c.lat, c.lon)).sort((a, b) => a.name.localeCompare(b.name, LANG));
     this._cityList = list;
-    list.forEach((c, i) => {
-      const o = document.createElement("option");
-      o.value = String(i);
-      o.textContent = c.name;
-      select.appendChild(o);
-    });
+    for (const select of [$("city-select"), $("quick-city-other")]) {
+      list.forEach((c, i) => {
+        const o = document.createElement("option");
+        o.value = String(i);
+        o.textContent = c.name;
+        select.appendChild(o);
+      });
+    }
+  },
+
+  pickQuickCity(city, chip) {
+    this._quickCity = city;
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+    if (chip) $("quick-city-other").value = "";
+    $("quick-error").hidden = true;
+    if (city && !$("quick-bill").value) $("quick-bill").focus();   // next field
+  },
+
+  // The bill typed on the landing, or null. The bill slider clamps it.
+  quickBill() {
+    const v = parseFloat($("quick-bill").value);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  },
+
+  applyQuickBill() {
+    const v = this.quickBill();
+    if (v === null) return;
+    $("bill").value = String(v);
+    State.params.bill = parseFloat($("bill").value);
+    State.billTouched = true;
+    this.syncBillPresets();
+    this.renderParamLabels();
+  },
+
+  handleQuickSubmit() {
+    const city = this._quickCity, bill = this.quickBill();
+    if (!city || bill === null) {
+      const el = $("quick-error");
+      el.textContent = city ? STR.quickNoBill : STR.quickNoCity;
+      el.hidden = false;
+      (city ? $("quick-bill") : document.querySelector(".chip")).focus();
+      return;
+    }
+    State.candidates = [];
+    this.setLocationAndGo({ ...city, src: "quick" });
   },
 
   // Other matches for the typed address, shown in step 2 so a visitor sent
@@ -1469,6 +1702,7 @@ const UI = {
       lon: Analytics.coarse(loc.lon),
     });
     const fromLanding = $("step1").classList.contains("active");
+    if (fromLanding) this.applyQuickBill();   // typed on the landing, whatever the route
     State.location = loc;
     this.renderAlternatives(loc);
     State.heroAnimated = false;   // replay the count-up for a new address
@@ -1485,7 +1719,7 @@ const UI = {
     State.pvFitRoof = false;   // the previous address's roof is gone
     // A new building: its own height, or the default (a shared link keeps its own).
     View3D.storeys = loc.src === "link" ? Copro.linkStoreys : null;
-    if (loc.src === "city") {
+    if (isCityCentre(loc)) {
       // A city centre is nobody's roof: no building lookup, the visitor
       // finds the house and draws it.
       MapView.set(loc.lat, loc.lon, loc.label, 15);
@@ -1733,7 +1967,7 @@ const UI = {
     const roofInfo = this.roofLayout();
     // The two sizes worth proposing. Never more than the roof holds (when
     // the roof is known), nor, in a building, more than this flat's share.
-    const sizing = { perKw: State.lastPerKw, monthlyKwh: consumption, costPerWc: p.cost, profile: p.profile, exportAllowed: p.exportAllowed };
+    const sizing = { perKw: State.lastPerKw, monthlyKwh: consumption, costPerWc: p.cost, profile: p.profile, exportAllowed: p.exportAllowed, tariffRise: p.tariffRise };
     const roofMax = Math.min(roofInfo ? roofInfo.capacityKw : Infinity, Copro.capKw(roofInfo));
     const options = State.options = Sizing.options({ ...sizing, roofMaxKw: roofMax });
     // What the home would take with no roof limit: the roof note's yardstick.
@@ -1762,6 +1996,7 @@ const UI = {
       capexMAD,
       exportAllowed: p.exportAllowed,
       profile: p.profile,
+      tariffRise: p.tariffRise,
     });
     const fit = fitRoof || State.pvFitRoof;
     State.pvFitRoof = false;
@@ -1799,6 +2034,10 @@ const UI = {
     const savingsFor = (profile) => ROI.compute({ pv, monthlyConsumption: consumption, capexMAD, exportAllowed: p.exportAllowed, profile }).annualSavingsMAD;
     $("profile-hint").textContent = STR.profileHint(fmtNum(savingsFor("away")), fmtMAD(savingsFor("home")));
     if (!$("quote-result").hidden) this.renderQuote();
+    State.pvPaybackYr = roi.paybackYr;
+    this.renderWaterHeater();
+    State.midday = { roi, args: { pv, monthlyConsumption: consumption, capexMAD, exportAllowed: p.exportAllowed, profile: p.profile, tariffRise: p.tariffRise } };
+    this.renderMidday();
 
     const co2Tons = (pv.annualKwh * CONFIG.CO2_KG_PER_KWH) / 1000;
     $("co2-line").textContent = STR.co2Line(fmtDec(co2Tons), CONFIG.CO2_KG_PER_KWH.toLocaleString(NUM_LOCALE));
