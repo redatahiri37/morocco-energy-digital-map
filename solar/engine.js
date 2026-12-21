@@ -333,6 +333,13 @@ const Tariff = {
 
 // ── ROI ────────────────────────────────────────────
 const ROI = {
+  // A payback longer than the equipment lasts is no payback: every figure
+  // the page shows goes through this, so none says « 39 ans » next to
+  // « Non amorti sur 25 ans ».
+  paysBack(paybackYr, lifetimeYr = CONFIG.LIFETIME_YR) {
+    return Number.isFinite(paybackYr) && paybackYr <= lifetimeYr;
+  },
+
   compute({ pv, monthlyConsumption, capexMAD, exportAllowed, profile, tariffRise = CONFIG.TARIFF_INFLATION_YR }) {
     // pv.monthlyKwh: production per month, kWh
     const annualPv = pv.annualKwh;
@@ -568,6 +575,9 @@ const LoadShift = {
     const after = ROI.compute({ ...args, profile: daytimeAfter });
     return {
       shiftedKwhDay, daytimeBefore, daytimeAfter,
+      // What actually moves once the daytime share is capped
+      // (LOAD_SHIFT_MAX_DAYTIME): the figure to show, not shiftedKwhDay.
+      movedKwhDay: (daytimeAfter - daytimeBefore) * dayKwh,
       // share of the production used at home
       selfRatioBefore: before.selfRatio, selfRatioAfter: after.selfRatio,
       gainMAD: after.annualSavingsMAD - before.annualSavingsMAD,

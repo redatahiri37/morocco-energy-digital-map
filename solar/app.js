@@ -90,6 +90,7 @@ const I18N = {
       electricBill: (k, b) => `Il retirerait environ ${k} kWh par mois de votre consommation : votre facture passerait à environ ${b}. Si vous faites les deux, simulez les panneaux sur cette facture.`,
       butane: (n, s, y, bottle) => `Avec le butane à ${bottle} la bouteille, un chauffe-eau solaire vous ferait acheter environ ${n} bouteilles de moins par an (${s}) : remboursé en ${y}.`,
       butaneLong: (life) => ` C'est plus que sa durée de vie (environ ${life} ans) : au prix subventionné, le gaz reste moins cher.`,
+      electricLong: (life) => ` C'est plus que sa durée de vie (environ ${life} ans).`,
       butaneUnsub: (bottle, y) => `Sans la subvention de l'État (environ ${bottle} la bouteille), il serait remboursé en ${y}.`,
       solar: "Votre eau chaude est déjà solaire : les panneaux ci-dessus ne concernent que l'électricité.",
     },
@@ -97,6 +98,7 @@ const I18N = {
       now: (pct, v) => `Aujourd'hui, environ ${pct} % de votre production sert chez vous. Chaque kWh utilisé chez vous vaut environ ${v} MAD ; le surplus est perdu.`,
       nowExport: (pct, v, x) => `Aujourd'hui, environ ${pct} % de votre production sert chez vous. Chaque kWh utilisé chez vous vaut environ ${v} MAD ; revendu, ${x} MAD, et seulement jusqu'à 20 % de la production.`,
       gain: (k, pa, pb, g, ya, yb) => `En déplaçant environ ${k} kWh par jour vers midi, ${pb} % de votre production servirait chez vous au lieu de ${pa} % : ${g} de plus par an, et l'installation remboursée en ${yb} au lieu de ${ya}.`,
+      gainShort: (k, pa, pb, g) => `En déplaçant environ ${k} kWh par jour vers midi, ${pb} % de votre production servirait chez vous au lieu de ${pa} % : ${g} de plus par an.`,
       small: (g) => `Peu d'effet ici (environ ${g} par an) : vos panneaux sont déjà presque tous utilisés chez vous.`,
     },
     quote: {
@@ -173,6 +175,7 @@ const I18N = {
       electricBill: (k, b) => `غادي ينقص تقريبا ${k} ${bidi("kWh")} فالشهر من الاستهلاك ديالك: الفاتورة غادي تولي تقريبا ${b}. إلا درتي بجوج، حسب البلاكات على هاد الفاتورة.`,
       butane: (n, s, y, bottle) => `مع الغاز ب${bottle} للبوطة، السخان الشمسي غادي يخليك تشري تقريبا ${n} ديال البوطات قل فالعام (${s}): كيرجع فلوسو ف${y}.`,
       butaneLong: (life) => ` هادشي كثر من العمر ديالو (تقريبا ${life} عام): بالثمن المدعم، الغاز باقي أرخص.`,
+      electricLong: (life) => ` هادشي كثر من العمر ديالو (تقريبا ${life} عام).`,
       butaneUnsub: (bottle, y) => `بلا الدعم ديال الدولة (تقريبا ${bottle} للبوطة)، كان غادي يرجع فلوسو ف${y}.`,
       solar: "الماء السخون عندك ديجا بالشمس: البلاكات اللي فوق كتخص غير الضو.",
     },
@@ -180,6 +183,7 @@ const I18N = {
       now: (pct, v) => `دابا، تقريبا ${bidi(pct + " %")} من الإنتاج ديالك كيتستعمل فالدار. كل ${bidi("kWh")} كتستعملو فالدار كيسوا تقريبا ${bidi(v)} درهم؛ والفايض كيضيع.`,
       nowExport: (pct, v, x) => `دابا، تقريبا ${bidi(pct + " %")} من الإنتاج ديالك كيتستعمل فالدار. كل ${bidi("kWh")} كتستعملو فالدار كيسوا تقريبا ${bidi(v)} درهم؛ إلا بعتيه، ${bidi(x)} درهم، وغير حتى ل ${bidi("20 %")} من الإنتاج.`,
       gain: (k, pa, pb, g, ya, yb) => `إلا دوزتي تقريبا ${bidi(k + " kWh")} فالنهار للوقت ديال الظهر، ${bidi(pb + " %")} من الإنتاج ديالك غادي يتستعمل فالدار بلاصة ${bidi(pa + " %")}: ${g} زايدين فالعام، والتركيب كيرجع فلوسو ف${yb} بلاصة ${ya}.`,
+      gainShort: (k, pa, pb, g) => `إلا دوزتي تقريبا ${bidi(k + " kWh")} فالنهار للوقت ديال الظهر، ${bidi(pb + " %")} من الإنتاج ديالك غادي يتستعمل فالدار بلاصة ${bidi(pa + " %")}: ${g} زايدين فالعام.`,
       small: (g) => `ماشي فرق كبير هنا (تقريبا ${g} فالعام): البلاكات ديالك ديجا كيتستعملو تقريبا كاملين فالدار.`,
     },
     quote: {
@@ -258,6 +262,7 @@ const I18N = {
       electricBill: (k, b) => `ⴰⴷ ⵉⵙⵎⵥⵥⵉ ⵎⴰⵙ ${k} kWh ⴳ ⵡⴰⵢⵢⵓⵔ: ⵜⴰⴼⴰⴽⵜⵓⵔⵜ ⴰⴷ ⵜⴳ ⵎⴰⵙ ${b}. ⵎⴰ ⵜⴳⵉⴷ ⵙⵉⵏ, ⵙⵙⵉⴹⵏ ⵜⵉⵍⵓⵃⵉⵏ ⵙ ⵜⴼⴰⴽⵜⵓⵔⵜ ⴰ.`,
       butane: (n, s, y, bottle) => `ⵙ ⵓⴱⵓⵜⴰⵏ ⵙ ${bottle} ⵉ ⵜⵇⵔⵄⵜ, ⴰⵙⵙⵃⵎⵓ ⵏ ⵜⴼⵓⴽⵜ ⴰⴷ ⴰⴽ ⵉⵙⵎⵥⵥⵉ ⵎⴰⵙ ${n} ⵏ ⵜⵇⵔⵄⵉⵏ ⴳ ⵓⵙⴳⴳⵯⴰⵙ (${s}): ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}.`,
       butaneLong: (life) => ` ⵓⴳⴳⴰⵔ ⵏ ⵜⵓⴷⵔⵜ ⵏⵏⵙ (ⵎⴰⵙ ${life} ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ): ⵙ ⵡⴰⵜⵉⴳ ⵍⵍⵉ ⵉⵜⵜⵓⵙⵏⵓⵔⵏ, ⴰⴱⵓⵜⴰⵏ ⵉⵇⵇⵉⵎ ⵉⵔⵅⵙ.`,
+      electricLong: (life) => ` ⵓⴳⴳⴰⵔ ⵏ ⵜⵓⴷⵔⵜ ⵏⵏⵙ (ⵎⴰⵙ ${life} ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ).`,
       butaneUnsub: (bottle, y) => `ⴱⵍⴰ ⴰⵙⵏⵓⵔⵏ ⵏ ⵜⵏⴱⴹⴰⵏⵜ (ⵎⴰⵙ ${bottle} ⵉ ⵜⵇⵔⵄⵜ), ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y}.`,
       solar: "ⴰⵎⴰⵏ ⵉⵃⵎⴰⵏ ⵏⵏⴽ ⵙ ⵜⴼⵓⴽⵜ ⴷⴳ: ⵜⵉⵍⵓⵃⵉⵏ ⴰⴷ ⵖⴰⵙ ⵉ ⵜⴰⴼⴰⵡⵜ.",
     },
@@ -265,6 +270,7 @@ const I18N = {
       now: (pct, v) => `ⴰⵙⵙⴰ, ⵎⴰⵙ ${pct} % ⵏ ⵓⵙⵢⴰⴼⵓ ⵏⵏⴽ ⴰⵔ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ. ⴽⵓ kWh ⵍⵍⵉ ⵜⵙⵎⵔⴰⵙⴷ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵙⵡⴰ ⵎⴰⵙ ${v} MAD; ⴰⵙⵓⵜⵜⵓⵔ ⴰⵔ ⵉⵜⵜⵕⵥⴰ.`,
       nowExport: (pct, v, x) => `ⴰⵙⵙⴰ, ⵎⴰⵙ ${pct} % ⵏ ⵓⵙⵢⴰⴼⵓ ⵏⵏⴽ ⴰⵔ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ. ⴽⵓ kWh ⵍⵍⵉ ⵜⵙⵎⵔⴰⵙⴷ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⵉⵙⵡⴰ ⵎⴰⵙ ${v} MAD; ⵉⵜⵜⵓⵣⵏⵣⴰ ⵙ ${x} MAD, ⴰⵔ 20 % ⵏ ⵓⵙⵢⴰⴼⵓ ⵅⴰⵙ.`,
       gain: (k, pa, pb, g, ya, yb) => `ⵎⴰ ⵜⵙⵎⵓⵜⵜⵉⴷ ⵎⴰⵙ ${k} kWh ⴳ ⵡⴰⵙⵙ ⵙ ⵜⵉⵣⵉ ⵏ ⵜⵣⵡⴰⵔⵏⵉⵏ, ${pb} % ⵏ ⵓⵙⵢⴰⴼⵓ ⴰⴷ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⴳ ⵓⵎⴽⴰⵏ ⵏ ${pa} %: ${g} ⵢⵓⴳⴳⴰⵔⵏ ⴳ ⵓⵙⴳⴳⵯⴰⵙ, ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${yb} ⴳ ⵓⵎⴽⴰⵏ ⵏ ${ya}.`,
+      gainShort: (k, pa, pb, g) => `ⵎⴰ ⵜⵙⵎⵓⵜⵜⵉⴷ ⵎⴰⵙ ${k} kWh ⴳ ⵡⴰⵙⵙ ⵙ ⵜⵉⵣⵉ ⵏ ⵜⵣⵡⴰⵔⵏⵉⵏ, ${pb} % ⵏ ⵓⵙⵢⴰⴼⵓ ⴰⴷ ⵉⵜⵜⵓⵙⵎⵔⴰⵙ ⴳ ⵜⴰⴷⴷⴰⵔⵜ ⴳ ⵓⵎⴽⴰⵏ ⵏ ${pa} %: ${g} ⵢⵓⴳⴳⴰⵔⵏ ⴳ ⵓⵙⴳⴳⵯⴰⵙ.`,
       small: (g) => `ⵓⵔ ⵉⴳⵉ ⵎⴰⵢⴷ ⵉⵎⵇⵇⵓⵔⵏ ⴷⴰ (ⵎⴰⵙ ${g} ⴳ ⵓⵙⴳⴳⵯⴰⵙ): ⵜⵉⵍⵓⵃⵉⵏ ⵏⵏⴽ ⴰⵔ ⵜⵜⵓⵙⵎⵔⴰⵙⵏⵜ ⵎⴰⵙ ⴰⴽⴽⵯ ⴳ ⵜⴰⴷⴷⴰⵔⵜ.`,
     },
     quote: {
@@ -341,6 +347,7 @@ const I18N = {
       electricBill: (k, b) => `It would take about ${k} kWh a month off your consumption: your bill would drop to about ${b}. If you do both, simulate the panels on that bill.`,
       butane: (n, s, y, bottle) => `With butane at ${bottle} a bottle, a solar water heater would save you about ${n} bottles a year (${s}): it pays for itself in ${y}.`,
       butaneLong: (life) => ` That is longer than it lasts (about ${life} years): at the subsidised price, gas stays cheaper.`,
+      electricLong: (life) => ` That is longer than it lasts (about ${life} years).`,
       butaneUnsub: (bottle, y) => `Without the state subsidy (about ${bottle} a bottle), it would pay for itself in ${y}.`,
       solar: "Your hot water is already solar: the panels above are for electricity only.",
     },
@@ -348,6 +355,7 @@ const I18N = {
       now: (pct, v) => `Today, about ${pct} % of your production is used at home. Each kWh used at home is worth about ${v} MAD; the surplus is lost.`,
       nowExport: (pct, v, x) => `Today, about ${pct} % of your production is used at home. Each kWh used at home is worth about ${v} MAD; sold, ${x} MAD, and only up to 20 % of the production.`,
       gain: (k, pa, pb, g, ya, yb) => `By moving about ${k} kWh a day to midday, ${pb} % of your production would be used at home instead of ${pa} %: ${g} more a year, and the system paid back in ${yb} instead of ${ya}.`,
+      gainShort: (k, pa, pb, g) => `By moving about ${k} kWh a day to midday, ${pb} % of your production would be used at home instead of ${pa} %: ${g} more a year.`,
       small: (g) => `Little effect here (about ${g} a year): your panels are already almost all used at home.`,
     },
     quote: {
@@ -1374,6 +1382,12 @@ const UI = {
     if (!src) return;
     const W = STR.swh, verdict = $("swh-verdict"), detail = $("swh-detail");
     const yrs = (y) => isFinite(y) ? STR.years(fmtDec(y), y) : "—";
+    // The panels' payback, or « non amorti sur 25 ans » past their lifetime.
+    const pvYrs = (y) => {
+      if (ROI.paysBack(y)) return STR.years(fmtDec(y), y);
+      const t = STR.notAmortized(CONFIG.LIFETIME_YR);
+      return t.charAt(0).toLocaleLowerCase(document.documentElement.lang || undefined) + t.slice(1);
+    };
     detail.hidden = src === "solar";
     if (src === "solar") {
       verdict.textContent = W.solar;
@@ -1383,12 +1397,16 @@ const UI = {
     const r = WaterHeater.compute({ source: src, monthlyKwh: Tariff.kwhFromBill(State.params.bill) });
     if (src === "electric") {
       const pv = State.pvPaybackYr;
-      const faster = r.paybackYr < pv;
-      verdict.textContent = (faster ? W.electricFaster : W.electric)(fmtMAD(r.savedMAD), yrs(r.paybackYr), yrs(pv));
+      // « Start with hot water » only when the heater pays back within its
+      // own lifetime, and sooner than the panels (or they never do).
+      const pays = ROI.paysBack(r.paybackYr, CONFIG.SWH_LIFETIME_YR);
+      const faster = pays && (!ROI.paysBack(pv) || r.paybackYr < pv);
+      verdict.textContent = (faster ? W.electricFaster : W.electric)(fmtMAD(r.savedMAD), yrs(r.paybackYr), pvYrs(pv))
+        + (pays ? "" : W.electricLong(CONFIG.SWH_LIFETIME_YR));
       verdict.className = "quote-verdict " + (faster ? "fair" : "low");
       detail.textContent = W.electricBill(fmtNum(r.savedKwh / 12), fmtMAD(r.billAfterMAD));
     } else {
-      const long = r.paybackYr > CONFIG.SWH_LIFETIME_YR;
+      const long = !ROI.paysBack(r.paybackYr, CONFIG.SWH_LIFETIME_YR);
       verdict.textContent = W.butane(fmtNum(r.bottles), fmtMAD(r.savedMAD), yrs(r.paybackYr), fmtMAD(CONFIG.BUTANE_BOTTLE_MAD))
         + (long ? W.butaneLong(CONFIG.SWH_LIFETIME_YR) : "");
       verdict.className = "quote-verdict " + (long ? "low" : "fair");
@@ -1417,8 +1435,13 @@ const UI = {
     const gain = fmtMAD(Math.round(r.gainMAD / 10) * 10);
     const verdict = $("midday-verdict");
     const small = r.gainMAD < CONFIG.LOAD_SHIFT_SMALL_GAIN_MAD;
+    // The kWh that actually move (capped), and paybacks only when both are
+    // within the panels' lifetime: never « 23 ans au lieu de 39 ».
+    const k = fmtDec(r.movedKwhDay), pa = pct(r.selfRatioBefore), pb = pct(r.selfRatioAfter);
     verdict.textContent = small ? M.small(gain)
-      : M.gain(fmtDec(r.shiftedKwhDay), pct(r.selfRatioBefore), pct(r.selfRatioAfter), gain, yrs(r.paybackBefore), yrs(r.paybackAfter));
+      : ROI.paysBack(r.paybackBefore) && ROI.paysBack(r.paybackAfter)
+        ? M.gain(k, pa, pb, gain, yrs(r.paybackBefore), yrs(r.paybackAfter))
+        : M.gainShort(k, pa, pb, gain);
     verdict.className = "quote-verdict " + (small ? "low" : "fair");
   },
 
@@ -1444,7 +1467,7 @@ const UI = {
       capexMAD: q.priceMAD, exportAllowed: p.exportAllowed, profile: p.profile, tariffRise: p.tariffRise,
     });
     // A payback past the panels' lifetime is no payback at all (as in the results).
-    $("quote-roi").textContent = Q.roi(fmtMAD(roi.annualSavingsMAD), isFinite(roi.paybackYr) && roi.paybackYr <= CONFIG.LIFETIME_YR
+    $("quote-roi").textContent = Q.roi(fmtMAD(roi.annualSavingsMAD), ROI.paysBack(roi.paybackYr)
       ? STR.amortized(fmtDec(roi.paybackYr), roi.paybackYr) : STR.notAmortized(CONFIG.LIFETIME_YR));
     const best = State.options && State.options.best.kw;
     $("quote-size").hidden = !(best && Math.abs(best - q.kw) >= 1);
@@ -1983,7 +2006,7 @@ const UI = {
       for (const mode of ["best", "quick"]) {
         const o = options[mode];
         $("size-opt-" + mode).textContent = bidi(fmtDec(o.kw, { trim: true }) + " " + STR.kwc) + " · " +
-          (isFinite(o.roi.paybackYr) ? STR.years(fmtDec(o.roi.paybackYr), o.roi.paybackYr) : "—");
+          (ROI.paysBack(o.roi.paybackYr) ? STR.years(fmtDec(o.roi.paybackYr), o.roi.paybackYr) : "—");
       }
     }
     this.syncChoices();
@@ -2011,12 +2034,13 @@ const UI = {
     $("chip-size").textContent = bidi(fmtDec(p.peakpower, { trim: true }) + " " + STR.kwc);
     $("chip-production").textContent = bidi(fmtNum(pv.annualKwh) + " kWh");
     // A payback past the panels' lifetime is no payback at all.
-    const paysBack = isFinite(roi.paybackYr) && roi.paybackYr <= CONFIG.LIFETIME_YR;
+    const paysBack = ROI.paysBack(roi.paybackYr);
     $("chip-payback").textContent = paysBack ? STR.years(fmtDec(roi.paybackYr), roi.paybackYr) : "—";
     $("chip-capex").textContent = fmtMAD(capexMAD);
     // Verdict: worth it, worth a look, or not yet, and then under which
     // price or from which bill it would be.
-    const paybackText = isFinite(roi.paybackYr) ? STR.years(fmtDec(roi.paybackYr), roi.paybackYr) : "";
+    // Past the lifetime, the verdict says it does not pay back, with no figure.
+    const paybackText = paysBack ? STR.years(fmtDec(roi.paybackYr), roi.paybackYr) : "";
     const verdict = Sizing.verdict(roi.paybackYr);
     let verdictText = verdict === "go" ? STR.verdictGo(paybackText) : verdict === "maybe" ? STR.verdictMaybe(paybackText) : STR.verdictWait(paybackText);
     if (verdict === "wait") {

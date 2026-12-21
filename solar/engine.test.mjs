@@ -112,12 +112,22 @@ ok("butane prices match the pumping engine", CONFIG.BUTANE_BOTTLE_MAD === PUMP_C
   ok("load shift: moving load raises self-use, savings, and shortens the payback", w.gainMAD > 0 && w.selfRatioAfter > w.selfRatioBefore && w.paybackAfter < w.paybackBefore);
   ok("load shift: more moved, never less gained", all.gainMAD >= h.gainMAD && h.gainMAD >= w.gainMAD);
   ok("load shift: the daytime share is capped", all.daytimeAfter <= CONFIG.LOAD_SHIFT_MAX_DAYTIME + 1e-12);
+  // The figure shown is what moves once capped, never more than the day's use.
+  const big = LoadShift.compute({ pv: pv3, monthlyConsumption: 200, capexMAD: 33000, exportAllowed: false, profile: "mixed", appliances: ["washer", "heater", "pool"] });
+  ok("load shift: moved kWh = the capped rise in daytime share", near(big.movedKwhDay, (big.daytimeAfter - big.daytimeBefore) * 200 * 12 / 365)
+    && big.movedKwhDay < big.shiftedKwhDay && big.movedKwhDay <= (CONFIG.LOAD_SHIFT_MAX_DAYTIME - big.daytimeBefore) * 200 * 12 / 365 + 1e-9);
+  ok("load shift: nothing capped, moved = asked", near(ls(["washer"]).movedKwhDay, ls(["washer"]).shiftedKwhDay));
   ok("load shift: an appliance counts once", near(ls(["washer", "washer"]).shiftedKwhDay, CONFIG.LOAD_SHIFT_KWH_DAY.washer));
   ok("load shift: the heater follows the water heater's capped draw", near(LoadShift.kwhDay("heater", 90),
     90 * 12 / 365 * CONFIG.ELECTRIC_HEATER_MAX_SHARE * CONFIG.LOAD_SHIFT_HEATER_SHARE));
   ok("load shift: worth less on a small system, with little surplus", ls(["pool"], { profile: "home" }).gainMAD >= 0
     && LoadShift.compute({ pv: PV.scale(perKw, 0.5), monthlyConsumption: cons, capexMAD: 5500, profile: "mixed", appliances: ["pool"] }).gainMAD < ls(["pool"]).gainMAD / 4);
 }
+
+// ── Payback within the lifetime ───────────────────────────────────────
+ok("paysBack: within the panels' 25 years", ROI.paysBack(7.3) && ROI.paysBack(CONFIG.LIFETIME_YR));
+ok("paysBack: past the lifetime, or never, is no payback", !ROI.paysBack(25.1) && !ROI.paysBack(39.4) && !ROI.paysBack(Infinity) && !ROI.paysBack(NaN));
+ok("paysBack: the water heater's own lifetime", ROI.paysBack(12.8, CONFIG.SWH_LIFETIME_YR) && !ROI.paysBack(18.2, CONFIG.SWH_LIFETIME_YR));
 
 // ── Quote ─────────────────────────────────────────────────────────────
 ok("quote levels", Quote.check({ kw: 3, priceMAD: 21000 }).level === "low" && Quote.check({ kw: 3, priceMAD: 33000 }).level === "fair"
