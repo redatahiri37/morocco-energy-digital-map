@@ -110,7 +110,7 @@ const Geocoder = {
 // Fetched once per (lat, lon, angle, aspect) at 1 kWc — PVcalc output is
 // linear in peakpower, so any system size scales locally with zero network.
 const PVGIS = {
-  async fetchPerKw({ lat, lon, angle, aspect }) {
+  async fetchPerKw({ lat, lon, angle, aspect, signal }) {
     const params = new URLSearchParams({
       lat: lat.toFixed(4),
       lon: lon.toFixed(4),
@@ -128,8 +128,11 @@ const PVGIS = {
         encodeURIComponent(`${CONFIG.PVGIS_FALLBACK_ORIGIN}?${params.toString()}`);
     let res;
     try {
-      res = await fetch(url);
-    } catch (_) {
+      res = await fetch(url, { signal });
+    } catch (e) {
+      // An abort is a deliberate supersede, not a failure: re-throw it as-is so
+      // the caller can tell it apart from a real network problem.
+      if (e && e.name === "AbortError") throw e;
       throw new Error("Connexion au service PVGIS impossible — vérifiez votre réseau et réessayez.");
     }
     if (!res.ok) {
@@ -297,7 +300,12 @@ const ROI = {
     let annualExportableKwh = 0;
 
     for (const monthKwh of pv.monthlyKwh) {
-      const selfKwh = monthKwh * selfRatio;
+      // Self-consumption cannot exceed what the household actually uses that
+      // month — production beyond the meter's own demand is surplus, not
+      // savings. Clamping here (rather than at the multiply below) keeps
+      // selfKwh, surplusKwh and the credited MAD mutually consistent, and
+      // makes selfKwh * avoided equal the bill it actually displaces.
+      const selfKwh = Math.min(monthKwh * selfRatio, monthlyConsumption);
       const surplusKwh = monthKwh - selfKwh;
       annualSelfKwh += selfKwh;
       annualExportableKwh += surplusKwh;
@@ -472,11 +480,15 @@ const State = {
   lastPvKey: null,
   lastPerKw: null,  // cached 1 kWc PVGIS response for current (loc, angle, aspect)
   heroAnimated: false,
+  pvGeneration: 0,  // bumped per recalc; a response from an older generation is dropped
+  pvAbort: null,    // AbortController for the in-flight PVGIS fetch
 };
 
 const $ = (id) => document.getElementById(id);
 
 const UI = {
+  HERO_SOURCE_DEFAULT: "Données PVGIS (Commission européenne) et tarifs ONEE",
+
   init() {
     // Step 1
     $("address-form").addEventListener("submit", (e) => {
@@ -680,31 +692,61 @@ const UI = {
     ].join("|");
 
     if (force || key !== State.lastPvKey) {
+      // The angle and orientation sliders fire `input` continuously, so a drag
+      // starts a fetch per step. Each run claims a generation and cancels the
+      // one before it; a response that arrives after a newer run has started is
+      // discarded, so a slow early reply can no longer overwrite a newer one.
+      const generation = ++State.pvGeneration;
+      if (State.pvAbort) State.pvAbort.abort();
+      const abort = typeof AbortController === "function" ? new AbortController() : null;
+      State.pvAbort = abort;
+
       this.setHeroLoading(true);
+      let perKw = null;
       try {
-        State.lastPerKw = await PVGIS.fetchPerKw({
+        perKw = await PVGIS.fetchPerKw({
           lat: State.location.lat,
           lon: State.location.lon,
           angle: p.angle,
           aspect: p.aspect,
+          signal: abort ? abort.signal : undefined,
         });
-        State.lastPvKey = key;
-        $("step2-error").hidden = true;
       } catch (e) {
+        if (generation !== State.pvGeneration) return;   // superseded mid-flight
         console.error(e);
         Analytics.track("pvgis_fallback", {});
-        // Degrade to the nearest-city estimate rather than a dead end.
-        State.lastPerKw = PVGIS.fallbackPerKw(State.location.lat, State.location.lon);
-        State.lastPvKey = key;
+        // Degrade to the nearest-city estimate rather than a dead end, and say
+        // so: the element existed but nothing ever wrote to it.
+        perKw = PVGIS.fallbackPerKw(State.location.lat, State.location.lon);
+        const errEl = $("step2-error");
+        if (errEl) {
+          errEl.textContent = e && e.message
+            ? e.message
+            : "Service de calcul momentanément indisponible.";
+          errEl.hidden = false;
+        }
+      }
+      if (generation !== State.pvGeneration) return;     // a newer run owns the UI
+      if (State.pvAbort === abort) State.pvAbort = null;
+      State.lastPerKw = perKw;
+      State.lastPvKey = key;
+      if (!perKw.approximate) {
+        const errEl = $("step2-error");
+        if (errEl) errEl.hidden = true;
       }
       this.setHeroLoading(false);
     }
     if (!State.lastPerKw) return;
 
-    // Approximate-mode notice (fallback data in use)
-    const srcEl = document.querySelector(".hero-source");
-    if (State.lastPerKw.approximate && srcEl) {
-      srcEl.innerHTML = `⚠ Service de calcul momentanément indisponible — estimation approximative basée sur la ville de ${escapeHtml(State.lastPerKw.referenceCity)}.`;
+    // Approximate-mode notice (fallback data in use). Toggled BOTH ways: a
+    // later successful fetch has to clear a banner an earlier failure left
+    // behind. Writing to a dedicated span also keeps the sibling `.help`
+    // tooltip button alive, which replacing `.hero-source` innerHTML destroyed.
+    const srcEl = $("hero-source-text");
+    if (srcEl) {
+      srcEl.textContent = State.lastPerKw.approximate
+        ? `⚠ Service de calcul momentanément indisponible — estimation approximative basée sur la ville de ${State.lastPerKw.referenceCity}.`
+        : UI.HERO_SOURCE_DEFAULT;
     }
 
     // Derive consumption from the bill; auto-size the system if not overridden
