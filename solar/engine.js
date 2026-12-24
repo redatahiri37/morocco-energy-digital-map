@@ -401,6 +401,8 @@ const ROI = {
       annualSelfKwh,
       annualExportKwh,
       annualExportMAD,
+      // Only the kWh that replace grid power, at home or sold: a lost surplus avoids nothing.
+      co2Kg: (annualSelfKwh + annualExportKwh) * CONFIG.CO2_KG_PER_KWH,
       selfRatio,
       // months of the year billed in a cheaper tranche thanks to the solar
       monthsDownATranche,
@@ -429,8 +431,9 @@ const Finance = {
 // Two sizes are worth proposing, and they differ:
 //   quick  the shortest payback (within QUICK_PAYBACK_SLACK_YR): a small
 //          system, used almost entirely on site;
-//   best   the highest net present value over the system's life: more
-//          dirhams in the end, repaid more slowly.
+//   best   the highest net present value over the system's life. Not the
+//          most dirhams on the cumulative curve: a bigger system can end
+//          higher there, too slowly to be worth its price (DISCOUNT_RATE).
 // Both between SIZE_MIN_KW and SIZE_MAX_KW, never more than the roof holds.
 // `best` is the simulator's, the city pages' and the chat's default.
 const Sizing = {
@@ -471,14 +474,22 @@ const Sizing = {
     const capex = option.roi.annualSavingsMAD * years / (1 + CONFIG.OPEX_PCT_CAPEX_YR * years);
     return capex / (option.kw * 1000);
   },
-  // Smallest monthly bill (MAD, 25 MAD steps up to 3,000) whose quickest
-  // option pays back in `years` at this price; null when none does.
-  breakEvenBill({ perKw, costPerWc, profile, years = CONFIG.PAYBACK_BREAKEVEN_YR }) {
-    for (let bill = 100; bill <= 3000; bill += 25) {
-      const { quick } = Sizing.options({ perKw, monthlyKwh: Tariff.kwhFromBill(bill), costPerWc, profile });
-      if (quick.roi.paybackYr <= years) return bill;
+  // Monthly bill (MAD, 25 MAD steps up to 3,000) from which solar pays back
+  // in `years` at this price, there and at every bill above; null when none
+  // does. For the size `kw` when given, else for the option `mode` ("quick"
+  // or "best") proposed at each bill.
+  breakEvenBill({ kw, mode = "quick", years = CONFIG.PAYBACK_BREAKEVEN_YR, ...args }) {
+    const { perKw, costPerWc = CONFIG.DEFAULT_COST_MAD_PER_WC, profile, exportAllowed = false, tariffRise } = args;
+    let from = null;
+    for (let bill = 3000; bill >= 100; bill -= 25) {
+      const monthlyKwh = Tariff.kwhFromBill(bill);
+      const roi = kw
+        ? ROI.compute({ pv: PV.scale(perKw, kw), monthlyConsumption: monthlyKwh, capexMAD: kw * 1000 * costPerWc, exportAllowed, profile, tariffRise })
+        : Sizing.options({ ...args, monthlyKwh })[mode].roi;
+      if (roi.paybackYr > years) break;
+      from = bill;
     }
-    return null;
+    return from;
   },
   panels(kw) {
     return Math.ceil(kw / CONFIG.PANEL_KWP - 1e-9);

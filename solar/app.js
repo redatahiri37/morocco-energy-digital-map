@@ -65,7 +65,7 @@ const I18N = {
     finCashNet: (v) => `Économie an 1 : ${v}`,
     amortized: (y) => `Amorti en ${y} ans`,
     notAmortized: (n) => `Non amorti sur ${n} ans`,
-    finLoanSavings: (v) => `Économies PV : ${v} MAD/mois`,
+    finLoanSavings: (v, m) => `Économies PV : ${v} MAD/mois, moins ${m} d'entretien`,
     cashflowPositive: (v) => `Cash-flow positif dès le 1er mois : +${v} MAD/mois`,
     effortNet: (a, yrs, b) => `Effort net ${a} MAD/mois pendant ${yrs} ans, puis +${b} MAD/mois`,
     rateNote: (r, y) => `${r} % sur ${y} ans`,
@@ -107,7 +107,7 @@ const I18N = {
       high: (c, lo, hi) => `${c} MAD/Wc : dans le haut du marché (${lo} à ${hi}). Demandez ce qui le justifie, et un autre devis.`,
       over: (c, hi) => `${c} MAD/Wc : au-dessus des prix du marché (${hi} au plus). Demandez d'autres devis.`,
       roi: (s, pay) => `Chez vous, ce devis économiserait environ ${s} par an. ${pay}.`,
-      size: (kw) => `Pour votre facture, la taille qui rapporte le plus est ${kw}.`,
+      size: (kw) => `Pour votre facture, la taille la plus avantageuse sur 25 ans est ${kw}.`,
     },
   },
   ar: {
@@ -150,7 +150,7 @@ const I18N = {
     finCashNet: (v) => `التوفير فالعام الأول: ${v}`,
     amortized: (y, n) => `كترجع فلوسك ف${y} ${arYears(n)}`,
     notAmortized: (n) => `ما كترجعش الفلوس ف${n} عام`,
-    finLoanSavings: (v) => `التوفير ديال البلاكات: ${v} درهم/الشهر`,
+    finLoanSavings: (v, m) => `التوفير ديال البلاكات: ${v} درهم/الشهر، ناقص ${m} ديال الصيانة`,
     cashflowPositive: (v) => `رابح من الشهر الأول: +${v} درهم/الشهر`,
     effortNet: (a, yrs, b) => `كتزيد ${a} درهم/الشهر لمدة ${yrs} ${arYears(yrs)}، ومن بعد +${b} درهم/الشهر`,
     rateNote: (r, y) => `${r}% على ${y} ${arYears(y)}`,
@@ -192,7 +192,7 @@ const I18N = {
       high: (c, lo, hi) => `${bidi(c)} درهم للواط: فالفوق ديال السوق (من ${bidi(lo)} حتى ل${bidi(hi)}). سول علاش، وطلب دوفي آخر.`,
       over: (c, hi) => `${bidi(c)} درهم للواط: فوق الأثمنة ديال السوق (${bidi(hi)} على الأكثر). طلب دوفيات خرين.`,
       roi: (s, pay) => `فدارك، هاد الدوفي غادي يوفر تقريبا ${s} فالعام. ${pay}.`,
-      size: (kw) => `للفاتورة ديالك، الحجم اللي كيربح كثر هو ${kw}.`,
+      size: (kw) => `للفاتورة ديالك، أحسن حجم على 25 عام هو ${kw}.`,
     },
   },
   // Tamazight (Standard Moroccan Amazigh, Tifinagh): first draft, to be
@@ -237,7 +237,7 @@ const I18N = {
     finCashNet: (v) => `ⴰⵔⴱⴰⵃ ⵏ ⵓⵙⴳⴳⵯⴰⵙ ⴰⵎⵣⵡⴰⵔⵓ: ${v}`,
     amortized: (y) => `ⵜⵓⵖⴰⵍⵉⵏ ⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${y} ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ`,
     notAmortized: (n) => `ⵓⵔ ⴷ ⴽⵔⵔⵏ ⵉⵇⵔⵉⴹⵏ ⴳ ${n} ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ`,
-    finLoanSavings: (v) => `ⴰⵔⴱⴰⵃ ⵏ ⵜⴼⵓⴽⵜ: ${v} MAD/ⴰⵢⵢⵓⵔ`,
+    finLoanSavings: (v, m) => `ⴰⵔⴱⴰⵃ ⵏ ⵜⴼⵓⴽⵜ: ${v} − ${m} (entretien) MAD/ⴰⵢⵢⵓⵔ`,
     cashflowPositive: (v) => `ⴰⵔⴱⴰⵃ ⵙⴳ ⵡⴰⵢⵢⵓⵔ ⴰⵎⵣⵡⴰⵔⵓ: +${v} MAD/ⴰⵢⵢⵓⵔ`,
     effortNet: (a, yrs, b) => `ⵜⵔⵏⵓⴷ ${a} MAD/ⴰⵢⵢⵓⵔ ⵅⴼ ${yrs} ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ, ⵙ ⴷⴰⵔⵜ +${b} MAD/ⴰⵢⵢⵓⵔ`,
     rateNote: (r, y) => `${r}% ⵅⴼ ${y} ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ`,
@@ -279,7 +279,7 @@ const I18N = {
       high: (c, lo, hi) => `${c} MAD/Wc: ⴳ ⵓⴼⵍⵍⴰ ⵏ ⵉⵜⵉⴳⵏ ⵏ ⵓⴳⴰⴷⴰⵣ (${lo} ⴰⵔ ${hi}). ⵙⵇⵙⴰ ⵎⴰⵅ, ⵜⵙⵙⵓⵜⵔⴷ ⴰⵜⵉⴳ ⵢⴰⴹⵏ.`,
       over: (c, hi) => `${c} MAD/Wc: ⵏⵏⵉⴳ ⵉⵜⵉⴳⵏ ⵏ ⵓⴳⴰⴷⴰⵣ (${hi}). ⵙⵙⵓⵜⵔ ⵉⵜⵉⴳⵏ ⵢⴰⴹⵏ.`,
       roi: (s, pay) => `ⵖⵓⵔⴽ, ⴰⵜⵉⴳ ⴰ ⴰⴷ ⴰⴽ ⵉⴼⴽ ⵎⴰⵙ ${s} ⵏ ⵓⵔⴱⴰⵃ ⴳ ⵓⵙⴳⴳⵯⴰⵙ. ${pay}.`,
-      size: (kw) => `ⵉ ⵜⴼⴰⴽⵜⵓⵔⵜ ⵏⵏⴽ, ⴰⵙⵔⵙ ⵍⵍⵉ ⵉⵜⵜⴰⵡⵉⵏ ⵓⴳⴳⴰⵔ ⵉⴳⴰ ${kw}.`,
+      size: (kw) => `ⵉ ⵜⴼⴰⴽⵜⵓⵔⵜ ⵏⵏⴽ, ⴰⵙⵔⵙ ⵢⵓⴼⵏ ⴳ 25 ⵏ ⵉⵙⴳⴳⵯⵓⵙⴰ ⵉⴳⴰ ${kw}.`,
     },
   },
   en: {
@@ -322,7 +322,7 @@ const I18N = {
     finCashNet: (v) => `Year-1 savings: ${v}`,
     amortized: (y) => `Pays back in ${y} years`,
     notAmortized: (n) => `Does not pay back within ${n} years`,
-    finLoanSavings: (v) => `Solar savings: ${v} MAD/month`,
+    finLoanSavings: (v, m) => `Solar savings: ${v} MAD/month, less ${m} for upkeep`,
     cashflowPositive: (v) => `Cash-positive from month one: +${v} MAD/month`,
     effortNet: (a, yrs, b) => `Net cost ${a} MAD/month for ${yrs} years, then +${b} MAD/month`,
     rateNote: (r, y) => `${r}% over ${y} years`,
@@ -364,7 +364,7 @@ const I18N = {
       high: (c, lo, hi) => `${c} MAD/Wp: at the top of the market (${lo} to ${hi}). Ask what justifies it, and get another quote.`,
       over: (c, hi) => `${c} MAD/Wp: above market prices (${hi} at most). Get other quotes.`,
       roi: (s, pay) => `For your home, this quote would save about ${s} a year. ${pay}.`,
-      size: (kw) => `For your bill, the size that earns the most is ${kw}.`,
+      size: (kw) => `For your bill, the best size over 25 years is ${kw}.`,
     },
   },
 };
@@ -1113,7 +1113,8 @@ const State = {
 
 const $ = (id) => document.getElementById(id);
 // Picked as a city, not an address: its centre is nobody's roof.
-const isCityCentre = (loc) => loc.src === "city" || loc.src === "quick";
+// `centre` says so for a city opened from a link.
+const isCityCentre = (loc) => loc.src === "city" || loc.src === "quick" || !!loc.centre;
 
 const UI = {
   init() {
@@ -1516,12 +1517,16 @@ const UI = {
       f: p.bill, a: p.angle, o: p.aspect, c: p.cost,
     });
     if (!State.sizeAuto) q.set("p", p.peakpower);
-    else if (State.sizeMode === "quick") q.set("m", "q");
+    else if (State.sizeMode === "quick") q.set("s", "q");   // "m" is the building mode's (copro.js)
     if (p.profile !== CONFIG.DEFAULT_PROFILE) q.set("h", p.profile);
     if (p.exportAllowed) q.set("x", "1");
     if (p.tariffRise !== CONFIG.TARIFF_INFLATION_YR) q.set("t", Math.round(p.tariffRise * 100));
     Copro.toUrl(q);
-    if (withLabel && l.label) q.set("n", l.label.slice(0, 120));
+    // A city's centre, with no roof drawn: whoever opens the link must not get
+    // the size of whatever building stands there. A city's name is not private.
+    const centre = isCityCentre(l) && !State.roof;
+    if (centre) q.set("v", "1");
+    if ((withLabel || centre) && l.label) q.set("n", l.label.slice(0, 120));
     // Safari throws past ~100 calls in 30 s; a lost update is harmless.
     // replaceState keeps the entry's state, so Back still knows it.
     try {
@@ -1549,7 +1554,8 @@ const UI = {
       take("p", "peakpower", "peakpower");
       this.setSizeAuto(false);
     }
-    State.sizeMode = q.get("m") === "q" ? "quick" : "best";
+    // Links shared before "s" existed carry m=q.
+    State.sizeMode = q.get("s") === "q" || q.get("m") === "q" ? "quick" : "best";
     State.params.profile = Object.hasOwn(CONFIG.SELF_USE_PROFILES, q.get("h")) ? q.get("h") : CONFIG.DEFAULT_PROFILE;
     // Only a rise the page offers: a link cannot make up its own.
     const rise = parseFloat(q.get("t")) / 100;
@@ -1564,7 +1570,8 @@ const UI = {
     // A link can carry any text: keep it short and plain so it cannot pass
     // for a message from us (phone numbers, offers…).
     const label = (q.get("n") || "").replace(/[^\p{L}\p{N} ,.'’()-]/gu, "").replace(/(\d[\s.-]*){8,}/g, "").slice(0, 120).trim();
-    this.setLocationAndGo({ lat, lon, label, src: "link" });
+    const centre = q.get("v") === "1";
+    this.setLocationAndGo({ lat, lon, label: label || (centre ? coordsText(lat, lon) : ""), src: "link", centre });
   },
 
   async share() {
@@ -1948,6 +1955,13 @@ const UI = {
       if (fitRoof) State.pvFitRoof = true;
       return;
     }
+    if (!force && key === State.lastPvKey && State.pvPendingKey) {
+      // Back to the orientation already loaded while another was being
+      // fetched: drop that request, or its reply would replace these figures.
+      State.pvSeq++;
+      State.pvPendingKey = null;
+      this.setHeroLoading(false);
+    }
     if (force || key !== State.lastPvKey) {
       const seq = ++State.pvSeq;
       State.pvPendingKey = key;
@@ -2045,7 +2059,7 @@ const UI = {
     let verdictText = verdict === "go" ? STR.verdictGo(paybackText) : verdict === "maybe" ? STR.verdictMaybe(paybackText) : STR.verdictWait(paybackText);
     if (verdict === "wait") {
       const cost = Sizing.breakEvenCostPerWc({ kw: p.peakpower, roi });
-      const bill = Sizing.breakEvenBill({ perKw: State.lastPerKw, costPerWc: p.cost, profile: p.profile });
+      const bill = Sizing.breakEvenBill({ ...sizing, roofMaxKw: roofMax, ...(State.sizeAuto ? { mode: State.sizeMode } : { kw: p.peakpower }) });
       verdictText += STR.verdictCost(fmtDec(Math.floor(cost * 10) / 10)) + (bill && bill > p.bill ? STR.verdictBill(fmtMAD(bill)) : ".");
     }
     $("hero-verdict").textContent = verdictText;
@@ -2063,7 +2077,7 @@ const UI = {
     State.midday = { roi, args: { pv, monthlyConsumption: consumption, capexMAD, exportAllowed: p.exportAllowed, profile: p.profile, tariffRise: p.tariffRise } };
     this.renderMidday();
 
-    const co2Tons = (pv.annualKwh * CONFIG.CO2_KG_PER_KWH) / 1000;
+    const co2Tons = roi.co2Kg / 1000;
     $("co2-line").textContent = STR.co2Line(fmtDec(co2Tons), CONFIG.CO2_KG_PER_KWH.toLocaleString(NUM_LOCALE));
 
     // One sentence for screen readers, once the numbers settle.
@@ -2076,7 +2090,8 @@ const UI = {
     // Financing card
     const loanMonthly = Finance.monthlyPayment(capexMAD, CONFIG.LOAN_APR, CONFIG.LOAN_YEARS);
     const pvMonthlySavings = roi.annualSavingsMAD / 12;
-    const cashflowY1 = roi.annualSavingsMAD - capexMAD * CONFIG.OPEX_PCT_CAPEX_YR;
+    const opexMonthly = capexMAD * CONFIG.OPEX_PCT_CAPEX_YR / 12;
+    const cashflowY1 = roi.annualSavingsMAD - opexMonthly * 12;
     setAmount($("fin-cash-capex"), fmtNum(capexMAD), STR.mad);
     $("fin-cash-net").textContent = STR.finCashNet(fmtMAD(cashflowY1));
     $("fin-cash-payback").textContent = paysBack
@@ -2084,13 +2099,13 @@ const UI = {
       : STR.notAmortized(CONFIG.LIFETIME_YR);
 
     setAmount($("fin-loan-monthly"), fmtNum(loanMonthly), STR.madMonth);
-    $("fin-loan-savings").textContent = STR.finLoanSavings(fmtNum(pvMonthlySavings));
-    const balance = pvMonthlySavings - loanMonthly;
+    $("fin-loan-savings").textContent = STR.finLoanSavings(fmtNum(pvMonthlySavings), fmtNum(opexMonthly));
+    const balance = pvMonthlySavings - opexMonthly - loanMonthly;
     if (balance >= 0) {
       $("fin-loan-note").textContent = STR.cashflowPositive(fmtNum(balance));
     } else {
       const after = CONFIG.LOAN_YEARS;
-      $("fin-loan-note").textContent = STR.effortNet(fmtNum(-balance), after, fmtNum(pvMonthlySavings));
+      $("fin-loan-note").textContent = STR.effortNet(fmtNum(-balance), after, fmtNum(pvMonthlySavings - opexMonthly));
     }
     $("fin-rate-note").textContent =
       STR.rateNote((CONFIG.LOAN_APR * 100).toFixed(0), CONFIG.LOAN_YEARS);

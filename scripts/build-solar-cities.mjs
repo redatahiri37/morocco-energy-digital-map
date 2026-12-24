@@ -103,8 +103,8 @@ async function fetchPerKw(lat, lon) {
   throw new Error(`PVGIS failed for ${lat},${lon}: ${lastErr.message}`);
 }
 
-// Same sizing rule as UI.recalc(): the size that earns the most over the
-// system's life (Sizing.options().best), default daytime profile, no export.
+// Same sizing rule as UI.recalc(): the highest net present value over
+// the system's life (Sizing.options().best), default daytime profile, no export.
 function profile(perKw, bill) {
   const consumption = Tariff.kwhFromBill(bill);
   const { kw: kwp, pv, capex, roi } = Sizing.options({ perKw, monthlyKwh: consumption, costPerWc: COST }).best;
@@ -112,7 +112,7 @@ function profile(perKw, bill) {
     bill, consumption, kwp, panels: Sizing.panels(kwp),
     capex, annualKwh: pv.annualKwh, savings: roi.annualSavingsMAD,
     payback: roi.paybackYr, lifetime: roi.lifetimeSavingsMAD - capex,
-    co2: pv.annualKwh * CONFIG.CO2_KG_PER_KWH / 1000,
+    co2: roi.co2Kg / 1000,
   };
 }
 
@@ -235,9 +235,9 @@ const methodHtml = () => `
   <ul class="cp-method">
     <li><strong>Production&nbsp;:</strong> PVGIS v5.2 (Centre commun de recherche de la Commission européenne), au centre-ville, panneaux en toiture inclinés à ${ANGLE}° plein sud, ${CONFIG.PVGIS_LOSS}&nbsp;% de pertes système.</li>
     <li><strong>Économies&nbsp;:</strong> tarifs résidentiels basse tension de l'ONEE (TTC), mois par mois. Jusqu'à ${CONFIG.SELECTIVE_ABOVE_KWH}&nbsp;kWh chaque tranche a son prix&nbsp;; au-delà, tout le mois est facturé au prix de la tranche atteinte, si bien que descendre d'une tranche rapporte plus que les kWh remplacés. Consommation un peu plus forte en hiver et en plein été. Part autoconsommée estimée selon la taille du système, pour un foyer parfois présent en journée, sans revente du surplus. Frais fixes et taxes de la facture non comptés.</li>
-    <li><strong>Dimensionnement&nbsp;:</strong> la taille qui rapporte le plus sur ${CONFIG.LIFETIME_YR}&nbsp;ans, au demi-kWc, de ${CONFIG.SIZE_MIN_KW} à ${CONFIG.SIZE_MAX_KW}&nbsp;kWc, panneaux de ${CONFIG.PANEL_KWP * 1000}&nbsp;Wc. Une installation plus petite se rembourse plus vite&nbsp;: le simulateur propose les deux.</li>
+    <li><strong>Dimensionnement&nbsp;:</strong> la taille la plus avantageuse sur ${CONFIG.LIFETIME_YR}&nbsp;ans (valeur actualisée à ${Math.round(CONFIG.DISCOUNT_RATE * 100)}&nbsp;% par an), au demi-kWc, de ${CONFIG.SIZE_MIN_KW} à ${CONFIG.SIZE_MAX_KW}&nbsp;kWc, panneaux de ${CONFIG.PANEL_KWP * 1000}&nbsp;Wc. Une installation plus petite se rembourse plus vite&nbsp;: le simulateur propose les deux.</li>
     <li><strong>Coût&nbsp;:</strong> ${num(COST)}&nbsp;MAD par Wc installé (hypothèse, à remplacer par le devis de votre installateur). Maintenance ${Math.round(CONFIG.OPEX_PCT_CAPEX_YR * 100)}&nbsp;% par an, dégradation ${dec(CONFIG.DEGRADATION_PCT_YR * 100)}&nbsp;% par an, hausse du tarif ${Math.round(CONFIG.TARIFF_INFLATION_YR * 100)}&nbsp;% par an, durée ${CONFIG.LIFETIME_YR}&nbsp;ans.</li>
-    <li><strong>CO₂&nbsp;:</strong> ${dec(CONFIG.CO2_KG_PER_KWH)}&nbsp;kg évités par kWh (mix électrique marocain).</li>
+    <li><strong>CO₂&nbsp;:</strong> ${dec(CONFIG.CO2_KG_PER_KWH)}&nbsp;kg évités par kWh consommé sur place (mix électrique marocain).</li>
   </ul>
   <p class="cp-meta">Mis à jour le <time datetime="${today}">${todayFr}</time> par ${AUTHOR}, expert des infrastructures énergétiques et numériques au Maroc. Les chiffres sont recalculés à chaque mise à jour du simulateur. Wattu ne vend pas d'installation et ne perçoit aucune commission.</p>
 </section>`;
@@ -551,7 +551,7 @@ const methodHtmlAr = (where) => `
   <ul class="cp-method">
     <li><strong>الإنتاج:</strong> PVGIS v5.2 ديال المفوضية الأوروبية، ${where}، بلاكات فوق السطح مايلين ب${ANGLE}° لجهة الجنوب، مع ${CONFIG.PVGIS_LOSS}% ديال الضياع.</li>
     <li><strong>التوفير:</strong> تعريفة الضو ديال الديور (الجهد المنخفض) ديال المكتب الوطني للكهرباء والماء الصالح للشرب، مع الضرائب، شهر بشهر. حتى ل${CONFIG.SELECTIVE_ABOVE_KWH} ${KWH} كل شطر بالثمن ديالو؛ ومن بعد الشهر كامل كيتحسب بثمن الشطر اللي وصلتي ليه، وداكشي علاش الهبوط بشطر كيربح كثر من الكيلوواطات اللي تعوضو. الاستهلاك كيطلع شوية فالشتا وفوسط الصيف. الجزء اللي كتستهلك من الإنتاج ديالك محسوب حسب الحجم ديال التركيب، لدار فيها شي حد مرة مرة فالنهار، بلا ما تبيع الفائض. الرسوم الثابتة والضرائب ديال الفاتورة ما محسوبينش.</li>
-    <li><strong>الحجم:</strong> الحجم اللي كيربح كثر ف${CONFIG.LIFETIME_YR} عام، مقرّب لنص ${KWC}، من ${CONFIG.SIZE_MIN_KW} حتى ل${CONFIG.SIZE_MAX_KW} ${KWC}، ببلاكات ديال ${CONFIG.PANEL_KWP * 1000} واط. تركيب صغر كيرجع فلوسو بالزربة: المحاكي كيعطيك بجوج.</li>
+    <li><strong>الحجم:</strong> أحسن حجم على ${CONFIG.LIFETIME_YR} عام، مقرّب لنص ${KWC}، من ${CONFIG.SIZE_MIN_KW} حتى ل${CONFIG.SIZE_MAX_KW} ${KWC}، ببلاكات ديال ${CONFIG.PANEL_KWP * 1000} واط. تركيب صغر كيرجع فلوسو بالزربة: المحاكي كيعطيك بجوج.</li>
     <li><strong>الثمن:</strong> ${num(COST)} ${MAD_AR} للواط مركّب (فرضية، بدّلها بالدوفي ديال المركّب ديالك). الصيانة ${Math.round(CONFIG.OPEX_PCT_CAPEX_YR * 100)}% فالعام، المردود كينقص ${dec(CONFIG.DEGRADATION_PCT_YR * 100)}% فالعام، التعريفة كتزيد ${Math.round(CONFIG.TARIFF_INFLATION_YR * 100)}% فالعام، على ${CONFIG.LIFETIME_YR} عام.</li>
   </ul>
   <p class="cp-meta">تحدّث نهار <time datetime="${today}">${todayAr}</time> من طرف <span lang="fr">${AUTHOR}</span>، خبير فالبنيات التحتية ديال الطاقة والرقمي فالمغرب. الحسابات كتعاود مع كل تحديث ديال المحاكي. <span lang="fr">Wattu</span> ما كتبيعش التركيبات وما كتاخد حتى عمولة.</p>
@@ -757,7 +757,7 @@ const methodHtmlEn = (where) => `
   <ul class="cp-method">
     <li><strong>Output:</strong> PVGIS v5.2 (European Commission Joint Research Centre), ${where}, rooftop panels tilted ${ANGLE}° due south, ${CONFIG.PVGIS_LOSS}% system losses.</li>
     <li><strong>Savings:</strong> ONEE low-voltage residential tariff (tax included), month by month. Up to ${CONFIG.SELECTIVE_ABOVE_KWH} kWh each tranche has its own price; above that the whole month is billed at the price of the tranche reached, so dropping a tranche saves more than the kWh replaced. Consumption runs a little higher in winter and midsummer. The share used on site depends on system size, for a home sometimes occupied in daytime; no surplus sales. The bill's fixed charges and taxes are not counted.</li>
-    <li><strong>Sizing:</strong> the size that earns the most over ${CONFIG.LIFETIME_YR} years, to half a kWp, from ${CONFIG.SIZE_MIN_KW} to ${CONFIG.SIZE_MAX_KW} kWp, with ${CONFIG.PANEL_KWP * 1000} Wp panels. A smaller system pays back faster: the simulator offers both.</li>
+    <li><strong>Sizing:</strong> the best size over ${CONFIG.LIFETIME_YR} years (net present value at ${Math.round(CONFIG.DISCOUNT_RATE * 100)}% a year), to half a kWp, from ${CONFIG.SIZE_MIN_KW} to ${CONFIG.SIZE_MAX_KW} kWp, with ${CONFIG.PANEL_KWP * 1000} Wp panels. A smaller system pays back faster: the simulator offers both.</li>
     <li><strong>Cost:</strong> ${numEn(COST)} MAD per installed watt-peak (an assumption: use your installer's quote). Maintenance ${Math.round(CONFIG.OPEX_PCT_CAPEX_YR * 100)}% a year, ${decEn(CONFIG.DEGRADATION_PCT_YR * 100)}% yearly output loss, ${Math.round(CONFIG.TARIFF_INFLATION_YR * 100)}% yearly tariff rise, ${CONFIG.LIFETIME_YR}-year life.</li>
   </ul>
   <p class="cp-meta">Updated <time datetime="${today}">${todayEn}</time> by ${AUTHOR}, an energy and digital infrastructure expert focused on Morocco. Figures are recalculated with every update of the simulator. Wattu does not sell installations and takes no commission.</p>
@@ -1109,7 +1109,7 @@ ${tableHtml(`Prix posé, panneaux de ${CONFIG.PANEL_KWP * 1000} Wc ; production 
     body: `
   <section class="cp-section">
     <h2>Nombre de panneaux selon votre facture</h2>
-${tableHtml(`Taille qui rapporte le plus sur ${CONFIG.LIFETIME_YR} ans, ${COST} MAD/Wc, sans revente ; ${medNote}`, ["Facture ONEE", "Consommation", "Puissance", "Panneaux", "Surface de toit", "Investissement", "Économie an 1", "Amortissement"], nbRows)}
+${tableHtml(`Taille la plus avantageuse sur ${CONFIG.LIFETIME_YR} ans, ${COST} MAD/Wc, sans revente ; ${medNote}`, ["Facture ONEE", "Consommation", "Puissance", "Panneaux", "Surface de toit", "Investissement", "Économie an 1", "Amortissement"], nbRows)}
     <p class="cp-note">La puissance est plafonnée à 10 kWc, ce qui reste sous le seuil de 11 kW de la <a href="../loi-82-21-autoproduction/">simple déclaration prévue par la loi 82-21</a>. Les surfaces comptent les panneaux seuls&nbsp;: prévoyez une marge autour, et de l'espace entre les rangées sur un toit plat.</p>
   </section>
   <section class="cp-section">
@@ -1325,7 +1325,7 @@ ${tableHtml(`ثمن التركيب، بلاكات ديال ${f.panelW} واط؛ 
     body: `
   <section class="cp-section">
     <h2>شحال ديال البلاكات حسب الفاتورة ديالك</h2>
-${tableHtml(`الحجم اللي كيربح كثر ف${f.life} عام، ${COST} ${MAD_AR} للواط، بلا بيع؛ ${medNote}`, ["فاتورة الضو", "الاستهلاك", "القوة", "البلاكات", "مساحة السطح", "ثمن التركيب", "التوفير فالعام الأول", "فوقاش كترجع فلوسك"],
+${tableHtml(`أحسن حجم على ${f.life} عام، ${COST} ${MAD_AR} للواط، بلا بيع؛ ${medNote}`, ["فاتورة الضو", "الاستهلاك", "القوة", "البلاكات", "مساحة السطح", "ثمن التركيب", "التوفير فالعام الأول", "فوقاش كترجع فلوسك"],
   f.nb.map(p => [`${num(p.bill)} ${MAD_AR}/الشهر`, `${num(p.consumption)} ${KWH}/الشهر`, `${kw(p.kwp)} ${KWC}`, `${p.panels}`, `${num(f.surface(p.panels))} م²`, `${num(p.capex)} ${MAD_AR}`, `${num(p.savings)} ${MAD_AR}`, yearsAr(p.payback)]))}
     <p class="cp-note">القوة محدودة ف10 ${KWC}، يعني تحت الحد ديال 11 كيلوواط ديال <a href="../loi-82-21-autoproduction/">التصريح البسيط اللي جا بيه القانون 82-21</a>. المساحات محسوبة غير للبلاكات: خلي شوية ديال البلاصة دايرة بيهم، والمسافة بين الصفوف إلا كان السطح مستوي.</p>
   </section>
@@ -1461,7 +1461,7 @@ ${tableHtml(`Installed price, ${f.panelW} Wp panels; output: ${medNote}`, ["Syst
     body: `
   <section class="cp-section">
     <h2>Number of panels by electricity bill</h2>
-${tableHtml(`The size that earns the most over ${f.life} years, ${COST} MAD/Wp, no surplus sales; ${medNote}`, ["ONEE bill", "Consumption", "System size", "Panels", "Roof area", "Investment", "Year-1 savings", "Payback"],
+${tableHtml(`The best size over ${f.life} years, ${COST} MAD/Wp, no surplus sales; ${medNote}`, ["ONEE bill", "Consumption", "System size", "Panels", "Roof area", "Investment", "Year-1 savings", "Payback"],
   f.nb.map(p => [`${numEn(p.bill)} MAD/month`, `${numEn(p.consumption)} kWh/month`, `${kwEn(p.kwp)} kWp`, `${p.panels}`, `${numEn(f.surface(p.panels))} m²`, `${numEn(p.capex)} MAD`, `${numEn(p.savings)} MAD`, yearsEn(p.payback)]))}
     <p class="cp-note">System size is capped at 10 kWp, below the 11 kW threshold for the <a href="../${S["loi-82-21-autoproduction"]}/">simple declaration under Law 82-21</a>. Areas count the panels only: allow a margin around them, and spacing between rows on a flat roof.</p>
   </section>
