@@ -64,13 +64,15 @@ handoff below). No open correction issue left.
   Laâyoune I 85 and Noor Boujdour I 20 (2018, Ministry of Energy via
   Wikipedia fr), Boujdour wind 300 (87 turbines, in service July 2023, La
   Vie Éco via Wikipedia fr Nareva); Aftissat moved from the village to the
-  centre of its 96 turbines (about 17 km). Still not ported (no position
+  centre of its 96 turbines (about 17 km). Added on 2026-12-24: Noor
+  Tafilalet PV, 3 × 40 MW, ONEE, 2021 (Erfoud, Zagora, Missour; OSM ways,
+  dates from Wikipedia fr, OSM says 2019 for two). Still not ported (no position
   found): the planned Tiskrad, Jbel Lahdid, Tanger II, Noor Atlas, Sebkhate
   Tah. "Tensift Wind Farm (Essaouira)",
   100 MW, removed on 2026-12-15: no such farm in WRI, the Wikipedia fr
   list of wind farms or search; Essaouira's farm is Amogdoul, 11 km away.
-- Morocco now covers 86 % of Ember's installed capacity (was 71 %; 84 %
-  after #117, 83 % after the Tensift removal).
+- Morocco now covers 87 % of Ember's installed capacity (was 71 %; 84 %
+  after #117, 83 % after the Tensift removal, 86 % after #131).
 
 ## Session handoff — 2026-11-08 (map: water perspective, phase 1)
 - New layer kind `water` (DATA_SCHEMA.md): `category` transfer (line, flow
