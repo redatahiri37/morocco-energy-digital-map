@@ -826,6 +826,56 @@
         "source": "Wikipedia (fr), solar energy in Morocco (Noor Tafilalet; Le Matin, ecoactu) · position: OpenStreetMap",
         "source_url": "https://www.openstreetmap.org/way/834066924"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.4527,
+          35.8183
+        ]
+      },
+      "properties": {
+        "id": "koudia-al-baida-wind",
+        "gppd_id": "WRI1023689",
+        "name": "Koudia Al Baida Wind Farm (Abdelkhalek Torrès)",
+        "capacity_mw": 50.4,
+        "fuel_type": "wind",
+        "tech": "Onshore wind, 84 turbines of 600 kW (Morocco's first wind farm)",
+        "status": "operational",
+        "commissioning_year": 2000,
+        "operator": "CED (Compagnie Éolienne du Détroit)",
+        "region": "Tanger-Tétouan-Al Hoceïma",
+        "precision": "exact",
+        "source": "Wikipedia (fr), list of Moroccan wind farms · WRI GPPD v1.3 · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/11382318"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.4374,
+          35.6134
+        ]
+      },
+      "properties": {
+        "id": "lafarge-tetouan-wind",
+        "gppd_id": "WRI1023708",
+        "name": "Lafarge Tétouan Wind Farm",
+        "capacity_mw": 32,
+        "fuel_type": "wind",
+        "tech": "Onshore wind, self-supply of the Tétouan cement plant",
+        "status": "operational",
+        "commissioning_year": 2010,
+        "operator": "LafargeHolcim Maroc",
+        "region": "Tanger-Tétouan-Al Hoceïma",
+        "precision": "exact",
+        "source": "Wikipedia (fr), list of Moroccan wind farms · WRI GPPD v1.3 · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/11382316"
+      }
     }
   ]
 }
