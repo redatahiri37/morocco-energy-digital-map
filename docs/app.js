@@ -45,6 +45,25 @@
   const COUNTRIES = window.COUNTRIES || {};
   const ENABLED   = (window.COUNTRIES_ENABLED || ["morocco"]).filter(k=>COUNTRIES[k]);
   const REPO_URL  = "https://github.com/redatahiri37/morocco-energy-digital-map";
+  const ISSUE_URL = `${REPO_URL}/issues/new`;
+
+  // "Report an error" target: a prefilled issue on the public repository.
+  function correctionHref(f, extraLines){
+    const p = (f && f.properties) || {};
+    const ref = p.id != null ? p.id : (f && f.id != null ? f.id : (p.name || "unknown"));
+    const title = `Data correction: ${p.name || ref}`;
+    const body = [
+      `Feature: ${p.name || "(unnamed)"}`,
+      `Feature id: ${ref}`,
+      ...(extraLines || []),
+      "",
+      "Suggested correction:",
+      "",
+      "Source for the correction (URL or document):",
+      "",
+    ].join("\n");
+    return `${ISSUE_URL}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
 
   const FUEL_COLOR = {
     solar:"#F59E0B", wind:"#0D9488", hydro:"#3B82F6",
@@ -172,6 +191,19 @@
   function escapeHtml(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
   function layerKind(layerId){ return LAYER_KIND[layerId] || "other"; }
 
+  // Every line dataset gets its OWN source and its own five layer ids. They
+  // used to share one source id ("src-grid") and one set of layer ids, so the
+  // second buildLineLayer() call removed the first dataset's layers and
+  // replaced the shared source under them: the operational interconnectors
+  // (ES-MA I/II, DZ-MA) never reached the map at all, while the sidebar still
+  // counted them and their checkbox toggled the planned corridors instead.
+  const GRID_LAYER_SUFFIXES = ["hv","mv","lv","planned","idle"];
+  const gridSourceId = (dataLayerId) => `src-${dataLayerId}`;
+  const gridLayerIds = (dataLayerId) =>
+    GRID_LAYER_SUFFIXES.map(suffix => `lyr-${dataLayerId}-${suffix}`);
+  const gridDataLayerIds = () =>
+    Object.keys(LAYER_KIND).filter(id => LAYER_KIND[id] === "grid");
+
   function showMapError(reason){
     noTokenCard.classList.remove("hidden");
     if(reason) console.warn("[MoroccoMap]", reason);
@@ -249,7 +281,10 @@
         const res = await fetch(c.dataPath + L.file);
         if(!res.ok) throw new Error(res.status + " " + L.file);
         const fc = await res.json();
-        // Ensure each feature has a stable numeric id — required for feature-state
+        // Ensure each feature has a stable numeric top-level id — this is the
+        // key feature-state is addressed by (see setHoverDim). Sources must NOT
+        // set promoteId, or they would be keyed by properties.id instead and
+        // every setFeatureState call here would silently miss.
         fc.features.forEach((f,i)=>{ if(f.id == null) f.id = idx*10000 + i; });
         layerData[L.id] = fc;
       } catch(e){
@@ -363,9 +398,7 @@
               "lyr-oim-substation-poly","lyr-oim-substation-pt"];
     }
     if(kind === "grid"){
-      return [
-        "lyr-grid-hv","lyr-grid-mv","lyr-grid-lv","lyr-grid-planned","lyr-grid-idle"
-      ];
+      return gridLayerIds(dataLayerId);
     }
     if(dataLayerId === "power-plants"){
       return ["lyr-power-clusters","lyr-power-cluster-count","lyr-power-halo","lyr-power-points","lyr-power-labels"];
@@ -382,11 +415,11 @@
   function queryableLayers(){
     // Only interactive (non-cluster, non-halo) layers
     const ids = [];
-    if(map && map.getLayer("lyr-grid-hv"))      ids.push("lyr-grid-hv");
-    if(map && map.getLayer("lyr-grid-mv"))      ids.push("lyr-grid-mv");
-    if(map && map.getLayer("lyr-grid-lv"))      ids.push("lyr-grid-lv");
-    if(map && map.getLayer("lyr-grid-planned")) ids.push("lyr-grid-planned");
-    if(map && map.getLayer("lyr-grid-idle"))    ids.push("lyr-grid-idle");
+    if(map){
+      gridDataLayerIds().forEach(dataLayerId => {
+        gridLayerIds(dataLayerId).forEach(id => { if(map.getLayer(id)) ids.push(id); });
+      });
+    }
     if(map && map.getLayer("lyr-power-points")) ids.push("lyr-power-points");
     if(map && map.getLayer("lyr-ind-points"))   ids.push("lyr-ind-points");
     if(map && map.getLayer("lyr-dig-points"))   ids.push("lyr-dig-points");
@@ -401,15 +434,23 @@
     // OpenInfraMap vector overlay — full OSM-sourced transmission grid,
     // substations and plants. Free, ODbL, no API key. Rendered below all
     // editorial features so our announced/planned overlays stay on top.
+    // Order matters: the layers must go before the source they reference.
+    // Replacing the source first left the five lyr-oim-* layers pointing at
+    // it, so MapLibre refused the removal (a non-throwing ErrorEvent) and the
+    // following addSource then threw 'Source "src-oim" already exists.' — at
+    // the very top of buildMapLayers, outside the safe() wrapper below, so
+    // every theme toggle and country switch aborted the whole rebuild and left
+    // the new basemap bare. buildPowerLayer and buildLineLayer already do it
+    // in this order.
+    const oimIds = ["lyr-oim-line-lv","lyr-oim-line-mv","lyr-oim-line-hv",
+                    "lyr-oim-substation-poly","lyr-oim-substation-pt"];
+    oimIds.forEach(id=>{ if(map.getLayer(id)) map.removeLayer(id); });
     addOrReplace("src-oim", {
       type: "vector",
       tiles: [OIM_TILES],
       minzoom: 0, maxzoom: 17,
       attribution: OIM_ATTR
     });
-    const oimIds = ["lyr-oim-line-lv","lyr-oim-line-mv","lyr-oim-line-hv",
-                    "lyr-oim-substation-poly","lyr-oim-substation-pt"];
-    oimIds.forEach(id=>{ if(map.getLayer(id)) map.removeLayer(id); });
 
     // Lines — styled by voltage. OIM exposes a numeric `voltage` (volts).
     // Non-numeric / multi-voltage tags coerce to 0 and fall into LV.
@@ -525,9 +566,9 @@
   }
 
   function buildLineLayer(dataLayerId, fc){
-    const srcId = "src-grid";
-    const ids = ["lyr-grid-hv","lyr-grid-mv","lyr-grid-lv","lyr-grid-planned","lyr-grid-idle"];
-    ids.forEach(id=>{ if(map.getLayer(id)) map.removeLayer(id); });
+    const srcId = gridSourceId(dataLayerId);
+    const [hvId, mvId, lvId, plannedId, idleId] = gridLayerIds(dataLayerId);
+    gridLayerIds(dataLayerId).forEach(id=>{ if(map.getLayer(id)) map.removeLayer(id); });
     addOrReplace(srcId, { type:"geojson", data: fc });
 
     // Editorial overlay — interconnectors, HVDC corridors, planned/idle
@@ -535,19 +576,19 @@
     // so the strategic story pops.
     // Interconnector color: blue family — distinct from wind's teal (#0D9488)
     const intColor = isDark() ? "#60A5FA" : "#1D4ED8";
-    map.addLayer({ id:"lyr-grid-hv", type:"line", source:srcId,
+    map.addLayer({ id:hvId, type:"line", source:srcId,
       filter:["all",["==",["get","status"],"operational"],[">=",["get","voltage_kv"],300]],
       paint:{ "line-color": intColor, "line-width":2.6, "line-opacity":0.95 }});
-    map.addLayer({ id:"lyr-grid-mv", type:"line", source:srcId,
+    map.addLayer({ id:mvId, type:"line", source:srcId,
       filter:["all",["==",["get","status"],"operational"],[">=",["get","voltage_kv"],100],["<",["get","voltage_kv"],300]],
       paint:{ "line-color": intColor, "line-width":1.6, "line-opacity":0.85 }});
-    map.addLayer({ id:"lyr-grid-lv", type:"line", source:srcId,
+    map.addLayer({ id:lvId, type:"line", source:srcId,
       filter:["all",["==",["get","status"],"operational"],["<",["get","voltage_kv"],100]],
       paint:{ "line-color": intColor, "line-width":1.0, "line-opacity":0.6 }});
-    map.addLayer({ id:"lyr-grid-planned", type:"line", source:srcId,
+    map.addLayer({ id:plannedId, type:"line", source:srcId,
       filter:["==",["get","status"],"planned"],
       paint:{ "line-color":"#a37df0", "line-width":2.0, "line-opacity":0.95, "line-dasharray":[2,2] }});
-    map.addLayer({ id:"lyr-grid-idle", type:"line", source:srcId,
+    map.addLayer({ id:idleId, type:"line", source:srcId,
       filter:["==",["get","status"],"idle"],
       paint:{ "line-color":"#8a877c", "line-width":1.6, "line-opacity":0.7, "line-dasharray":[1,2] }});
   }
@@ -667,7 +708,7 @@
     const pts = idPrefix + "-points";
     const lbs = idPrefix + "-labels";
     [pts, lbs].forEach(id=>{ if(map.getLayer(id)) map.removeLayer(id); });
-    addOrReplace(sourceId, { type:"geojson", data, promoteId: "id" });
+    addOrReplace(sourceId, { type:"geojson", data });
 
     map.addLayer({
       id: pts, type:"circle", source: sourceId,
@@ -706,7 +747,7 @@
     const srcId = "src-digital";
     const ids = ["lyr-dig-halo","lyr-dig-points","lyr-dig-cables","lyr-dig-labels"];
     ids.forEach(id=>{ if(map.getLayer(id)) map.removeLayer(id); });
-    addOrReplace(srcId, { type:"geojson", data: fc, promoteId: "id" });
+    addOrReplace(srcId, { type:"geojson", data: fc });
 
     // Halo for announced status (pulsing-style, static render)
     map.addLayer({
@@ -799,13 +840,11 @@
       { id:"lyr-dig-points",   src:"src-digital",  dataLayer:"digital" },
       { id:"lyr-dig-cables",   src:"src-digital",  dataLayer:"digital" }
     ];
-    const lineLayers = [
-      { id:"lyr-grid-hv",      src:"src-grid", dataLayer:"grid-lines" },
-      { id:"lyr-grid-mv",      src:"src-grid", dataLayer:"grid-lines" },
-      { id:"lyr-grid-lv",      src:"src-grid", dataLayer:"grid-lines" },
-      { id:"lyr-grid-planned", src:"src-grid", dataLayer:"grid-lines" },
-      { id:"lyr-grid-idle",    src:"src-grid", dataLayer:"grid-lines" }
-    ];
+    // One entry per (line dataset x voltage/status band), so a hover reports
+    // the dataset the feature actually came from.
+    const lineLayers = gridDataLayerIds().flatMap(dataLayer =>
+      gridLayerIds(dataLayer).map(id =>
+        ({ id, src: gridSourceId(dataLayer), dataLayer })));
 
     pointLayers.forEach(({id, src, dataLayer})=>{
       if(!map.getLayer(id)) return;
@@ -904,9 +943,13 @@
     positionTooltip(point);
   }
   function positionTooltip(point){
-    const rect = $("#map").getBoundingClientRect();
-    tooltip.style.left = (rect.left + point.x) + "px";
-    tooltip.style.top  = (rect.top  + point.y) + "px";
+    // `point` is already relative to the map canvas, and .tooltip is absolutely
+    // positioned inside .map-wrap — the very box #map fills (#map is inset:0 in
+    // a position:relative wrapper). Adding that wrapper's viewport rect on top
+    // double-counted the sidebar width and the topbar height, so every tooltip
+    // appeared offset from the feature it described.
+    tooltip.style.left = point.x + "px";
+    tooltip.style.top  = point.y + "px";
     tooltip.style.display = "block";
   }
   function hideTooltip(){ tooltip.style.display = "none"; }
@@ -965,7 +1008,7 @@
         <pre class="raw-json">${escapeHtml(JSON.stringify(p, null, 2))}</pre>
       </details>
       <div class="pop-actions">
-        <a href="mailto:reda.tahiri@example.com?subject=${encodeURIComponent('MoroccoMap — correction: '+p.name)}&body=${encodeURIComponent('Feature id: '+p.id+'\n\nSuggested correction:\n')}">Report an error</a>
+        <a href="${correctionHref(f, [`Layer: ${dataLayerId}`])}" target="_blank" rel="noopener">Report an error</a>
         ${p.source_url ? `<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener">Primary source ↗</a>` : ""}
       </div>`;
     popup.classList.add("open");
@@ -994,7 +1037,7 @@
         <pre class="raw-json">${escapeHtml(JSON.stringify(p, null, 2))}</pre>
       </details>
       <div class="pop-actions">
-        <a href="mailto:reda.tahiri@example.com?subject=${encodeURIComponent('MoroccoMap — correction: '+p.name)}">Report an error</a>
+        <a href="${correctionHref(f, ["Layer: transmission line"])}" target="_blank" rel="noopener">Report an error</a>
       </div>`;
     popup.classList.add("open");
     popup.setAttribute("aria-hidden","false");

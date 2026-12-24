@@ -150,7 +150,7 @@ function initMap() {
       mapLoaded = true;
       ph.classList.add('hidden');
       document.getElementById('fit-btn').style.display = 'flex';
-      await loadAllData();
+      await dataReady;          // started at boot, independent of the map
       renderAllLayers();
     });
     map.on('click', e => {
@@ -169,6 +169,12 @@ function initMap() {
 }
 
 // ── Data loading ─────────────────────────────────
+// Kicked off at boot (see the bottom of this file) rather than from the map's
+// `load` event: the sidebar counts and KPIs are plain arithmetic over the
+// GeoJSON and must appear even when no Mapbox token is configured and the map
+// never initialises at all.
+let dataReady = null;
+
 async function loadAllData() {
   await Promise.all(LAYER_REGISTRY.map(async layer => {
     try {
@@ -183,6 +189,53 @@ async function loadAllData() {
       loadedData[layer.id] = { type: 'FeatureCollection', features: [] };
     }
   }));
+  renderKPIs();
+}
+
+// ── Sidebar KPIs ─────────────────────────────────
+// These four figures were hardcoded in index.html and one of them (12.8 GW)
+// matched neither the operational-only sum (9.8 GW) nor the all-status sum
+// (13.6 GW) of this repository's own data, so the root page and the live map
+// in docs/ published different national statistics. Compute them here, from
+// the same files the map draws, using the same definition as
+// docs/app.js renderKPIs(): every tracked plant regardless of status — which
+// is why the label reads "Tracked Capacity", not "Installed".
+const RENEWABLE_LAYERS = ['gen_solar', 'gen_wind', 'gen_hydro'];
+const GENERATION_LAYERS = [...RENEWABLE_LAYERS, 'gen_thermal'];
+
+function sumCapacityMw(layerIds) {
+  return layerIds.reduce((total, id) => {
+    const fc = loadedData[id];
+    if (!fc || !fc.features) return total;
+    return total + fc.features.reduce((s, f) =>
+      s + ((f.properties && f.properties.capacity_mw) || 0), 0);
+  }, 0);
+}
+
+function fmtInvestmentUsd(usd) {
+  if (usd >= 1e9) return `$${(usd / 1e9).toFixed(1)}B`;
+  if (usd >= 1e6) return `$${Math.round(usd / 1e6)}M`;
+  return usd > 0 ? `$${usd.toLocaleString('en-GB')}` : '—';
+}
+
+function renderKPIs() {
+  const totalMw = sumCapacityMw(GENERATION_LAYERS);
+  const renewMw = sumCapacityMw(RENEWABLE_LAYERS);
+  const dcFc = loadedData['dig_datacenter'];
+  const dcFeatures = (dcFc && dcFc.features) || [];
+  const dcMw = dcFeatures.reduce((s, f) =>
+    s + ((f.properties && f.properties.capacity_mw) || 0), 0);
+  const dcUsd = dcFeatures.reduce((s, f) =>
+    s + ((f.properties && f.properties.investment_usd) || 0), 0);
+
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  set('kpi-capacity', totalMw > 0 ? (totalMw / 1000).toFixed(1) : '—');
+  set('kpi-renewables', totalMw > 0 ? `${Math.round(100 * renewMw / totalMw)}%` : '—');
+  set('kpi-dc', dcMw > 0 ? (dcMw / 1000).toFixed(1) : '—');
+  set('kpi-investment', fmtInvestmentUsd(dcUsd));
 }
 
 // ── Render ───────────────────────────────────────
@@ -489,9 +542,24 @@ lucide.createIcons();
 const _dateEl = document.getElementById('topbar-date');
 if (_dateEl) _dateEl.textContent = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
 
-const tk = localStorage.getItem('mg-token') || MAPBOX_TOKEN;
+// Start loading before the map, so `dataReady` is always a promise by the time
+// the map's `load` event can fire and await it.
+dataReady = loadAllData();
+
+// No Mapbox token ships with the repository: it is per-deployment and must not
+// be committed. `MAPBOX_TOKEN` was a bare identifier declared nowhere, so on a
+// first visit (empty localStorage) this line threw a ReferenceError and killed
+// the rest of the module — initMap, hideTokenBar and rebuildChart never ran,
+// leaving a sidebar over a blank map and no mix chart. A deployment can still
+// inject one as `window.MAPBOX_TOKEN`; reading it off `window` cannot throw.
+const tk = localStorage.getItem('mg-token') || window.MAPBOX_TOKEN || '';
 document.getElementById('token-input').value = tk;
-mapboxgl.accessToken = tk;
-window.hideTokenBar();
-initMap();
+if (tk) {
+  mapboxgl.accessToken = tk;
+  window.hideTokenBar();
+  initMap();
+} else {
+  // Ask for a token rather than initialising a map that cannot authenticate.
+  window.showTokenBar();
+}
 rebuildChart();
