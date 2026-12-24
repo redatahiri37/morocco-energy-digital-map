@@ -1960,7 +1960,6 @@ const UI = {
           angle: p.angle,
           aspect: p.aspect,
         });
-        $("step2-error").hidden = true;
       } catch (e) {
         console.error(e);
         Analytics.track("pvgis_fallback", {});
