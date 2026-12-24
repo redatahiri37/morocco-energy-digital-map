@@ -121,7 +121,8 @@ without network: `node scripts/build-solar-cities.mjs /tmp/out --offline`
 These services see the visitor's IP with the address (Nominatim) or the
 house location (Overpass, Esri tiles, PVGIS via the Worker). The page footer
 says so. The share link carries the address (`n`); the hash written while
-browsing does not.
+browsing does not, except for a city picked from the list (`v=1`, its name is
+not private).
 - **PVGIS v5.2** (EU JRC) — annual + monthly kWh per (lat, lon, kWp, tilt, azimuth), via our Cloudflare Worker proxy
 
 ### Data sources

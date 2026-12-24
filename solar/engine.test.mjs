@@ -68,6 +68,18 @@ ok("break-even bill: pays back there, not 25 MAD below", bb !== null
   && Sizing.options({ perKw, monthlyKwh: Tariff.kwhFromBill(bb) }).quick.roi.paybackYr <= CONFIG.PAYBACK_BREAKEVEN_YR
   && Sizing.options({ perKw, monthlyKwh: Tariff.kwhFromBill(bb - 25) }).quick.roi.paybackYr > CONFIG.PAYBACK_BREAKEVEN_YR, String(bb));
 
+{
+  const at = (bill, kw, x = {}) => ROI.compute({ pv: PV.scale(perKw, kw), monthlyConsumption: Tariff.kwhFromBill(bill), capexMAD: kw * 11000, exportAllowed: false, ...x }).paybackYr;
+  const b3 = Sizing.breakEvenBill({ perKw, kw: 3 });
+  let above = true;
+  for (let b = b3; b <= 3000; b += 25) if (at(b, 3) > CONFIG.PAYBACK_BREAKEVEN_YR) above = false;
+  ok("break-even bill for a chosen size: that size pays back from there up, not 25 MAD below", b3 > bb && above && at(b3 - 25, 3) > CONFIG.PAYBACK_BREAKEVEN_YR, String(b3));
+  ok("break-even bill counts the surplus sold", Sizing.breakEvenBill({ perKw, costPerWc: 12, exportAllowed: true }) < Sizing.breakEvenBill({ perKw, costPerWc: 12 }));
+  const x = roi(6, { exportAllowed: true }), n = roi(6);
+  ok("CO2: only the kWh used at home or sold", near(n.co2Kg, n.annualSelfKwh * CONFIG.CO2_KG_PER_KWH)
+    && near(x.co2Kg - n.co2Kg, x.annualExportKwh * CONFIG.CO2_KG_PER_KWH) && x.co2Kg < 6 * perKw.yieldPerKw * CONFIG.CO2_KG_PER_KWH);
+}
+
 // ── Tariff rise: the 25-year figures move, the payback does not ───────
 const rise = (t) => roi(3, t === undefined ? {} : { tariffRise: t });
 ok("default tariff rise is the 2 % CONFIG value", near(rise().npv, rise(0.02).npv) && CONFIG.TARIFF_RISE_OPTIONS.includes(CONFIG.TARIFF_INFLATION_YR));

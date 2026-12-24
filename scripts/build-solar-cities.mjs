@@ -21,8 +21,13 @@
  *
  * --offline uses the estimator's built-in nearest-city yields instead of
  * PVGIS and marks every page noindex: for layout work only, never deployed.
- * Without it, any PVGIS failure stops the build, so no page is ever
- * published with approximate figures.
+ * Without it, no page is ever published with approximate figures. When
+ * PVGIS does not answer for a city, the build takes that city's PVGIS
+ * figures, unrounded, from data/pvgis-cities.json on the live site, which
+ * every deploy publishes with the date PVGIS gave them: PVGIS output is a
+ * long-term average, so it does not go stale. A city with no published
+ * figures, or with other coordinates or settings, still stops the build.
+ *   <out>/data/pvgis-cities.json    the PVGIS figures used, for the next build
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -98,8 +103,8 @@ async function fetchPerKw(lat, lon) {
   throw new Error(`PVGIS failed for ${lat},${lon}: ${lastErr.message}`);
 }
 
-// Same sizing rule as UI.recalc(): the size that earns the most over the
-// system's life (Sizing.options().best), default daytime profile, no export.
+// Same sizing rule as UI.recalc(): the highest net present value over
+// the system's life (Sizing.options().best), default daytime profile, no export.
 function profile(perKw, bill) {
   const consumption = Tariff.kwhFromBill(bill);
   const { kw: kwp, pv, capex, roi } = Sizing.options({ perKw, monthlyKwh: consumption, costPerWc: COST }).best;
@@ -107,7 +112,7 @@ function profile(perKw, bill) {
     bill, consumption, kwp, panels: Sizing.panels(kwp),
     capex, annualKwh: pv.annualKwh, savings: roi.annualSavingsMAD,
     payback: roi.paybackYr, lifetime: roi.lifetimeSavingsMAD - capex,
-    co2: pv.annualKwh * CONFIG.CO2_KG_PER_KWH / 1000,
+    co2: roi.co2Kg / 1000,
   };
 }
 
@@ -230,9 +235,9 @@ const methodHtml = () => `
   <ul class="cp-method">
     <li><strong>Production&nbsp;:</strong> PVGIS v5.2 (Centre commun de recherche de la Commission européenne), au centre-ville, panneaux en toiture inclinés à ${ANGLE}° plein sud, ${CONFIG.PVGIS_LOSS}&nbsp;% de pertes système.</li>
     <li><strong>Économies&nbsp;:</strong> tarifs résidentiels basse tension de l'ONEE (TTC), mois par mois. Jusqu'à ${CONFIG.SELECTIVE_ABOVE_KWH}&nbsp;kWh chaque tranche a son prix&nbsp;; au-delà, tout le mois est facturé au prix de la tranche atteinte, si bien que descendre d'une tranche rapporte plus que les kWh remplacés. Consommation un peu plus forte en hiver et en plein été. Part autoconsommée estimée selon la taille du système, pour un foyer parfois présent en journée, sans revente du surplus. Frais fixes et taxes de la facture non comptés.</li>
-    <li><strong>Dimensionnement&nbsp;:</strong> la taille qui rapporte le plus sur ${CONFIG.LIFETIME_YR}&nbsp;ans, au demi-kWc, de ${CONFIG.SIZE_MIN_KW} à ${CONFIG.SIZE_MAX_KW}&nbsp;kWc, panneaux de ${CONFIG.PANEL_KWP * 1000}&nbsp;Wc. Une installation plus petite se rembourse plus vite&nbsp;: le simulateur propose les deux.</li>
+    <li><strong>Dimensionnement&nbsp;:</strong> la taille la plus avantageuse sur ${CONFIG.LIFETIME_YR}&nbsp;ans (valeur actualisée à ${Math.round(CONFIG.DISCOUNT_RATE * 100)}&nbsp;% par an), au demi-kWc, de ${CONFIG.SIZE_MIN_KW} à ${CONFIG.SIZE_MAX_KW}&nbsp;kWc, panneaux de ${CONFIG.PANEL_KWP * 1000}&nbsp;Wc. Une installation plus petite se rembourse plus vite&nbsp;: le simulateur propose les deux.</li>
     <li><strong>Coût&nbsp;:</strong> ${num(COST)}&nbsp;MAD par Wc installé (hypothèse, à remplacer par le devis de votre installateur). Maintenance ${Math.round(CONFIG.OPEX_PCT_CAPEX_YR * 100)}&nbsp;% par an, dégradation ${dec(CONFIG.DEGRADATION_PCT_YR * 100)}&nbsp;% par an, hausse du tarif ${Math.round(CONFIG.TARIFF_INFLATION_YR * 100)}&nbsp;% par an, durée ${CONFIG.LIFETIME_YR}&nbsp;ans.</li>
-    <li><strong>CO₂&nbsp;:</strong> ${dec(CONFIG.CO2_KG_PER_KWH)}&nbsp;kg évités par kWh (mix électrique marocain).</li>
+    <li><strong>CO₂&nbsp;:</strong> ${dec(CONFIG.CO2_KG_PER_KWH)}&nbsp;kg évités par kWh consommé sur place (mix électrique marocain).</li>
   </ul>
   <p class="cp-meta">Mis à jour le <time datetime="${today}">${todayFr}</time> par ${AUTHOR}, expert des infrastructures énergétiques et numériques au Maroc. Les chiffres sont recalculés à chaque mise à jour du simulateur. Wattu ne vend pas d'installation et ne perçoit aucune commission.</p>
 </section>`;
@@ -546,7 +551,7 @@ const methodHtmlAr = (where) => `
   <ul class="cp-method">
     <li><strong>الإنتاج:</strong> PVGIS v5.2 ديال المفوضية الأوروبية، ${where}، بلاكات فوق السطح مايلين ب${ANGLE}° لجهة الجنوب، مع ${CONFIG.PVGIS_LOSS}% ديال الضياع.</li>
     <li><strong>التوفير:</strong> تعريفة الضو ديال الديور (الجهد المنخفض) ديال المكتب الوطني للكهرباء والماء الصالح للشرب، مع الضرائب، شهر بشهر. حتى ل${CONFIG.SELECTIVE_ABOVE_KWH} ${KWH} كل شطر بالثمن ديالو؛ ومن بعد الشهر كامل كيتحسب بثمن الشطر اللي وصلتي ليه، وداكشي علاش الهبوط بشطر كيربح كثر من الكيلوواطات اللي تعوضو. الاستهلاك كيطلع شوية فالشتا وفوسط الصيف. الجزء اللي كتستهلك من الإنتاج ديالك محسوب حسب الحجم ديال التركيب، لدار فيها شي حد مرة مرة فالنهار، بلا ما تبيع الفائض. الرسوم الثابتة والضرائب ديال الفاتورة ما محسوبينش.</li>
-    <li><strong>الحجم:</strong> الحجم اللي كيربح كثر ف${CONFIG.LIFETIME_YR} عام، مقرّب لنص ${KWC}، من ${CONFIG.SIZE_MIN_KW} حتى ل${CONFIG.SIZE_MAX_KW} ${KWC}، ببلاكات ديال ${CONFIG.PANEL_KWP * 1000} واط. تركيب صغر كيرجع فلوسو بالزربة: المحاكي كيعطيك بجوج.</li>
+    <li><strong>الحجم:</strong> أحسن حجم على ${CONFIG.LIFETIME_YR} عام، مقرّب لنص ${KWC}، من ${CONFIG.SIZE_MIN_KW} حتى ل${CONFIG.SIZE_MAX_KW} ${KWC}، ببلاكات ديال ${CONFIG.PANEL_KWP * 1000} واط. تركيب صغر كيرجع فلوسو بالزربة: المحاكي كيعطيك بجوج.</li>
     <li><strong>الثمن:</strong> ${num(COST)} ${MAD_AR} للواط مركّب (فرضية، بدّلها بالدوفي ديال المركّب ديالك). الصيانة ${Math.round(CONFIG.OPEX_PCT_CAPEX_YR * 100)}% فالعام، المردود كينقص ${dec(CONFIG.DEGRADATION_PCT_YR * 100)}% فالعام، التعريفة كتزيد ${Math.round(CONFIG.TARIFF_INFLATION_YR * 100)}% فالعام، على ${CONFIG.LIFETIME_YR} عام.</li>
   </ul>
   <p class="cp-meta">تحدّث نهار <time datetime="${today}">${todayAr}</time> من طرف <span lang="fr">${AUTHOR}</span>، خبير فالبنيات التحتية ديال الطاقة والرقمي فالمغرب. الحسابات كتعاود مع كل تحديث ديال المحاكي. <span lang="fr">Wattu</span> ما كتبيعش التركيبات وما كتاخد حتى عمولة.</p>
@@ -752,7 +757,7 @@ const methodHtmlEn = (where) => `
   <ul class="cp-method">
     <li><strong>Output:</strong> PVGIS v5.2 (European Commission Joint Research Centre), ${where}, rooftop panels tilted ${ANGLE}° due south, ${CONFIG.PVGIS_LOSS}% system losses.</li>
     <li><strong>Savings:</strong> ONEE low-voltage residential tariff (tax included), month by month. Up to ${CONFIG.SELECTIVE_ABOVE_KWH} kWh each tranche has its own price; above that the whole month is billed at the price of the tranche reached, so dropping a tranche saves more than the kWh replaced. Consumption runs a little higher in winter and midsummer. The share used on site depends on system size, for a home sometimes occupied in daytime; no surplus sales. The bill's fixed charges and taxes are not counted.</li>
-    <li><strong>Sizing:</strong> the size that earns the most over ${CONFIG.LIFETIME_YR} years, to half a kWp, from ${CONFIG.SIZE_MIN_KW} to ${CONFIG.SIZE_MAX_KW} kWp, with ${CONFIG.PANEL_KWP * 1000} Wp panels. A smaller system pays back faster: the simulator offers both.</li>
+    <li><strong>Sizing:</strong> the best size over ${CONFIG.LIFETIME_YR} years (net present value at ${Math.round(CONFIG.DISCOUNT_RATE * 100)}% a year), to half a kWp, from ${CONFIG.SIZE_MIN_KW} to ${CONFIG.SIZE_MAX_KW} kWp, with ${CONFIG.PANEL_KWP * 1000} Wp panels. A smaller system pays back faster: the simulator offers both.</li>
     <li><strong>Cost:</strong> ${numEn(COST)} MAD per installed watt-peak (an assumption: use your installer's quote). Maintenance ${Math.round(CONFIG.OPEX_PCT_CAPEX_YR * 100)}% a year, ${decEn(CONFIG.DEGRADATION_PCT_YR * 100)}% yearly output loss, ${Math.round(CONFIG.TARIFF_INFLATION_YR * 100)}% yearly tariff rise, ${CONFIG.LIFETIME_YR}-year life.</li>
   </ul>
   <p class="cp-meta">Updated <time datetime="${today}">${todayEn}</time> by ${AUTHOR}, an energy and digital infrastructure expert focused on Morocco. Figures are recalculated with every update of the simulator. Wattu does not sell installations and takes no commission.</p>
@@ -1104,7 +1109,7 @@ ${tableHtml(`Prix posé, panneaux de ${CONFIG.PANEL_KWP * 1000} Wc ; production 
     body: `
   <section class="cp-section">
     <h2>Nombre de panneaux selon votre facture</h2>
-${tableHtml(`Taille qui rapporte le plus sur ${CONFIG.LIFETIME_YR} ans, ${COST} MAD/Wc, sans revente ; ${medNote}`, ["Facture ONEE", "Consommation", "Puissance", "Panneaux", "Surface de toit", "Investissement", "Économie an 1", "Amortissement"], nbRows)}
+${tableHtml(`Taille la plus avantageuse sur ${CONFIG.LIFETIME_YR} ans, ${COST} MAD/Wc, sans revente ; ${medNote}`, ["Facture ONEE", "Consommation", "Puissance", "Panneaux", "Surface de toit", "Investissement", "Économie an 1", "Amortissement"], nbRows)}
     <p class="cp-note">La puissance est plafonnée à 10 kWc, ce qui reste sous le seuil de 11 kW de la <a href="../loi-82-21-autoproduction/">simple déclaration prévue par la loi 82-21</a>. Les surfaces comptent les panneaux seuls&nbsp;: prévoyez une marge autour, et de l'espace entre les rangées sur un toit plat.</p>
   </section>
   <section class="cp-section">
@@ -1320,7 +1325,7 @@ ${tableHtml(`ثمن التركيب، بلاكات ديال ${f.panelW} واط؛ 
     body: `
   <section class="cp-section">
     <h2>شحال ديال البلاكات حسب الفاتورة ديالك</h2>
-${tableHtml(`الحجم اللي كيربح كثر ف${f.life} عام، ${COST} ${MAD_AR} للواط، بلا بيع؛ ${medNote}`, ["فاتورة الضو", "الاستهلاك", "القوة", "البلاكات", "مساحة السطح", "ثمن التركيب", "التوفير فالعام الأول", "فوقاش كترجع فلوسك"],
+${tableHtml(`أحسن حجم على ${f.life} عام، ${COST} ${MAD_AR} للواط، بلا بيع؛ ${medNote}`, ["فاتورة الضو", "الاستهلاك", "القوة", "البلاكات", "مساحة السطح", "ثمن التركيب", "التوفير فالعام الأول", "فوقاش كترجع فلوسك"],
   f.nb.map(p => [`${num(p.bill)} ${MAD_AR}/الشهر`, `${num(p.consumption)} ${KWH}/الشهر`, `${kw(p.kwp)} ${KWC}`, `${p.panels}`, `${num(f.surface(p.panels))} م²`, `${num(p.capex)} ${MAD_AR}`, `${num(p.savings)} ${MAD_AR}`, yearsAr(p.payback)]))}
     <p class="cp-note">القوة محدودة ف10 ${KWC}، يعني تحت الحد ديال 11 كيلوواط ديال <a href="../loi-82-21-autoproduction/">التصريح البسيط اللي جا بيه القانون 82-21</a>. المساحات محسوبة غير للبلاكات: خلي شوية ديال البلاصة دايرة بيهم، والمسافة بين الصفوف إلا كان السطح مستوي.</p>
   </section>
@@ -1456,7 +1461,7 @@ ${tableHtml(`Installed price, ${f.panelW} Wp panels; output: ${medNote}`, ["Syst
     body: `
   <section class="cp-section">
     <h2>Number of panels by electricity bill</h2>
-${tableHtml(`The size that earns the most over ${f.life} years, ${COST} MAD/Wp, no surplus sales; ${medNote}`, ["ONEE bill", "Consumption", "System size", "Panels", "Roof area", "Investment", "Year-1 savings", "Payback"],
+${tableHtml(`The best size over ${f.life} years, ${COST} MAD/Wp, no surplus sales; ${medNote}`, ["ONEE bill", "Consumption", "System size", "Panels", "Roof area", "Investment", "Year-1 savings", "Payback"],
   f.nb.map(p => [`${numEn(p.bill)} MAD/month`, `${numEn(p.consumption)} kWh/month`, `${kwEn(p.kwp)} kWp`, `${p.panels}`, `${numEn(f.surface(p.panels))} m²`, `${numEn(p.capex)} MAD`, `${numEn(p.savings)} MAD`, yearsEn(p.payback)]))}
     <p class="cp-note">System size is capped at 10 kWp, below the 11 kW threshold for the <a href="../${S["loi-82-21-autoproduction"]}/">simple declaration under Law 82-21</a>. Areas count the panels only: allow a margin around them, and spacing between rows on a flat roof.</p>
   </section>
@@ -1722,6 +1727,45 @@ function barometerCsv(all) {
   return "﻿" + [head.join(","), ...rows].join("\r\n") + "\r\n";
 }
 
+// ── PVGIS down: the figures the live site already publishes ─────────
+// Every deploy publishes the PVGIS figures it used, unrounded, in
+// PVGIS_JSON_PATH. When PVGIS does not answer, the next build reads them
+// back from the live site. Unrounded, because the recommended size is the
+// best NPV, a flat curve: the CSV's whole numbers are enough to tip it.
+const PVGIS_JSON_PATH = "data/pvgis-cities.json";
+const PVGIS_JSON_URL = `${SITE}/${PVGIS_JSON_PATH}`;
+let publishedCities = null;
+async function loadPublished() {
+  if (publishedCities) return publishedCities;
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(PVGIS_JSON_URL, { signal: AbortSignal.timeout(30000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data?.cities)) throw new Error("unexpected JSON");
+      publishedCities = new Map(data.cities.map(c => [c.slug, c]));
+      return publishedCities;
+    } catch (e) {
+      lastErr = e;
+      await new Promise(r => setTimeout(r, 2000 * attempt));
+    }
+  }
+  throw new Error(`published PVGIS figures unavailable (${PVGIS_JSON_URL}): ${lastErr.message}`);
+}
+// The city's PVGIS figures as last published, or an Error saying why not.
+async function publishedPerKw(c) {
+  let all;
+  try { all = await loadPublished(); } catch (e) { return e; }
+  const p = all.get(c.slug);
+  if (!p) return new Error(`${c.name} has no published PVGIS figures (a new city?)`);
+  if (p.lat !== c.lat || p.lon !== c.lon || p.angle !== ANGLE || p.aspect !== ASPECT || p.loss !== CONFIG.PVGIS_LOSS)
+    return new Error(`${c.name}: the published figures are for other settings (${p.lat},${p.lon}, ${p.angle}°/${p.aspect}°, loss ${p.loss})`);
+  if (!(p.yieldPerKw > 1000 && p.yieldPerKw < 2500) || !Array.isArray(p.monthlyPerKw) || p.monthlyPerKw.length !== 12 || !p.monthlyPerKw.every(v => v > 0))
+    return new Error(`${c.name}: published figures are incomplete`);
+  return { yieldPerKw: p.yieldPerKw, monthlyPerKw: p.monthlyPerKw, radiationAnnual: p.radiationAnnual, fetchedOn: p.fetchedOn };
+}
+
 // ── Build ───────────────────────────────────────────
 const { cities } = JSON.parse(readFileSync(join(ROOT, "solar/data/cities.json"), "utf8"));
 const slugs = new Set();
@@ -1736,13 +1780,37 @@ for (const c of cities) {
 }
 
 if (offline) console.warn("OFFLINE: approximate yields, every page is noindex. Do not deploy this output.");
+// After two cities in a row without PVGIS, the rest go straight to the
+// published figures: four slow retries per city would add ~20 min.
+let pvgisMisses = 0;
+const fromPublished = [];
 for (const c of cities) {
-  const perKw = offline ? PVGIS.fallbackPerKw(c.lat, c.lon) : await fetchPerKw(c.lat, c.lon);
+  let perKw;
+  if (offline) perKw = PVGIS.fallbackPerKw(c.lat, c.lon);
+  else {
+    let pvgisErr = new Error("skipped: PVGIS failed for the previous cities");
+    if (pvgisMisses < 2) {
+      try { perKw = { ...await fetchPerKw(c.lat, c.lon), fetchedOn: today }; pvgisMisses = 0; }
+      catch (e) { pvgisErr = e; pvgisMisses++; }
+    }
+    if (!perKw) {
+      const pub = await publishedPerKw(c);
+      if (pub instanceof Error) throw new Error(`${pvgisErr.message}; no fallback: ${pub.message}`);
+      perKw = pub;
+      fromPublished.push(`${c.name} (PVGIS ${pub.fetchedOn})`);
+    }
+  }
   if (!offline && !(perKw.yieldPerKw > 1000 && perKw.yieldPerKw < 2500))
     throw new Error(`${c.name}: implausible yield ${perKw.yieldPerKw} kWh/kWc`);
   c.result = { ...perKw, profiles: BILLS.map(b => profile(perKw, b)) };
   const ref = c.result.profiles.find(p => p.bill === REFERENCE_BILL);
   console.log(`${c.name.padEnd(12)} ${String(Math.round(perKw.yieldPerKw)).padStart(5)} kWh/kWc  ${REFERENCE_BILL} MAD → ${ref.kwp} kWc, ${Math.round(ref.savings)} MAD/an, ${ref.payback.toFixed(1)} ans`);
+}
+
+if (fromPublished.length) {
+  const msg = `PVGIS did not answer: ${fromPublished.length} of ${cities.length} cities use their published PVGIS figures: ${fromPublished.join(", ")}`;
+  console.warn(msg);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=PVGIS down::${msg}`);
 }
 
 const write = (rel, content) => {
@@ -1765,6 +1833,14 @@ for (const [list, lang, dir] of [[guideList, "fr", "guide"], [guideListAr, "ar",
 write("sitemap.xml", sitemap(cities, guideList, guideListAr, guideListEn));
 write("llms.txt", llmsTxt(cities, guideList));
 write(CSV_PATH, barometerCsv(cities));
+if (!offline) write(PVGIS_JSON_PATH, JSON.stringify({
+  _comment: "PVGIS v5.2 output per kWc at each city centre, as used by the city pages (scripts/build-solar-cities.mjs). Read back by the next build when PVGIS does not answer.",
+  cities: cities.map(c => ({
+    slug: c.slug, lat: c.lat, lon: c.lon, angle: ANGLE, aspect: ASPECT, loss: CONFIG.PVGIS_LOSS,
+    yieldPerKw: c.result.yieldPerKw, monthlyPerKw: c.result.monthlyPerKw, radiationAnnual: c.result.radiationAnnual,
+    fetchedOn: c.result.fetchedOn,
+  })),
+}, null, 1) + "\n");
 if (ogSrc) {
   const card = (lang, name, html) => { const p = join(ogSrc, lang, `${name}.html`); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, html); };
   for (const c of cities) for (const [lang, html] of Object.entries(ogCityCards(c))) card(lang, c.slug, html);
