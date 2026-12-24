@@ -218,7 +218,7 @@ export async function estimate({ city, bill, kwh }, { lang, fetchJrc }) {
     net_gain_25_years_mad: r0(roi.lifetimeSavingsMAD - capex),
     loan_monthly_payment_mad: r0(Finance.monthlyPayment(capex, CONFIG.LOAN_APR, CONFIG.LOAN_YEARS)),
     loan_terms: `${CONFIG.LOAN_APR * 100}% a year over ${CONFIG.LOAN_YEARS} years`,
-    co2_avoided_tonnes_year: r1((pv.annualKwh * CONFIG.CO2_KG_PER_KWH) / 1000),
+    co2_avoided_tonnes_year: r1(roi.co2Kg / 1000),
     assumptions: `panels facing south, tilted ${CONFIG.DEFAULT_ANGLE}°, ${CONFIG.DEFAULT_COST_MAD_PER_WC} MAD/Wc installed, no battery, no sale of the surplus`,
     city_page: `${SITE}${PAGES[lang].city}${city.slug}/`,
   };
@@ -252,7 +252,7 @@ WHEN WATTU FIGURES CONTAIN AN ESTIMATE: in 4 to 6 short lines give the recommend
 WHEN THE CITY OR THE BILL IS MISSING: ask for it in one short question (a city is enough, never ask for an address). The estimate needs a city from the list below and the monthly electricity bill in dirhams (or kWh). Only the electricity amount counts: SRM, Lydec, Redal and Amendis bills also carry water and sanitation, which the visitor must leave out; say so if a bill may include them.
 
 FACTS
-- Production comes from PVGIS (European Commission). The recommended size is the one that earns the most over ${CONFIG.LIFETIME_YR} years, ${CONFIG.SIZE_MIN_KW} to ${CONFIG.SIZE_MAX_KW} kWc, ${CONFIG.PANEL_KWP * 1000} Wc panels; a smaller system pays back faster, a bigger one more slowly because the surplus earns little. The simulator shows both.
+- Production comes from PVGIS (European Commission). The recommended size is the best one over ${CONFIG.LIFETIME_YR} years (highest net present value), ${CONFIG.SIZE_MIN_KW} to ${CONFIG.SIZE_MAX_KW} kWc, ${CONFIG.PANEL_KWP * 1000} Wc panels; a smaller system pays back faster, a bigger one more slowly because the surplus earns little. The simulator shows both.
 - Installed price assumed: ${CONFIG.DEFAULT_COST_MAD_PER_WC} MAD/Wc; quotes usually run 8 to 15 MAD/Wc.
 - ONEE residential tariff per month, VAT included: ${TRANCHES}. Up to ${CONFIG.SELECTIVE_ABOVE_KWH} kWh a month each tranche is billed at its own price; above, the whole month is billed at the price of the tranche reached (with ${CONFIG.SELECTIVE_TOLERANCE_KWH} kWh of tolerance on each bound), so solar that brings a home down a tranche lowers the price of every kWh still bought. Regional distributors (SRM, formerly Lydec, Redal, Amendis, régies) use close tariffs.
 - Law 82-21 (decree 2.25.100, 5 March 2026): under 11 kW a simple declaration is enough. The surplus may go to the grid up to ${Math.round(CONFIG.EXPORT_CAP_PCT * 100)}% of the year's production; the residential buy-back price is not published yet (reference about ${CONFIG.EXPORT_PRICE_MAD_PER_KWH} MAD/kWh at most), so using the power at home pays better than selling it.
