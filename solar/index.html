@@ -250,7 +250,7 @@
             <p class="hero-verdict" id="hero-verdict" hidden></p>
           </div>
           <div class="hero-chips">
-            <div class="chip-stat"><span id="chip-size">—</span><small>taille conseillée<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">La taille qui rapporte le plus sur 25 ans. Une installation plus petite se rembourse plus vite. Modifiable dans les paramètres.</span></button></small></div>
+            <div class="chip-stat"><span id="chip-size">—</span><small>taille conseillée<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">La taille la plus avantageuse sur 25 ans. Une plus grande peut finir plus haut sur la courbe des gains, mais trop lentement pour ce qu'elle coûte. Une plus petite se rembourse plus vite. Modifiable dans les paramètres.</span></button></small></div>
             <div class="chip-stat"><span id="chip-production">—</span><small>production / an</small></div>
             <div class="chip-stat"><span id="chip-payback">—</span><small>amortissement<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Temps nécessaire pour que les économies remboursent l'investissement de départ.</span></button></small></div>
             <div class="chip-stat"><span id="chip-capex">—</span><small>investissement<button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Prix posé estimé, matériel et pose compris, à <span id="capex-tip-cost">11 MAD/Wc</span>. Modifiable dans les paramètres.</span></button></small></div>
@@ -258,7 +258,7 @@
 
           <!-- Two sizes worth proposing (engine.js › Sizing): shown when they differ -->
           <div class="size-options" id="size-options" role="group" aria-label="Taille de l'installation" hidden>
-            <button type="button" class="size-opt active" data-size="best" aria-pressed="true"><b>Économie maximale</b><span id="size-opt-best"></span></button>
+            <button type="button" class="size-opt active" data-size="best" aria-pressed="true"><b>Meilleure sur 25 ans</b><span id="size-opt-best"></span></button>
             <button type="button" class="size-opt" data-size="quick" aria-pressed="false"><b>Rentable vite</b><span id="size-opt-quick"></span></button>
           </div>
 
@@ -460,7 +460,7 @@
               <button type="button" class="rise-chip active" data-rise="2" aria-pressed="true">2&nbsp;%</button>
               <button type="button" class="rise-chip" data-rise="4" aria-pressed="false">4&nbsp;%</button>
             </span>
-            <button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Les tarifs résidentiels de l'ONEE restent sous le coût de production (AIE, revue du Maroc 2019)&nbsp;: une hausse est plus probable qu'une baisse, mais son rythme est inconnu. Ce choix change la courbe et la taille conseillée, celle qui rapporte le plus sur 25 ans. À taille égale, l'amortissement ne bouge pas&nbsp;: il est calculé aux prix d'aujourd'hui.</span></button>
+            <button type="button" class="help" aria-label="En savoir plus">?<span class="tip" role="tooltip">Les tarifs résidentiels de l'ONEE restent sous le coût de production (AIE, revue du Maroc 2019)&nbsp;: une hausse est plus probable qu'une baisse, mais son rythme est inconnu. Ce choix change la courbe et la taille conseillée, la plus avantageuse sur 25 ans. À taille égale, l'amortissement ne bouge pas&nbsp;: il est calculé aux prix d'aujourd'hui.</span></button>
           </div>
           <div class="chart-wrap">
             <canvas id="cashflow-chart"></canvas>
