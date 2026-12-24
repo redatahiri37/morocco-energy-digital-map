@@ -180,6 +180,25 @@ ok("…in Darija when asked in Arabic script", fixedAr.startsWith("هادا ال
 script = [new Error("quota")];
 ev = await events(await chat(ask("My bill is 600 MAD in Rabat", { lang: "en" })));
 ok("…in English on the English page", (ev.find((e) => e.t === "done")?.text || "").startsWith("Here is Wattu's estimate for Rabat"));
+// A small bill: past the panels' 25 years there is no payback, as on the
+// simulator — no « 30 ans » on the card, in the fixed reply or to the model.
+script = [new Error("quota")];
+ev = await events(await chat(ask("Facture 100 dh à Fès")));
+const fixedSmall = ev.find((e) => e.t === "done")?.text || "";
+ok("small bill: no payback on the card", ev[1]?.t === "estimate" && ev[1].payback === null, JSON.stringify(ev[1]));
+ok("small bill: the fixed reply says it does not pay back", fixedSmall.includes(`non amorti sur ${CONFIG.LIFETIME_YR} ans`) && !/amorti en/.test(fixedSmall), fixedSmall);
+script = [new Error("quota")];
+ev = await events(await chat(ask("My bill is 100 MAD in Rabat", { lang: "en" })));
+ok("…in English", (ev.find((e) => e.t === "done")?.text || "").includes(`not paid back within ${CONFIG.LIFETIME_YR} years`));
+script = [new Error("quota")];
+ev = await events(await chat(ask("كنخلص 100 درهم فمراكش")));
+ok("…in Darija", (ev.find((e) => e.t === "done")?.text || "").includes(`ما كترجعش الفلوس ف${CONFIG.LIFETIME_YR} عام`));
+aiCalls = []; script = ["Ce n'est pas rentable chez vous."];
+ev = await events(await chat(ask("Facture 100 dh à Fès")));
+const fSmall = figuresOf(aiCalls[0]);
+ok("small bill: the model is told there is no payback", typeof fSmall?.payback_years === "string" && fSmall.payback_years.startsWith("none"), String(fSmall?.payback_years));
+ok("…and how to say it", /does not pay back, say that plainly/.test(aiCalls[0].input.messages[0].content));
+
 script = [new Error("quota")];
 ev = await events(await chat(ask("Comment choisir un installateur ?")));
 ok("model out, nothing to compute → error busy", ev.length === 1 && ev[0].t === "error" && ev[0].code === "busy", JSON.stringify(ev));
