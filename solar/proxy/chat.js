@@ -196,7 +196,10 @@ export async function estimate({ city, bill, kwh }, { lang, fetchJrc }) {
   const { kw: kwc, pv, capex, roi } = Sizing.options({ perKw, monthlyKwh: consumption }).best;
   const panels = Sizing.panels(kwc);
   const place = cityName(city, lang);
-  const payback = Number.isFinite(roi.paybackYr) ? r1(roi.paybackYr) : null;
+  // Past the panels' lifetime there is no payback, as on the simulator
+  // (engine.js › ROI.paysBack): null for the card and the fixed reply,
+  // a sentence for the model so it does not invent a figure.
+  const payback = ROI.paysBack(roi.paybackYr) ? r1(roi.paybackYr) : null;
   const url = simulatorUrl(lang, { lat: city.lat, lon: city.lon, bill: monthlyBill, label: place });
   const facts = {
     place,
@@ -214,7 +217,7 @@ export async function estimate({ city, bill, kwh }, { lang, fetchJrc }) {
     production_kwh_year: r0(pv.annualKwh),
     savings_mad_year1: r0(roi.annualSavingsMAD),
     savings_mad_month_year1: r0(roi.annualSavingsMAD / 12),
-    payback_years: payback,
+    payback_years: payback ?? `none: does not pay back within ${CONFIG.LIFETIME_YR} years, the panels' lifetime`,
     net_gain_25_years_mad: r0(roi.lifetimeSavingsMAD - capex),
     loan_monthly_payment_mad: r0(Finance.monthlyPayment(capex, CONFIG.LOAN_APR, CONFIG.LOAN_YEARS)),
     loan_terms: `${CONFIG.LOAN_APR * 100}% a year over ${CONFIG.LOAN_YEARS} years`,
@@ -248,7 +251,7 @@ LANGUAGE: reply in the language the visitor writes in. Moroccan Darija in Arabic
 
 FIGURES: the only numbers you may write are those in the WATTU FIGURES block of this conversation and in the facts below. Never compute, estimate or guess a production, a size, a number of panels, a price, a saving, a payback or a bill yourself. If a figure is not given to you, say that the simulator calculates it (link below) or ask what is missing.
 
-WHEN WATTU FIGURES CONTAIN AN ESTIMATE: in 4 to 6 short lines give the recommended size and panels, the investment, the year-1 savings and the payback, and one line on the assumptions. Say it is an estimate, not a quote. The page already shows these figures in a card with a button to open the simulator: do not write the simulator link. If the production is marked approximate, say so.
+WHEN WATTU FIGURES CONTAIN AN ESTIMATE: in 4 to 6 short lines give the recommended size and panels, the investment, the year-1 savings and the payback, and one line on the assumptions. Say it is an estimate, not a quote. The page already shows these figures in a card with a button to open the simulator: do not write the simulator link. If the production is marked approximate, say so. If payback_years says it does not pay back, say that plainly and give no number of years.
 WHEN THE CITY OR THE BILL IS MISSING: ask for it in one short question (a city is enough, never ask for an address). The estimate needs a city from the list below and the monthly electricity bill in dirhams (or kWh). Only the electricity amount counts: SRM, Lydec, Redal and Amendis bills also carry water and sanitation, which the visitor must leave out; say so if a bill may include them.
 
 FACTS
@@ -294,9 +297,9 @@ export function replyText(out) {
 
 // Said when the model cannot answer but the figures are there.
 const FIXED = {
-  fr: (f) => `Voici l'estimation de Wattu pour ${f.place} avec une facture de ${f.monthly_bill_mad} MAD par mois : ${f.system_kwc} kWc (${f.panels} panneaux), environ ${f.investment_mad} MAD, ${f.savings_mad_year1} MAD d'économie la première année, amorti en ${f.payback_years ?? "plus de 25"} ans. C'est une estimation, pas un devis : ouvrez le simulateur pour dessiner votre toit.`,
-  ar: (f) => `هادا التقدير ديال Wattu لـ${f.place} بفاتورة ديال ${f.monthly_bill_mad} درهم فالشهر: ${f.system_kwc} kWc (${f.panels} بلاكات)، تقريبا ${f.investment_mad} درهم، كتوفر ${f.savings_mad_year1} درهم فالعام الأول، وكيرجعو فلوسك فـ${f.payback_years === null ? "أكثر من 25 عام" : `${f.payback_years} ${f.payback_years <= 10 ? "سنين" : "عام"}`}. هادا غير تقدير، ماشي ديفي: حل المحاكي باش ترسم السطح ديالك.`,
-  en: (f) => `Here is Wattu's estimate for ${f.place} with a ${f.monthly_bill_mad} MAD monthly bill: ${f.system_kwc} kWp (${f.panels} panels), about ${f.investment_mad} MAD, ${f.savings_mad_year1} MAD saved in the first year, paid back in ${f.payback_years ?? "more than 25"} years. It is an estimate, not a quote: open the simulator to draw your roof.`,
+  fr: (f) => `Voici l'estimation de Wattu pour ${f.place} avec une facture de ${f.monthly_bill_mad} MAD par mois : ${f.system_kwc} kWc (${f.panels} panneaux), environ ${f.investment_mad} MAD, ${f.savings_mad_year1} MAD d'économie la première année, ${typeof f.payback_years === "number" ? `amorti en ${f.payback_years} ans` : `non amorti sur ${CONFIG.LIFETIME_YR} ans`}. C'est une estimation, pas un devis : ouvrez le simulateur pour dessiner votre toit.`,
+  ar: (f) => `هادا التقدير ديال Wattu لـ${f.place} بفاتورة ديال ${f.monthly_bill_mad} درهم فالشهر: ${f.system_kwc} kWc (${f.panels} بلاكات)، تقريبا ${f.investment_mad} درهم، كتوفر ${f.savings_mad_year1} درهم فالعام الأول، ${typeof f.payback_years === "number" ? `وكيرجعو فلوسك فـ${f.payback_years} ${f.payback_years <= 10 ? "سنين" : "عام"}` : `وما كترجعش الفلوس ف${CONFIG.LIFETIME_YR} عام`}. هادا غير تقدير، ماشي ديفي: حل المحاكي باش ترسم السطح ديالك.`,
+  en: (f) => `Here is Wattu's estimate for ${f.place} with a ${f.monthly_bill_mad} MAD monthly bill: ${f.system_kwc} kWp (${f.panels} panels), about ${f.investment_mad} MAD, ${f.savings_mad_year1} MAD saved in the first year, ${typeof f.payback_years === "number" ? `paid back in ${f.payback_years} years` : `not paid back within ${CONFIG.LIFETIME_YR} years`}. It is an estimate, not a quote: open the simulator to draw your roof.`,
 };
 // Arabic script in the latest question means a reply in Darija.
 const replyLang = (lang, text) => (/[؀-ۿ]/.test(text) ? "ar" : lang);
