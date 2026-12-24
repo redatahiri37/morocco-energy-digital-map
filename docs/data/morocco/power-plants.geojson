@@ -754,6 +754,78 @@
         "source": "Wikipedia (fr), Nareva (La Vie Éco, July 2023) · position: OpenStreetMap",
         "source_url": "https://www.openstreetmap.org/relation/16129429"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.2755,
+          31.5126
+        ]
+      },
+      "properties": {
+        "id": "noor-erfoud-pv",
+        "name": "Noor Erfoud",
+        "capacity_mw": 40,
+        "fuel_type": "solar",
+        "tech": "Solar PV (Noor Tafilalet)",
+        "status": "operational",
+        "commissioning_year": 2021,
+        "operator": "ONEE",
+        "region": "Drâa-Tafilalet",
+        "precision": "exact",
+        "source": "Wikipedia (fr), solar energy in Morocco (Noor Tafilalet; Le Matin, ecoactu) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/834066943"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.8205,
+          30.2651
+        ]
+      },
+      "properties": {
+        "id": "noor-zagora-pv",
+        "name": "Noor Zagora",
+        "capacity_mw": 40,
+        "fuel_type": "solar",
+        "tech": "Solar PV (Noor Tafilalet)",
+        "status": "operational",
+        "commissioning_year": 2021,
+        "operator": "ONEE",
+        "region": "Drâa-Tafilalet",
+        "precision": "exact",
+        "source": "Wikipedia (fr), solar energy in Morocco (Noor Tafilalet; Le Matin, ecoactu) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/834066921"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -4.0297,
+          32.8063
+        ]
+      },
+      "properties": {
+        "id": "noor-missour-pv",
+        "name": "Noor Missour",
+        "capacity_mw": 40,
+        "fuel_type": "solar",
+        "tech": "Solar PV (Noor Tafilalet)",
+        "status": "operational",
+        "commissioning_year": 2021,
+        "operator": "ONEE",
+        "region": "Fès-Meknès",
+        "precision": "exact",
+        "source": "Wikipedia (fr), solar energy in Morocco (Noor Tafilalet; Le Matin, ecoactu) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/834066924"
+      }
     }
   ]
 }
