@@ -35,10 +35,37 @@ Nothing was refuted outright. Each corrected finding carries a note saying
 what the first draft got wrong, kept deliberately rather than silently edited,
 so the record shows which claims have been challenged and which have not.
 
+### Fix pass
+
+A later pass fixed every S1 finding and ten of the S2/S3 ones, reproducing each
+defect before changing anything and re-checking it after, against the shipped
+code rather than a copy. Fixing them surfaced two further corrections to this
+document:
+
+| Finding | Verdict | What changed |
+|---|---|---|
+| B2 | **trigger wrong** | a theme toggle calls `setStyle()`, which clears every source first, so it cannot fire; the country switch that would is unreachable with one country enabled. Latent, not live. **S1 → S3** |
+| E3 / E4 | **understated** | the two plant datasets share no key at all — disjoint id schemes, 6 of 18 names matching — so there was nothing to merge on, and 8 curated features cannot be recovered by any regeneration |
+
+Two claims this pass settled by execution rather than reading:
+
+- B2's mechanism, run against MapLibre 4.7.1: `removeSource` fires a
+  non-throwing `ErrorEvent` and the following `addSource` throws
+  `Source "…" already exists.` — exactly as the verifier pass predicted.
+- C1's blast radius, swept across the sliders' full declared ranges: **860 of
+  6 669** reachable combinations credited savings above the entire annual bill,
+  worst case **3.66×**. The audit's own repro (bill 400, 560 MAD against a 400
+  MAD ceiling) sits inside that region and reproduces at 10 kWc.
+
+Fixed: A1, A11, B1, B2, B3, B6, B10, B11, C1, C2, C3, C4, E1, E2, E3, E4, E5,
+E6, E7, E8, E9, F1, F2, F3, F4, F5. Everything else in this document stands as
+written and is **not** fixed.
+
 Claims marked **UNVERIFIED** could not be settled in this sandbox and name the
 command that would settle them.
 
-**101 findings.** Severity is about user impact, not effort:
+**101 findings** — 15 S1, 51 S2, 35 S3 (B2 having moved S1 → S3 in the fix
+pass). Severity is about user impact, not effort:
 
 | | |
 |---|---|
@@ -201,7 +228,7 @@ interconnector features (ES-MA I/II, DZ-MA) never appear on the map** — the
 sidebar still shows "3", and toggling their checkbox toggles the planned
 corridors instead.
 
-### B2 — S1 — Rebuilding the map throws before it draws anything
+### B2 — S3 (was S1) — Rebuilding the map throws before it draws anything
 `docs/app.js:404-412`
 ```js
 addOrReplace("src-oim", {...});          // ← removeSource + addSource
@@ -224,6 +251,30 @@ removal was skipped, the source still exists, so `Style.addSource` throws
 `Source "src-oim" already exists.` synchronously. Same outcome, different
 error and different line. Read from the maplibre-gl-js sources, not executed:
 confirm in a browser by toggling the theme and reading the console.
+
+**Trigger corrected, and severity downgraded S1 → S3, by the fix pass.** The
+mechanism above is right and has now been *executed* against MapLibre 4.7.1
+rather than only read: replacing a source while a layer references it fires
+`ERROR EVENT: Source "src-x" cannot be removed while layer "lyr-x" is using it.`
+and the following `addSource` then throws `Source "src-x" already exists.`
+
+But the stated trigger — "every theme toggle and every country switch" — is
+wrong, and the defect is **latent, not live**:
+
+- The theme toggle (`docs/app.js:146-154`) calls `map.setStyle()`, which
+  discards every source and layer, and only then runs `buildMapLayers` from the
+  `styledata` event. Nothing exists to collide with, so the condition cannot
+  arise. Confirmed in a browser: toggling the theme leaves all overlays in
+  place and logs no error, both before and after the fix.
+- The country switch (`docs/app.js:1053-1066`) *does* call `buildMapLayers`
+  with the previous style intact, which is the real trigger — but
+  `countries.config.js:60` enables only `morocco`, every other `<option>` is
+  `disabled`, and the handler returns early for anything not in `ENABLED`. It
+  is unreachable in the shipped configuration.
+
+So this never broke the live map. It is a correctness trap that fires the day a
+second country is enabled. The fix (swap the two statements, matching the order
+`buildPowerLayer` and `buildLineLayer` already use) is still worth having.
 
 ### B3 — S1 — Hover dimming dims the feature you are hovering
 `docs/app.js:670, 709` set `promoteId:"id"` on `src-industrial` and
@@ -593,6 +644,28 @@ One run destroys all of them.
 18-feature `docs/data/morocco/power-plants.geojson` (line 85). Nothing
 compares the two or refuses to clobber.
 
+**Understated, corrected by the fix pass.** E3 and E4 both describe this as a
+field being wiped, as though a merge had simply been overlooked. The two
+datasets share no key to merge *on*:
+
+| | upstream `data/energy/gen_*` | curated `docs/data/morocco/power-plants` |
+|---|---|---|
+| features | 42 | 18 |
+| id scheme | `gen-abdel`, `gen-abm`, `gen-afourer` | `abdelmoumen-psh`, `beni-mathar-iscc` |
+| id overlap | — | **0** |
+| exact name matches | — | 6 of 18 |
+| `source_url` | **0 of 42** | 18 of 18 |
+| `region` | absent entirely | real administrative regions (`Drâa-Tafilalet`) |
+
+So E3's `source_url: ""` is not the script discarding a value it was handed —
+the upstream carries none at all, and 13 of the output's region names are
+information the script cannot reconstruct from coordinates. Folding names
+(accents, case, parentheticals) raises the match rate to 10 of 18, which
+recovers 11 `source_url`s, 8 regions, 10 `source` strings and 5 `precision`
+values; the remaining 8 curated features have no upstream counterpart at all
+and any full regeneration drops them. The script is therefore now a dry run by
+default, reports those 8 by name, and requires `--write --allow-data-loss`.
+
 ### E5 — S3 — `region_for` has an uncovered band and two names for one region
 `build-power-plants.py:47-52`. `lat ∈ [30, 32.5)` with `lon > -7` matches no
 branch and falls through to the literal `"Central"` — while the branch above
@@ -758,14 +831,20 @@ the send. If `sendBeacon` returns false *and* the `fetch` fallback throws, the
 | Area | S1 | S2 | S3 | Total |
 |---|---|---|---|---|
 | A. Root app (`index.html`, `js/`) | 2 | 11 | 7 | 20 |
-| B. Live map (`docs/`) | 5 | 12 | 5 | 22 |
+| B. Live map (`docs/`) | 4 | 12 | 6 | 22 |
 | C. Estimator (`solar/`) | 3 | 8 | 7 | 18 |
 | D. Worker (`solar/proxy/`) | 0 | 5 | 2 | 7 |
 | E. Build & data scripts | 5 | 8 | 9 | 22 |
 | F. Deploy & ops | 1 | 7 | 4 | 12 |
-| **Total** | **16** | **51** | **34** | **101** |
+| **Total** | **15** | **51** | **35** | **101** |
+
+Counts after the fix pass moved B2 from S1 to S3; see **Fix pass** above. Every
+S1 in this table is now fixed, along with B11, E4, E5, E6, E9 and F2-F5.
 
 ## The seven to fix first
+
+**All seven are now fixed** (see **Fix pass** above), as is every other S1.
+Kept as written, since the ordering is the useful part of the record.
 
 Ordered by "how wrong is what the user sees, divided by effort":
 
@@ -776,9 +855,15 @@ Ordered by "how wrong is what the user sees, divided by effort":
    `buildLineLayer` per-dataset source and layer ids.
 4. **B2** — `addOrReplace("src-oim")` before removing its layers. Swap two
    statements; it un-breaks every theme and country switch.
+   *Corrected: it breaks neither. See B2 — the theme toggle restyles first and
+   the country switch is unreachable. Worth fixing, but not urgent.*
 5. **E1/E2/E3** — the plant build script would grey out the map, zero the
    renewables KPI and delete every source URL. Do not run it until the fuel
    vocabulary matches `docs/app.js`.
+   *Corrected: it greys 16 of 42 and reports 23 %, not 0 %. The vocabulary now
+   matches, and the script is a dry run by default — but the two datasets have
+   diverged past matching, so a full regeneration still drops 8 curated
+   features. See E4.*
 6. **B6** — tooltips land a sidebar's width away from their feature. Drop the
    `rect.left`/`rect.top` terms.
 7. **B10** — `example.com` correction address. Every "report an error" path in
