@@ -21,8 +21,13 @@
  *
  * --offline uses the estimator's built-in nearest-city yields instead of
  * PVGIS and marks every page noindex: for layout work only, never deployed.
- * Without it, any PVGIS failure stops the build, so no page is ever
- * published with approximate figures.
+ * Without it, no page is ever published with approximate figures. When
+ * PVGIS does not answer for a city, the build takes that city's PVGIS
+ * figures, unrounded, from data/pvgis-cities.json on the live site, which
+ * every deploy publishes with the date PVGIS gave them: PVGIS output is a
+ * long-term average, so it does not go stale. A city with no published
+ * figures, or with other coordinates or settings, still stops the build.
+ *   <out>/data/pvgis-cities.json    the PVGIS figures used, for the next build
  */
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -1722,6 +1727,45 @@ function barometerCsv(all) {
   return "﻿" + [head.join(","), ...rows].join("\r\n") + "\r\n";
 }
 
+// ── PVGIS down: the figures the live site already publishes ─────────
+// Every deploy publishes the PVGIS figures it used, unrounded, in
+// PVGIS_JSON_PATH. When PVGIS does not answer, the next build reads them
+// back from the live site. Unrounded, because the recommended size is the
+// best NPV, a flat curve: the CSV's whole numbers are enough to tip it.
+const PVGIS_JSON_PATH = "data/pvgis-cities.json";
+const PVGIS_JSON_URL = `${SITE}/${PVGIS_JSON_PATH}`;
+let publishedCities = null;
+async function loadPublished() {
+  if (publishedCities) return publishedCities;
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(PVGIS_JSON_URL, { signal: AbortSignal.timeout(30000) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (!Array.isArray(data?.cities)) throw new Error("unexpected JSON");
+      publishedCities = new Map(data.cities.map(c => [c.slug, c]));
+      return publishedCities;
+    } catch (e) {
+      lastErr = e;
+      await new Promise(r => setTimeout(r, 2000 * attempt));
+    }
+  }
+  throw new Error(`published PVGIS figures unavailable (${PVGIS_JSON_URL}): ${lastErr.message}`);
+}
+// The city's PVGIS figures as last published, or an Error saying why not.
+async function publishedPerKw(c) {
+  let all;
+  try { all = await loadPublished(); } catch (e) { return e; }
+  const p = all.get(c.slug);
+  if (!p) return new Error(`${c.name} has no published PVGIS figures (a new city?)`);
+  if (p.lat !== c.lat || p.lon !== c.lon || p.angle !== ANGLE || p.aspect !== ASPECT || p.loss !== CONFIG.PVGIS_LOSS)
+    return new Error(`${c.name}: the published figures are for other settings (${p.lat},${p.lon}, ${p.angle}°/${p.aspect}°, loss ${p.loss})`);
+  if (!(p.yieldPerKw > 1000 && p.yieldPerKw < 2500) || !Array.isArray(p.monthlyPerKw) || p.monthlyPerKw.length !== 12 || !p.monthlyPerKw.every(v => v > 0))
+    return new Error(`${c.name}: published figures are incomplete`);
+  return { yieldPerKw: p.yieldPerKw, monthlyPerKw: p.monthlyPerKw, radiationAnnual: p.radiationAnnual, fetchedOn: p.fetchedOn };
+}
+
 // ── Build ───────────────────────────────────────────
 const { cities } = JSON.parse(readFileSync(join(ROOT, "solar/data/cities.json"), "utf8"));
 const slugs = new Set();
@@ -1736,13 +1780,37 @@ for (const c of cities) {
 }
 
 if (offline) console.warn("OFFLINE: approximate yields, every page is noindex. Do not deploy this output.");
+// After two cities in a row without PVGIS, the rest go straight to the
+// published figures: four slow retries per city would add ~20 min.
+let pvgisMisses = 0;
+const fromPublished = [];
 for (const c of cities) {
-  const perKw = offline ? PVGIS.fallbackPerKw(c.lat, c.lon) : await fetchPerKw(c.lat, c.lon);
+  let perKw;
+  if (offline) perKw = PVGIS.fallbackPerKw(c.lat, c.lon);
+  else {
+    let pvgisErr = new Error("skipped: PVGIS failed for the previous cities");
+    if (pvgisMisses < 2) {
+      try { perKw = { ...await fetchPerKw(c.lat, c.lon), fetchedOn: today }; pvgisMisses = 0; }
+      catch (e) { pvgisErr = e; pvgisMisses++; }
+    }
+    if (!perKw) {
+      const pub = await publishedPerKw(c);
+      if (pub instanceof Error) throw new Error(`${pvgisErr.message}; no fallback: ${pub.message}`);
+      perKw = pub;
+      fromPublished.push(`${c.name} (PVGIS ${pub.fetchedOn})`);
+    }
+  }
   if (!offline && !(perKw.yieldPerKw > 1000 && perKw.yieldPerKw < 2500))
     throw new Error(`${c.name}: implausible yield ${perKw.yieldPerKw} kWh/kWc`);
   c.result = { ...perKw, profiles: BILLS.map(b => profile(perKw, b)) };
   const ref = c.result.profiles.find(p => p.bill === REFERENCE_BILL);
   console.log(`${c.name.padEnd(12)} ${String(Math.round(perKw.yieldPerKw)).padStart(5)} kWh/kWc  ${REFERENCE_BILL} MAD → ${ref.kwp} kWc, ${Math.round(ref.savings)} MAD/an, ${ref.payback.toFixed(1)} ans`);
+}
+
+if (fromPublished.length) {
+  const msg = `PVGIS did not answer: ${fromPublished.length} of ${cities.length} cities use their published PVGIS figures: ${fromPublished.join(", ")}`;
+  console.warn(msg);
+  if (process.env.GITHUB_ACTIONS) console.log(`::warning title=PVGIS down::${msg}`);
 }
 
 const write = (rel, content) => {
@@ -1765,6 +1833,14 @@ for (const [list, lang, dir] of [[guideList, "fr", "guide"], [guideListAr, "ar",
 write("sitemap.xml", sitemap(cities, guideList, guideListAr, guideListEn));
 write("llms.txt", llmsTxt(cities, guideList));
 write(CSV_PATH, barometerCsv(cities));
+if (!offline) write(PVGIS_JSON_PATH, JSON.stringify({
+  _comment: "PVGIS v5.2 output per kWc at each city centre, as used by the city pages (scripts/build-solar-cities.mjs). Read back by the next build when PVGIS does not answer.",
+  cities: cities.map(c => ({
+    slug: c.slug, lat: c.lat, lon: c.lon, angle: ANGLE, aspect: ASPECT, loss: CONFIG.PVGIS_LOSS,
+    yieldPerKw: c.result.yieldPerKw, monthlyPerKw: c.result.monthlyPerKw, radiationAnnual: c.result.radiationAnnual,
+    fetchedOn: c.result.fetchedOn,
+  })),
+}, null, 1) + "\n");
 if (ogSrc) {
   const card = (lang, name, html) => { const p = join(ogSrc, lang, `${name}.html`); mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, html); };
   for (const c of cities) for (const [lang, html] of Object.entries(ogCityCards(c))) card(lang, c.slug, html);
