@@ -67,9 +67,19 @@ PRECISION_MAP = {
     "centroid": "centroid",
 }
 
-# Fields the output file curates by hand and the upstream data cannot supply.
-# On a merge these keep their existing value when the existing one is non-empty.
-CURATED_FIELDS = ("source_url", "region", "precision", "source")
+# Fields the output curates by hand that the upstream either cannot supply or
+# supplies far more coarsely. On a merge the existing value wins when non-empty.
+# `tech` is here because the curated strings carry detail the upstream flattens:
+# "Onshore wind, 87 turbines (Integrated Wind Programme)" against "Onshore wind",
+# and docs/app.js tests it with /pumped/i to keep pumped storage out of the
+# coverage figure, which Ember excludes.
+CURATED_FIELDS = ("source_url", "region", "precision", "source", "tech")
+
+# Anything else the curated file carries that this script does not generate is
+# carried over verbatim — an allowlist alone goes stale every time a field is
+# added upstream of here. gppd_id (checked against the WRI database by
+# scripts/check-gppd.mjs in CI), annual_generation_gwh/_year and the gppd_*_note
+# fields all arrived this way and would otherwise have been silently stripped.
 
 
 def fuel_type(props: dict):
@@ -198,6 +208,13 @@ def merge_curated(generated, index):
             if old not in (None, "") and ft["properties"].get(field) != old:
                 ft["properties"][field] = old
                 preserved[field] += 1
+        # Fields this script knows nothing about: keep them rather than drop
+        # them. A generated feature never has the key at all, so this cannot
+        # overwrite anything the generator computed.
+        for field, old in prev.items():
+            if field not in ft["properties"] and old not in (None, ""):
+                ft["properties"][field] = old
+                preserved[field] += 1
     return preserved, matched
 
 
@@ -212,6 +229,19 @@ def unmatched_existing(existing_features, matched):
                         ft["properties"].get("source_url") or ""))
         elif not keys:
             out.append(("(no id or name)", ft["properties"].get("source_url") or ""))
+    return out
+
+
+def unmatched_generated(generated, index):
+    """Generated features with no counterpart in the curated file — the ones a
+    write would ADD. After an audit of the curated list these are suspect: the
+    upstream may still carry a plant the audit removed for not existing."""
+    out = []
+    for ft in generated:
+        props = ft.get("properties") or {}
+        if not any(k in index for k in feature_keys(props)):
+            out.append((props.get("name") or "(unnamed)", props.get("fuel_type") or "",
+                        props.get("capacity_mw")))
     return out
 
 
@@ -265,6 +295,7 @@ def main(argv=None):
         print(f"Preserved curated fields from {OUT.name}: {dict(preserved) or 'none'}")
 
     dropped = unmatched_existing(existing, matched)
+    added = unmatched_generated(generated, build_index(existing))
     no_url = sum(1 for f in generated if not f["properties"].get("source_url"))
 
     print(f"\nInputs : {len(generated)} features from {len(SRC_FILES)} gen_*.geojson files")
@@ -277,6 +308,14 @@ def main(argv=None):
         print("\nThe two datasets have diverged: they use disjoint id schemes "
               "(upstream `gen-*` vs curated `*-psh`/`*-coal`) and differ in naming, "
               "so most curated records cannot be matched to an upstream one.")
+    if added:
+        print(f"\n{len(added)} upstream feature(s) have NO counterpart in the curated "
+              f"file and would be ADDED by a write:")
+        for name, fuel, mw in added:
+            print(f"  - {name}" + (f"   [{fuel}" + (f", {mw} MW]" if mw else "]") if fuel else ""))
+        print("\nThe curated file has been audited; the upstream has not. A plant "
+              "missing here may have been removed deliberately for not existing, so "
+              "check each against a source before letting a write re-add it.")
     if no_url:
         print(f"\n{no_url} of {len(generated)} generated features have no source_url "
               f"(the upstream gen_*.geojson files carry none).")
