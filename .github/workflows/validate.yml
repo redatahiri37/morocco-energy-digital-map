@@ -75,7 +75,7 @@ jobs:
         run: node scripts/check-map-palette.mjs
 
       # Plants that name their WRI record (gppd_id, or a WRI id) keep WRI's
-      # capacity (±10 %), position (15 km) and fuel: hand-typed capacities
+      # capacity (±10 %), position (5 km) and fuel: hand-typed capacities
       # went wrong before with nothing to catch it. Downloads the pinned file.
       - name: Plants against the WRI database
         run: node scripts/check-gppd.mjs --self-test

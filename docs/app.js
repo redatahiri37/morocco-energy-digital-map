@@ -69,6 +69,7 @@
     coverage: (layer, f, mapped, rest)=>`Couche « ${layer} »${f ? " (" + f + ")" : ""} : ${mapped} en service, ${rest}`,
     coveragePct: (pct, nat)=>`soit ${pct} des ${nat} installés. `,
     coverageOver: (nat)=>`pour ${nat} installés selon Ember. `,
+    coverageStorage: (v)=>`Le pompage-turbinage (${v}) n'est pas compté : Ember l'exclut. `,
     gap: (names)=>`La source n'indique aucune capacité pour : ${names}, qui produit pourtant ; cette vue la sous-estime. `,
     source: "Source : ",
     clusterTip: (n, mw)=>`${n} centrales · ${mw}`, clusterHint: "Cliquer pour zoomer",
@@ -156,6 +157,7 @@
     coverage: (layer, f, mapped, rest)=>`${layer} layer${f ? ", " + f.toLowerCase() : ""}: ${mapped} in service, ${rest}`,
     coveragePct: (pct, nat)=>`${pct} of the ${nat} installed. `,
     coverageOver: (nat)=>`against ${nat} installed per Ember. `,
+    coverageStorage: (v)=>`Pumped storage (${v}) is not counted: Ember leaves it out. `,
     gap: (names)=>`The source lists no ${names} capacity though it generates power: this view undercounts it. `,
     source: "Source: ",
     clusterTip: (n, mw)=>`${n} plants · ${mw}`, clusterHint: "Click to zoom in",
@@ -1202,9 +1204,14 @@
     host.replaceChildren();
     const f = fuelFilter && mixFuel(fuelFilter);
     const keep = f ? plantFuels(f.fuel) : null;
-    const mappedMW = featuresOfKind(currentCountry, "power")
-      .filter(p=>p.properties.status === "operational" && (!keep || keep.includes(p.properties.fuel_type)))
-      .reduce((s, p)=>s + (num(p.properties.capacity_mw) || 0), 0);
+    const inService = featuresOfKind(currentCountry, "power")
+      .filter(p=>p.properties.status === "operational" && (!keep || keep.includes(p.properties.fuel_type)));
+    const sumMW = (list)=>list.reduce((s, p)=>s + (num(p.properties.capacity_mw) || 0), 0);
+    // Ember's hydro leaves pumped storage out: counting it here would
+    // overstate coverage.
+    const isStorage = (p)=>/pumped/i.test(p.properties.tech || "");
+    const storageMW = sumMW(inService.filter(isStorage));
+    const mappedMW = sumMW(inService) - storageMW;
     const nationalGW = f ? f.capacity_gw : m.capacity_gw;
     const plantLayer = COUNTRIES[currentCountry].layers.find(L=>L.kind === "power");
     // A national total missing a fuel (capacity_gaps) would overstate coverage.
@@ -1214,6 +1221,7 @@
       host.append(el("span", null, T.coverage(layerTitle(plantLayer), f ? (FR ? fuelLabel(f).toLowerCase() : fuelLabel(f)) : "",
         fmtGW(mappedMW / 1000),
         pct <= 100 ? T.coveragePct(nfmt(pct) + PCT, fmtGW(nationalGW)) : T.coverageOver(fmtGW(nationalGW)))));
+      if(storageMW > 0) host.append(el("span", null, T.coverageStorage(fmtGW(storageMW / 1000))));
     }
     if(cap && m.capacity_gaps.length){
       const names = m.capacity_gaps.map(g=>fuelLabel(mixFuel(g) || { fuel:g, label:g })).join(", ");
