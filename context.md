@@ -49,7 +49,7 @@ handoff below). No open correction issue left.
 - This map's docs/data/morocco/power-plants.geojson is the reference; the
   older morocco-grid repo (42 plants, never deployed; README points here
   since morocco-grid#8, repo to archive) had wrong points (Hassan I dam
-  181 km, Akhfennir 139 km, Idriss I 73 km, Tahaddart 42 km), Taza at
+  181 km, Akhfennir 139 km, Idriss I 73 km, Tahaddart 51 km), Taza at
   150 MW, and plants that don't exist (Nador West Med coal, Hassan II
   "STEP"). The Taza point 200 km off, near Ouezzane, was this map's own.
 - Ported 11 plants, each checked against two sources (WRI, OSM, Wikipedia
@@ -70,13 +70,32 @@ handoff below). No open correction issue left.
   Baida wind 50.4 (2000, 84 × 600 kW, WRI1023689 "CED"; WRI lists the same
   farm twice, as WRI1061196 too; OSM calls it Abdelkhalek Torrès) and
   Lafarge Tétouan wind 32 (2010, WRI1023708). Still not ported (no position
-  found): the planned Tiskrad, Jbel Lahdid, Tanger II, Noor Atlas, Sebkhate
+  found): the planned Tiskrad, Tanger II, Noor Atlas, Sebkhate
   Tah. "Tensift Wind Farm (Essaouira)",
   100 MW, removed on 2026-12-15: no such farm in WRI, the Wikipedia fr
   list of wind farms or search; Essaouira's farm is Amogdoul, 11 km away.
-- Morocco now covers 88 % of Ember's installed capacity (was 71 %; 84 %
-  after #117, 83 % after the Tensift removal, 86 % after #131, 87 % after
-  #134).
+- Audit of 2026-12-25 (all plants, against OSM, WRI, Wikipedia, press):
+  - Points moved to the OSM plant or turbine centre: Midelt wind 19 km,
+    Tarfaya 17.5, Taza 13, Aïn Beni Mathar 11.6, Afourer 10.8, Tahaddart
+    9.8, Safi 6.9, Mohammedia 5.6, Abdelmoumen; Ouarzazate, Jorf, Haouma,
+    Khalladi, Tanger I, Jerada by less. check-gppd's limit went from 15 to
+    5 km, which would have caught Aïn Beni Mathar, Afourer and Tahaddart;
+    plants without a gppd_id (Tarfaya, Taza, Safi) are still not checked.
+  - Koudia Al Baida was repowered to 100 MW (20 × 5 MW, 2024): the 50.4 MW
+    / 84 turbines added in #139 was out of date. Abdelmoumen in operation
+    since mid-2024 (Andritz). Added Jbel Lahdid wind 270 (Oct 2024).
+  - Mohammedia split: coal 300, fuel oil 300, gas turbines 300 (its older
+    3 × 33 MW turbines, OSM only, are not listed). Added Kenitra GT 315,
+    Kenitra steam 300 (idle: emergency use only, closure planned, 2023),
+    Tan-Tan, Tit Mellil, Tétouan, Ahmed El Hansali, Afourer hydro 94.
+  - Midelt stays at 210 MW (ONEE; 50 × 4.2, OSM lacks 4 turbines).
+- Coverage leaves pumped storage out (815 MW), as Ember does: Morocco had
+  2,120 MW of hydro with it at end 2024, 1,306 without, Ember says 1.31 GW.
+  The 88 % given before counted Afourer; it was 84 %. Now 98 %, but read it
+  by fuel: oil (1.37 GW against 1.03) and coal (4.26 against 4.09) exceed
+  Ember, solar (0.81 against 1.09) and hydro (1.07 against 1.31) are short.
+  Coal's gap would close if Jerada's three 1971 units (165 MW) have closed;
+  no source found says so.
 
 ## Session handoff — 2026-11-08 (map: water perspective, phase 1)
 - New layer kind `water` (DATA_SCHEMA.md): `category` transfer (line, flow

@@ -12,8 +12,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -6.85,
-          31.0
+          -6.8582,
+          31.0324
         ]
       },
       "properties": {
@@ -27,8 +27,8 @@
         "operator": "MASEN",
         "region": "Drâa-Tafilalet",
         "precision": "exact",
-        "source": "GEM · MASEN",
-        "source_url": "https://globalenergymonitor.org/projects/global-solar-power-tracker/"
+        "source": "GEM · MASEN, centre of Noor I to IV · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/10810672"
       }
     },
     {
@@ -60,8 +60,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -12.98,
-          27.93
+          -12.9002,
+          27.7898
         ]
       },
       "properties": {
@@ -75,8 +75,8 @@
         "operator": "Tarec (Nareva / Engie)",
         "region": "Laâyoune-Sakia El Hamra",
         "precision": "exact",
-        "source": "ONEE · GEM",
-        "source_url": "https://globalenergymonitor.org/projects/global-wind-power-tracker/"
+        "source": "ONEE · GEM · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/10592820"
       }
     },
     {
@@ -84,8 +84,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -4.0101,
-          34.2302
+          -4.1438,
+          34.2712
         ]
       },
       "properties": {
@@ -98,9 +98,9 @@
         "commissioning_year": 2022,
         "operator": "EDF Renewables / Mitsui",
         "region": "Fès-Meknès",
-        "precision": "approximate",
-        "source": "Wikipedia (fr), list of Moroccan wind farms: 27 turbines, 87 MW · position: Taza (town)",
-        "source_url": "https://fr.wikipedia.org/wiki/Liste_des_parcs_%C3%A9oliens_au_Maroc"
+        "precision": "exact",
+        "source": "Wikipedia (fr), list of Moroccan wind farms: 27 turbines, 87 MW · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/20978388"
       }
     },
     {
@@ -108,8 +108,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -8.63,
-          33.09
+          -8.6334,
+          33.1093
         ]
       },
       "properties": {
@@ -123,8 +123,8 @@
         "operator": "TAQA Morocco",
         "region": "Casablanca-Settat",
         "precision": "exact",
-        "source": "GEM · TAQA",
-        "source_url": "https://globalenergymonitor.org/projects/global-coal-plant-tracker/"
+        "source": "GEM · TAQA · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/131267165"
       }
     },
     {
@@ -132,8 +132,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -9.24,
-          32.2
+          -9.2817,
+          32.1493
         ]
       },
       "properties": {
@@ -147,8 +147,8 @@
         "operator": "Safiec (Nareva / Engie / Mitsui)",
         "region": "Marrakech-Safi",
         "precision": "exact",
-        "source": "GEM",
-        "source_url": "https://globalenergymonitor.org/projects/global-coal-plant-tracker/"
+        "source": "GEM · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/327734867"
       }
     },
     {
@@ -156,23 +156,23 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -7.38,
-          33.7
+          -7.4341,
+          33.6814
         ]
       },
       "properties": {
         "id": "mohammedia-thermal",
-        "name": "Mohammedia Thermal Plant",
-        "capacity_mw": 600,
+        "name": "Mohammedia Thermal Plant (fuel-oil units)",
+        "capacity_mw": 300,
         "fuel_type": "oil",
-        "tech": "Fuel-oil / gas steam",
+        "tech": "Fuel-oil steam, 2 of the 4 units of 150 MW",
         "status": "operational",
         "commissioning_year": 1982,
         "operator": "ONEE",
         "region": "Casablanca-Settat",
-        "precision": "approximate",
-        "source": "ONEE",
-        "source_url": "http://www.one.org.ma/"
+        "precision": "exact",
+        "source": "GEM (4 units of 150 MW, two on coal) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/834066955"
       }
     },
     {
@@ -180,8 +180,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -2.07,
-          33.97
+          -2.1046,
+          34.0705
         ]
       },
       "properties": {
@@ -195,8 +195,8 @@
         "operator": "ONEE",
         "region": "Oriental",
         "precision": "exact",
-        "source": "ONEE · World Bank",
-        "source_url": "https://www.worldbank.org/en/news/feature/2011/07/12/combining-sun-and-gas-morocco"
+        "source": "ONEE · World Bank · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/891089476"
       }
     },
     {
@@ -204,8 +204,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -5.88,
-          35.58
+          -5.9874,
+          35.5893
         ]
       },
       "properties": {
@@ -218,9 +218,9 @@
         "commissioning_year": 2005,
         "operator": "Energie Electrique de Tahaddart",
         "region": "Tanger-Tétouan-Al Hoceïma",
-        "precision": "approximate",
-        "source": "GEM",
-        "source_url": "https://globalenergymonitor.org/projects/global-gas-plant-tracker/"
+        "precision": "exact",
+        "source": "GEM · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/131321800"
       }
     },
     {
@@ -228,8 +228,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -6.42,
-          32.22
+          -6.5311,
+          32.1968
         ]
       },
       "properties": {
@@ -242,9 +242,9 @@
         "commissioning_year": 2005,
         "operator": "ONEE",
         "region": "Béni Mellal-Khénifra",
-        "precision": "approximate",
-        "source": "ONEE · IHA",
-        "source_url": "https://www.hydropower.org/"
+        "precision": "exact",
+        "source": "ONEE · IHA · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/11382323"
       }
     },
     {
@@ -252,8 +252,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -9.0,
-          30.37
+          -9.1791,
+          30.7067
         ]
       },
       "properties": {
@@ -262,13 +262,13 @@
         "capacity_mw": 350,
         "fuel_type": "hydro",
         "tech": "Pumped hydro storage",
-        "status": "construction",
-        "commissioning_year": 2026,
+        "status": "operational",
+        "commissioning_year": 2024,
         "operator": "ONEE",
         "region": "Souss-Massa",
-        "precision": "approximate",
-        "source": "ONEE · AFD",
-        "source_url": "https://www.afd.fr/en/carte-des-projets/abdelmoumen-pumped-storage-plant"
+        "precision": "exact",
+        "source": "Andritz (commissioned mid-2024) · African Development Bank, April 2026 (in operation) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/19512248"
       }
     },
     {
@@ -315,7 +315,10 @@
         "source_url": "https://github.com/wri/global-power-plant-database",
         "annual_generation_gwh": 169,
         "annual_generation_year": 2017,
-        "precision": "exact"
+        "precision": "exact",
+        "tech": "Hydro (Oum Er-Rbia)",
+        "operator": "ONEE",
+        "region": "Casablanca-Settat"
       }
     },
     {
@@ -338,7 +341,10 @@
         "source_url": "https://github.com/wri/global-power-plant-database",
         "annual_generation_gwh": 161,
         "annual_generation_year": 2017,
-        "precision": "exact"
+        "precision": "exact",
+        "tech": "Hydro (Oued El Abid)",
+        "operator": "ONEE",
+        "region": "Béni Mellal-Khénifra"
       }
     },
     {
@@ -361,7 +367,10 @@
         "source_url": "https://github.com/wri/global-power-plant-database",
         "annual_generation_gwh": 57,
         "annual_generation_year": 2017,
-        "precision": "exact"
+        "precision": "exact",
+        "tech": "Hydro (Inaouen)",
+        "operator": "ONEE",
+        "region": "Fès-Meknès"
       }
     },
     {
@@ -384,7 +393,10 @@
         "source_url": "https://github.com/wri/global-power-plant-database",
         "annual_generation_gwh": 40,
         "annual_generation_year": 2017,
-        "precision": "exact"
+        "precision": "exact",
+        "tech": "Hydro (Loukkos)",
+        "operator": "ONEE",
+        "region": "Rabat-Salé-Kénitra"
       }
     },
     {
@@ -407,7 +419,10 @@
         "source_url": "https://github.com/wri/global-power-plant-database",
         "annual_generation_gwh": 177,
         "annual_generation_year": 2017,
-        "precision": "exact"
+        "precision": "exact",
+        "tech": "Hydro (Ouergha)",
+        "operator": "ONEE",
+        "region": "Tanger-Tétouan-Al Hoceïma"
       }
     },
     {
@@ -490,8 +505,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -5.493,
-          35.8054
+          -5.4997,
+          35.8293
         ]
       },
       "properties": {
@@ -505,9 +520,9 @@
         "commissioning_year": 2013,
         "operator": "Nareva",
         "region": "Tanger-Tétouan-Al Hoceïma",
-        "precision": "approximate",
-        "source": "WRI GPPD v1.3 · Wikipedia (fr)",
-        "source_url": "https://fr.wikipedia.org/wiki/Liste_des_parcs_%C3%A9oliens_au_Maroc"
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · Wikipedia (fr) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/11382319"
       }
     },
     {
@@ -515,8 +530,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -5.571,
-          35.7545
+          -5.5767,
+          35.7538
         ]
       },
       "properties": {
@@ -530,9 +545,9 @@
         "commissioning_year": 2017,
         "operator": "ACWA Power",
         "region": "Tanger-Tétouan-Al Hoceïma",
-        "precision": "approximate",
-        "source": "WRI GPPD v1.3 · Wikipedia (fr)",
-        "source_url": "https://fr.wikipedia.org/wiki/Liste_des_parcs_%C3%A9oliens_au_Maroc"
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · Wikipedia (fr) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/11382321"
       }
     },
     {
@@ -540,8 +555,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -5.6078,
-          35.6467
+          -5.6151,
+          35.6559
         ]
       },
       "properties": {
@@ -555,9 +570,9 @@
         "commissioning_year": 2011,
         "operator": "ONEE",
         "region": "Tanger-Tétouan-Al Hoceïma",
-        "precision": "approximate",
-        "source": "WRI GPPD v1.3 · Wikipedia (fr)",
-        "source_url": "https://fr.wikipedia.org/wiki/Liste_des_parcs_%C3%A9oliens_au_Maroc"
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · Wikipedia (fr) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/11382317"
       }
     },
     {
@@ -565,8 +580,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -4.7922,
-          32.6816
+          -4.6063,
+          32.7558
         ]
       },
       "properties": {
@@ -581,9 +596,10 @@
         "commissioning_year": 2020,
         "operator": "Nareva",
         "region": "Drâa-Tafilalet",
-        "precision": "approximate",
-        "source": "Wikipedia (fr), list of Moroccan wind farms · position: WRI GPPD v1.3",
-        "source_url": "https://fr.wikipedia.org/wiki/Liste_des_parcs_%C3%A9oliens_au_Maroc"
+        "precision": "exact",
+        "source": "ONEE (210 MW) · Wikipedia (fr), list of Moroccan wind farms · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/11382320",
+        "gppd_position_note": "WRI's point is 19 km from the turbines mapped in OpenStreetMap"
       }
     },
     {
@@ -615,8 +631,8 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          -2.1902,
-          34.3098
+          -2.1892,
+          34.3105
         ]
       },
       "properties": {
@@ -625,13 +641,14 @@
         "name": "Jerada Power Station",
         "capacity_mw": 515,
         "fuel_type": "coal",
-        "tech": "Coal-fired steam",
+        "tech": "Coal-fired steam: first units 1971, 350 MW unit added December 2017",
         "status": "operational",
         "operator": "ONEE",
         "region": "Oriental",
-        "precision": "approximate",
-        "source": "WRI GPPD v1.3 (Global Coal Plant Tracker)",
-        "source_url": "https://github.com/wri/global-power-plant-database"
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 (Global Coal Plant Tracker) · Aujourd'hui le Maroc, Le Desk (350 MW unit) · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/150122664",
+        "commissioning_year": 2017
       }
     },
     {
@@ -840,16 +857,17 @@
         "id": "koudia-al-baida-wind",
         "gppd_id": "WRI1023689",
         "name": "Koudia Al Baida Wind Farm (Abdelkhalek Torrès)",
-        "capacity_mw": 50.4,
+        "capacity_mw": 100,
         "fuel_type": "wind",
-        "tech": "Onshore wind, 84 turbines of 600 kW (Morocco's first wind farm)",
+        "tech": "Onshore wind, repowered with 20 turbines of 5 MW (Morocco's first wind farm, 50.4 MW in 2000)",
         "status": "operational",
-        "commissioning_year": 2000,
-        "operator": "CED (Compagnie Éolienne du Détroit)",
+        "commissioning_year": 2024,
+        "operator": "EDF Renewables / MASEN",
         "region": "Tanger-Tétouan-Al Hoceïma",
         "precision": "exact",
-        "source": "Wikipedia (fr), list of Moroccan wind farms · WRI GPPD v1.3 · position: OpenStreetMap",
-        "source_url": "https://www.openstreetmap.org/relation/11382318"
+        "source": "MEES, March 2024 (repowered to 100 MW) · Le Matin · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/11382318",
+        "gppd_capacity_note": "repowered from 50.4 to 100 MW in 2024, after WRI"
       }
     },
     {
@@ -875,6 +893,251 @@
         "precision": "exact",
         "source": "Wikipedia (fr), list of Moroccan wind farms · WRI GPPD v1.3 · position: OpenStreetMap",
         "source_url": "https://www.openstreetmap.org/relation/11382316"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -9.4716,
+          31.7458
+        ]
+      },
+      "properties": {
+        "id": "jbel-lahdid-wind",
+        "name": "Jbel Lahdid Wind Farm",
+        "capacity_mw": 270,
+        "fuel_type": "wind",
+        "tech": "Onshore wind, 54 turbines of 5 MW (Integrated Wind Programme)",
+        "status": "operational",
+        "commissioning_year": 2024,
+        "operator": "Nareva / Enel Green Power",
+        "region": "Marrakech-Safi",
+        "precision": "exact",
+        "source": "ONEE, October 2024, via Le Desk and Enerdata · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/18911875"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.4334,
+          33.682
+        ]
+      },
+      "properties": {
+        "id": "mohammedia-coal",
+        "name": "Mohammedia Thermal Plant (coal units)",
+        "capacity_mw": 300,
+        "fuel_type": "coal",
+        "tech": "Coal-fired steam, 2 of the 4 units of 150 MW",
+        "status": "operational",
+        "commissioning_year": 1986,
+        "operator": "ONEE",
+        "region": "Casablanca-Settat",
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · GEM · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/834066955",
+        "gppd_id": "WRI1023683"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.4364,
+          33.679
+        ]
+      },
+      "properties": {
+        "id": "mohammedia-gt",
+        "name": "Mohammedia Gas Turbines",
+        "capacity_mw": 300,
+        "fuel_type": "oil",
+        "tech": "Gas turbines on heavy fuel oil, 3 of 100 MW",
+        "status": "operational",
+        "commissioning_year": 2009,
+        "operator": "ONEE",
+        "region": "Casablanca-Settat",
+        "precision": "exact",
+        "source": "GEM · Wikipedia (fr), energy in Morocco · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/834066955"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.5604,
+          34.2853
+        ]
+      },
+      "properties": {
+        "id": "kenitra-gt",
+        "name": "Kenitra Gas Turbines",
+        "capacity_mw": 315,
+        "fuel_type": "oil",
+        "tech": "Gas turbines on heavy fuel oil, 3 units",
+        "status": "operational",
+        "commissioning_year": 2012,
+        "operator": "ONEE",
+        "region": "Rabat-Salé-Kénitra",
+        "precision": "exact",
+        "source": "Wikipedia (fr), energy in Morocco · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/286517636"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.5619,
+          34.2859
+        ]
+      },
+      "properties": {
+        "id": "kenitra-steam",
+        "name": "Kenitra Thermal Plant (steam units)",
+        "capacity_mw": 300,
+        "fuel_type": "oil",
+        "tech": "Fuel-oil steam, 4 units; emergency use only, closure planned (ministry, January 2023)",
+        "status": "idle",
+        "commissioning_year": 1978,
+        "operator": "ONEE",
+        "region": "Rabat-Salé-Kénitra",
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · Médias24, January 2023 · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/286517636",
+        "gppd_id": "WRI1023676"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -11.3386,
+          28.4691
+        ]
+      },
+      "properties": {
+        "id": "tan-tan-diesel",
+        "name": "Tan-Tan Diesel Plant",
+        "capacity_mw": 116.9,
+        "fuel_type": "oil",
+        "tech": "Diesel engines on heavy fuel oil",
+        "status": "operational",
+        "commissioning_year": 2009,
+        "operator": "ONEE",
+        "region": "Guelmim-Oued Noun",
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · Wikipedia (fr), energy in Morocco · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/96831672",
+        "gppd_id": "WRI1023679"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.5018,
+          33.542
+        ]
+      },
+      "properties": {
+        "id": "tit-mellil-gt",
+        "name": "Tit Mellil Gas Turbines",
+        "capacity_mw": 198,
+        "fuel_type": "oil",
+        "tech": "Gas turbines on fuel oil",
+        "status": "operational",
+        "operator": "ONEE",
+        "region": "Casablanca-Settat",
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/131902941",
+        "gppd_id": "WRI1023685"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.4634,
+          35.5697
+        ]
+      },
+      "properties": {
+        "id": "tetouan-gt",
+        "name": "Tétouan Gas Turbines",
+        "capacity_mw": 139,
+        "fuel_type": "oil",
+        "tech": "Gas turbines on fuel oil",
+        "status": "operational",
+        "operator": "ONEE",
+        "region": "Tanger-Tétouan-Al Hoceïma",
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/163681893",
+        "gppd_id": "WRI1023688"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.8885,
+          32.6916
+        ]
+      },
+      "properties": {
+        "id": "ahmed-el-hansali-dam",
+        "name": "Ahmed El Hansali Dam",
+        "capacity_mw": 92,
+        "fuel_type": "hydro",
+        "tech": "Hydro (Oum Er-Rbia)",
+        "status": "operational",
+        "operator": "ONEE",
+        "region": "Béni Mellal-Khénifra",
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/way/259387106",
+        "gppd_id": "WRI1023668"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.5096,
+          32.1512
+        ]
+      },
+      "properties": {
+        "id": "afourer-hydro",
+        "name": "Afourer Hydroelectric Plant",
+        "capacity_mw": 94,
+        "fuel_type": "hydro",
+        "tech": "Hydro (Oued El Abid, fed from Aït Ouarda)",
+        "status": "operational",
+        "commissioning_year": 1953,
+        "operator": "ONEE",
+        "region": "Béni Mellal-Khénifra",
+        "precision": "exact",
+        "source": "WRI GPPD v1.3 · position: OpenStreetMap",
+        "source_url": "https://www.openstreetmap.org/relation/19516044",
+        "gppd_id": "WRI1023669",
+        "gppd_position_note": "WRI places it at the pumped-storage plant; OpenStreetMap maps the station 6 km south"
       }
     }
   ]

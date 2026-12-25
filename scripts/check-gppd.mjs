@@ -9,7 +9,8 @@
  * For each one: the record exists, the capacity is within TOLERANCE of WRI's,
  * the point is within MAX_KM of WRI's, and the fuel matches. A plant whose
  * capacity really differs (an extension WRI predates) says so with
- * `gppd_capacity_note` and is reported, not failed.
+ * `gppd_capacity_note` and is reported, not failed. A plant mapped away from a
+ * wrong WRI point says so with `gppd_position_note`, likewise.
  *
  * Hand-typed capacities went wrong before (Moroccan dams at 232, 256 and
  * 432 MW for 128, 135 and 40.6) with nothing to catch it: this is that check.
@@ -27,7 +28,7 @@ const URL_ = "https://raw.githubusercontent.com/wri/global-power-plant-database/
 const SHA256 = "4b1f93e0fd93664f18684d9b05d0a52ed9658c6a8cf0d21ff2520791379ba7fc";   // as in build-country-open-data.py
 const CACHE = join(ROOT, "scripts/.cache");
 const TOLERANCE = 0.10;   // capacity, relative
-const MAX_KM = 15;        // position
+const MAX_KM = 5;         // position
 // WRI's fuel → ours. Storage (pumped hydro) counts as hydro.
 const FUEL = { Solar: "solar", Wind: "wind", Hydro: "hydro", Storage: "hydro", Coal: "coal", Gas: "gas",
   Oil: "oil", Nuclear: "nuclear", Geothermal: "geothermal", Biomass: "biomass", Waste: "waste" };
@@ -86,7 +87,10 @@ function check(country, features, ref) {
       if (p.gppd_capacity_note) note.push(`${msg}: ${p.gppd_capacity_note}`); else fail.push(msg);
     }
     const d = km(f.geometry.coordinates, [w.lon, w.lat]);
-    if (d > MAX_KM) fail.push(`${at}: ${d.toFixed(1)} km from WRI ${wid}'s point`);
+    if (d > MAX_KM) {
+      const msg = `${at}: ${d.toFixed(1)} km from WRI ${wid}'s point`;
+      if (p.gppd_position_note) note.push(`${msg}: ${p.gppd_position_note}`); else fail.push(msg);
+    }
     if (FUEL[w.fuel] && FUEL[w.fuel] !== p.fuel_type && !(p.fuel_type === "waste" && FUEL[w.fuel] === "biomass"))
       fail.push(`${at}: fuel ${p.fuel_type}, WRI ${wid} says ${w.fuel}`);
   }
@@ -115,6 +119,7 @@ if (process.argv.includes("--self-test")) {
   const cases = [
     ["capacity typed wrong (432 for 40.6)", { capacity_mw: 432 }, null, /40\.6 MW/],
     ["point moved off the dam", {}, [-4.555, 34.198], /km from WRI/],
+    ["point 6 km off (passed when the limit was 15 km)", {}, [-4.684, 34.1615], /km from WRI/],
     ["wrong fuel", { fuel_type: "gas" }, null, /fuel gas/],
     ["unknown WRI id", { gppd_id: "WRI0000000" }, null, /not in the WRI database/],
   ];
