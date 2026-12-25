@@ -702,7 +702,10 @@
         const res = await fetch(dataUrl(c, L.file));
         if(!res.ok) throw new Error(res.status + " " + L.file);
         const fc = await res.json();
-        // Ensure each feature has a stable numeric id — required for feature-state
+        // Ensure each feature has a stable numeric id — required for feature-state,
+        // and the key setDim() addresses it by. Sources must NOT set promoteId:
+        // that makes the renderer key features by properties.id instead, and
+        // every setFeatureState call in setDim() then silently misses.
         fc.features.forEach((f,i)=>{ if(f.id == null) f.id = idx*10000 + i; });
         data[L.id] = fc;
       } catch(e){
@@ -1621,7 +1624,7 @@
   // Industrial consumers — slate squares; the sector is in tooltip and popup.
   function buildIndustrialLayer(L, data){
     const sourceId = "src-" + L.id, p = "lyr-" + L.id;
-    addOrReplace(sourceId, { type:"geojson", data, promoteId: "id" });
+    addOrReplace(sourceId, { type:"geojson", data });
 
     addLayer(L, {
       id: p + "-points", type:"symbol", source: sourceId,
@@ -1757,7 +1760,7 @@
 
   function buildDigitalLayer(L, fc){
     const srcId = "src-" + L.id, p = "lyr-" + L.id;
-    addOrReplace(srcId, { type:"geojson", data: fc, promoteId: "id" });
+    addOrReplace(srcId, { type:"geojson", data: fc });
 
     // Halo for announced status (pulsing-style, static render)
     addLayer(L, {
