@@ -30,6 +30,7 @@ Two rules this script must respect, both learned the hard way:
 """
 import argparse
 import json
+import math
 import re
 import sys
 import unicodedata
@@ -245,6 +246,41 @@ def unmatched_generated(generated, index):
     return out
 
 
+def km_between(a, b):
+    """Great-circle distance between two [lon, lat] points."""
+    lon1, lat1, lon2, lat2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = (math.sin((lat2 - lat1) / 2) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2)
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def regressions(generated, existing_features):
+    """Matched features whose curated position or capacity a write would
+    replace with a different upstream one (same tolerances as
+    scripts/check-gppd.mjs: 5 km, 10 %). A large distance can also mean the
+    name matched the wrong plant: upstream's "Hassan II Dam (STEP)" does not
+    exist, and folds to the same name as the real "Hassan II (Al Wahda) Dam"."""
+    index = {}
+    for ft in existing_features:
+        for key in feature_keys(ft.get("properties") or {}):
+            index.setdefault(key, ft)
+    out = []
+    for ft in generated:
+        prev = next((index[k] for k in feature_keys(ft["properties"]) if k in index), None)
+        if not prev:
+            continue
+        diffs = []
+        km = km_between(ft["geometry"]["coordinates"], prev["geometry"]["coordinates"])
+        if km > 5:
+            diffs.append(f"moves {km:.0f} km")
+        new, old = ft["properties"].get("capacity_mw"), prev["properties"].get("capacity_mw")
+        if old and (new is None or abs(new - old) > 0.1 * old):
+            diffs.append(f"{old} -> {new} MW")
+        if diffs:
+            out.append((prev["properties"].get("name"), ft["properties"].get("name"), diffs))
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -256,7 +292,7 @@ def main(argv=None):
                          "instead of keeping the curated ones already in the output file")
     ap.add_argument("--allow-data-loss", action="store_true",
                     help="permit a write that drops curated features having no upstream "
-                         "counterpart")
+                         "counterpart, or replaces curated positions and capacities")
     args = ap.parse_args(argv)
 
     generated = []
@@ -296,6 +332,7 @@ def main(argv=None):
 
     dropped = unmatched_existing(existing, matched)
     added = unmatched_generated(generated, build_index(existing))
+    changed = regressions(generated, existing)
     no_url = sum(1 for f in generated if not f["properties"].get("source_url"))
 
     print(f"\nInputs : {len(generated)} features from {len(SRC_FILES)} gen_*.geojson files")
@@ -316,6 +353,11 @@ def main(argv=None):
         print("\nThe curated file has been audited; the upstream has not. A plant "
               "missing here may have been removed deliberately for not existing, so "
               "check each against a source before letting a write re-add it.")
+    if changed:
+        print(f"\n{len(changed)} matched feature(s) would have their curated position or "
+              f"capacity replaced by the upstream one:")
+        for old_name, new_name, diffs in changed:
+            print(f"  - {old_name}  <-  {new_name}   [{', '.join(diffs)}]")
     if no_url:
         print(f"\n{no_url} of {len(generated)} generated features have no source_url "
               f"(the upstream gen_*.geojson files carry none).")
@@ -329,9 +371,10 @@ def main(argv=None):
               f"checked the report above.")
         return 0
 
-    if dropped and not args.allow_data_loss:
-        sys.exit(f"\nrefusing to write: it would drop {len(dropped)} curated feature(s) "
-                 f"listed above. Re-run with --allow-data-loss if that is intended.")
+    if (dropped or changed) and not args.allow_data_loss:
+        sys.exit(f"\nrefusing to write: it would drop {len(dropped)} curated feature(s) and "
+                 f"overwrite the position or capacity of {len(changed)}, listed above. "
+                 f"Re-run with --allow-data-loss if that is intended.")
 
     OUT.write_text(json.dumps({"type": "FeatureCollection", "features": generated},
                               separators=(",", ":")))

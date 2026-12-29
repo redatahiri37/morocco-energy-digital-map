@@ -50,11 +50,11 @@ or a PR on GitHub.*
 | Known limits | Kenya: Ember lists no geothermal capacity although geothermal makes 46 % of generation. Senegal: hydro generation (its share of the OMVS dams in Mali) with no domestic capacity. Both are flagged in `capacity_gaps`; the map says the capacity view undercounts them and leaves out the renewables share of capacity |
 
 ## Layer 2 — Transmission Grid
-**File:** `docs/data/morocco/grid-lines.geojson` (editorial overlay only)
+**Files:** `docs/data/morocco/interconnectors.geojson` and `planned-corridors.geojson` (editorial overlay only)
 
 As of v1.2 the full transmission grid and substations are rendered
 directly from **OpenInfraMap** vector tiles — no ingest, always
-fresh, full OSM coverage. Our `grid-lines.geojson` now carries only
+fresh, full OSM coverage. Our two files carry only
 the editorial overlay: cross-border interconnectors and planned
 HVDC corridors that are either absent from OSM or tell a
 strategic story OSM doesn't (status=idle, status=planned with

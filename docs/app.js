@@ -86,6 +86,7 @@
     rawData: "Données brutes", viewOim: "Voir sur OpenInfraMap ↗", fixOsm: "Corriger sur OpenStreetMap ↗",
     reportError: "Signaler une erreur", primarySource: "Source primaire ↗", copyLink: "Copier le lien",
     unnamedOsm: "Centrale sans nom (OSM)", osmSource: "Contributeurs OpenStreetMap via OpenInfraMap",
+    layersFailed: (names)=>`Données non chargées\u00a0: ${names}. Rechargez la page pour réessayer.`,
     west: "O", linkCopied: "Lien copié", copyFromBar: "Copiez le lien depuis la barre d'adresse",
     powerPlant: "Centrale", industry: "Industrie", cableShort: "Atterrissement de câble", dataCentre: "Data center",
     line: "Ligne", demand: (mw)=>`~${mw} de demande`,
@@ -174,6 +175,7 @@
     rawData: "Raw data", viewOim: "View on OpenInfraMap ↗", fixOsm: "Fix on OpenStreetMap ↗",
     reportError: "Report an error", primarySource: "Primary source ↗", copyLink: "Copy link",
     unnamedOsm: "Unnamed plant (OSM)", osmSource: "OpenStreetMap contributors via OpenInfraMap",
+    layersFailed: (names)=>`Data not loaded: ${names}. Reload the page to try again.`,
     west: "W", linkCopied: "Link copied", copyFromBar: "Copy the link from the address bar",
     powerPlant: "Power plant", industry: "Industry", cableShort: "Cable landing", dataCentre: "Data centre",
     line: "Line", demand: (mw)=>`~${mw} demand`,
@@ -437,6 +439,7 @@
   let rainProj       = null; // countries.config.js rainProjections: CMIP6 rainfall change
   let visibility     = {};   // id -> bool
   let hoveredLayer   = null; // { sourceId, dataLayerId, keepId } while a point is hovered
+  let failedLayers   = [];   // layers whose file did not load (drawn empty)
   let boundaryData   = null;
   let mixData        = null;   // national mix (mix.json) of the current country
   let fuelFilter     = null;   // mix fuel key the plant layers are narrowed to, or null
@@ -500,9 +503,15 @@
 
   // ---------- Methodology modal ----------
   const methModal = $("#methodologyModal");
-  $("#methodologyBtn").addEventListener("click", ()=>methModal.classList.remove("hidden"));
-  $("#methodologyClose").addEventListener("click", ()=>methModal.classList.add("hidden"));
-  methModal.addEventListener("click", (e)=>{ if(e.target === methModal) methModal.classList.add("hidden"); });
+  // While it is open the rest of the page is inert, so Tab stays inside.
+  function setMethodology(open){
+    methModal.classList.toggle("hidden", !open);
+    for(const el of document.body.children) if(el !== methModal) el.inert = open;
+    $(open ? "#methodologyClose" : "#methodologyBtn").focus();
+  }
+  $("#methodologyBtn").addEventListener("click", ()=>setMethodology(true));
+  $("#methodologyClose").addEventListener("click", ()=>setMethodology(false));
+  methModal.addEventListener("click", (e)=>{ if(e.target === methModal) setMethodology(false); });
 
   // ---------- Utility ----------
   // Same markup and classes as MapLibre's compact control, fixed text.
@@ -660,6 +669,7 @@
     renderLens();
     renderMix();
     renderStatusNote();
+    renderLoadNote();
     renderLayerList(countryKey);
     renderSizeKey();
     renderKPIs(countryKey);
@@ -675,7 +685,7 @@
     // without a layer) must not inherit the previous country's. Built in
     // locals and committed at the end, so a slower load for a country the
     // user has already switched away from can't overwrite the newer one.
-    const data = {}, vis = {};
+    const data = {}, vis = {}, failed = [];
     let boundary = null, mix = null, levels = null, rain = null;
     try{
       const r = await fetch(dataUrl(c, "boundary.geojson"));
@@ -711,11 +721,13 @@
       } catch(e){
         console.warn("[MoroccoMap] failed to load", L.file, e);
         data[L.id] = { type:"FeatureCollection", features:[] };
+        failed.push(L);
       }
     });
     await Promise.all(promises);
     if(countryKey !== currentCountry) return false;
     layerData = data;
+    failedLayers = failed;
     visibility = vis;
     boundaryData = boundary;
     mixData = mix;
@@ -1034,6 +1046,13 @@
     const shown = all.filter(f=>statuses.includes(f.properties.status)).length;
     note.textContent = shown ? T.statusSome(nfmt(shown), nfmt(total), statusView === "pipeline")
       : statusView === "pipeline" ? T.statusNonePipe : T.statusNoneService;
+  }
+  // A layer whose file failed is drawn empty, which looks like "nothing there".
+  function renderLoadNote(){
+    const note = $("#loadNote");
+    note.hidden = !failedLayers.length;
+    note.textContent = note.hidden ? "" : T.layersFailed(failedLayers.map(layerTitle).join(", "));
+    if(!note.hidden && sheetOn()) showToast(note.textContent);   // phones: the panel is folded
   }
   function setStatusView(view){
     if(!STATUS_VIEWS[view] || view === statusView) return;
@@ -2086,6 +2105,7 @@
     popup.classList.add("open");
     sheetForPopup();
     popup.setAttribute("aria-hidden","false");
+    popup.inert = false;
     syncUrl();
   }
 
@@ -2127,6 +2147,7 @@
     popup.classList.add("open");
     sheetForPopup();
     popup.setAttribute("aria-hidden","false");
+    popup.inert = false;
     syncUrl();
     if(live) refreshLiveFlow(c);
   }
@@ -2189,6 +2210,7 @@
     popup.classList.add("open");
     sheetForPopup();
     popup.setAttribute("aria-hidden","false");
+    popup.inert = false;
     syncUrl();
   }
 
@@ -2366,6 +2388,7 @@
     popup.classList.add("open");
     sheetForPopup();
     popup.setAttribute("aria-hidden","false");
+    popup.inert = false;
     syncUrl();
   }
 
@@ -2374,6 +2397,11 @@
     const wasOpen = popup.classList.contains("open");
     popup.classList.remove("open");
     popup.setAttribute("aria-hidden","true");
+    // Slid off screen, not removed: inert keeps its buttons out of the Tab
+    // order. Focus inside it would be lost, so it goes back to the map.
+    const hadFocus = popup.contains(document.activeElement);
+    popup.inert = true;
+    if(hadFocus && map) map.getCanvas().focus({ preventScroll: true });
     selected = null;
     if(wasOpen){ syncMapPad(); syncUrl(); }
   }
@@ -2553,7 +2581,7 @@
       return;
     }
     if(e.key !== "Escape") return;
-    if(!methModal.classList.contains("hidden")) methModal.classList.add("hidden");
+    if(!methModal.classList.contains("hidden")) setMethodology(false);
     else if(siteMode) setSiteMode(false);
     else closePopup();
   });
@@ -3092,6 +3120,7 @@
     const wasOpen = popup.classList.contains("open");
     popup.classList.add("open");
     popup.setAttribute("aria-hidden","false");
+    popup.inert = false;
     if(!wasOpen) sheetForPopup();
   }
 
@@ -3262,6 +3291,7 @@
     if(o.country !== currentCountry || overview){
       await switchCountry(o.country, { status: statusView, measure: mixMeasure, fuel: null, layers: null,
                                        view: null, feature: ref, reveal: true, smooth: true });
+      focusPopup();
       return;
     }
     if(revealFeature(ref)){
@@ -3269,6 +3299,12 @@
       if(map && mapReady && dataReady){ hoveredLayer = null; buildMapLayers(currentCountry); }
     }
     if(map && mapReady) openLinkedFeature(ref, true, true);
+    focusPopup();
+  }
+  // Opened from the search box, the card takes the focus: it sits far from
+  // the box in the Tab order, and a screen reader would not know it opened.
+  function focusPopup(){
+    if(popup.classList.contains("open")) popup.focus({ preventScroll: true });
   }
 
   let searchTimer = 0;

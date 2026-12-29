@@ -53,9 +53,12 @@ def ingest(features, path, status):
                 f"(default: {REPO / 'data' / 'sources'})."
             )
     r = shapefile.Reader(str(path))
+    # Read by name: a column added in front would otherwise reclassify lines.
+    if "Legend" not in [f[0] for f in r.fields]:
+        raise SystemExit(f"{path.name}.dbf has no 'Legend' field: {[f[0] for f in r.fields]}")
     kept = dropped = 0
     for shp, rec in zip(r.shapes(), r.records()):
-        legend = rec[0]
+        legend = rec["Legend"]
         if legend not in KEEP:
             dropped += 1
             continue
