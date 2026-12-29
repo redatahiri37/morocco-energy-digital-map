@@ -1139,6 +1139,102 @@
         "gppd_id": "WRI1023669",
         "gppd_position_note": "WRI places it at the pumped-storage plant; OpenStreetMap maps the station 6 km south"
       }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -6.9196,
+          32.8311
+        ]
+      },
+      "properties": {
+        "id": "ocp-oulad-fares-pv",
+        "name": "OCP Oulad Farès Solar Farm",
+        "capacity_mw": 105,
+        "fuel_type": "solar",
+        "tech": "Solar PV, 105 MWp (DC)",
+        "status": "operational",
+        "commissioning_year": 2025,
+        "operator": "OCP Green Energy",
+        "region": "Béni Mellal-Khénifra",
+        "precision": "exact",
+        "source": "OCP press release, 30 November 2025 · position: OpenStreetMap (two sites, 172 ha; 168 ha per La Vie Éco)",
+        "source_url": "https://www.openstreetmap.org/way/1483802552"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -7.8777,
+          32.2443
+        ]
+      },
+      "properties": {
+        "id": "ocp-benguerir-pv",
+        "name": "OCP Benguerir Solar Farm",
+        "capacity_mw": 67,
+        "fuel_type": "solar",
+        "tech": "Solar PV, 67 MWp (DC)",
+        "status": "operational",
+        "commissioning_year": 2025,
+        "operator": "OCP Green Energy",
+        "region": "Marrakech-Safi",
+        "precision": "exact",
+        "source": "OCP press release, 30 November 2025 · position: OpenStreetMap (two sites)",
+        "source_url": "https://www.openstreetmap.org/way/1424534269"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.9319,
+          35.6667
+        ]
+      },
+      "properties": {
+        "id": "gpm1-tanger-pv",
+        "name": "Green Power Morocco 1 (Tangier)",
+        "capacity_mw": 30,
+        "fuel_type": "solar",
+        "tech": "Solar PV, 30 MW (34 MWp DC)",
+        "status": "operational",
+        "commissioning_year": 2023,
+        "operator": "Green Power Morocco 1 (GPM Holding / AMEA Power)",
+        "region": "Tanger-Tétouan-Al Hoceïma",
+        "precision": "exact",
+        "source": "Ministry of Energy project page · Amocontract (in service) · position: OpenStreetMap (Daïdaat, Hjar Nhal)",
+        "source_url": "https://www.openstreetmap.org/way/1327843662"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -5.4755,
+          35.8659
+        ]
+      },
+      "properties": {
+        "id": "oued-rmel-floating-pv",
+        "name": "Oued Rmel Floating Solar Plant (Tanger Med)",
+        "capacity_mw": 13,
+        "fuel_type": "solar",
+        "tech": "Floating solar PV, 13 MWp (DC)",
+        "status": "operational",
+        "commissioning_year": 2026,
+        "operator": "Tanger Med Utilities",
+        "region": "Tanger-Tétouan-Al Hoceïma",
+        "precision": "approximate",
+        "source": "pv magazine, 2 July 2026 · position: Oued Rmel reservoir (OpenStreetMap)",
+        "source_url": "https://www.pv-magazine.com/2026/07/02/africas-largest-floating-pv-plant-comes-online-in-morocco/"
+      }
     }
   ]
 }
