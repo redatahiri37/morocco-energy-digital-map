@@ -25,7 +25,8 @@
  * PVGIS does not answer for a city, the build takes that city's PVGIS
  * figures, unrounded, from data/pvgis-cities.json on the live site, which
  * every deploy publishes with the date PVGIS gave them: PVGIS output is a
- * long-term average, so it does not go stale. A city with no published
+ * long-term average, so it does not go stale. If the live site has no such
+ * file, solar/data/pvgis-cities.json is used. A city with no published
  * figures, or with other coordinates or settings, still stops the build.
  *   <out>/data/pvgis-cities.json    the PVGIS figures used, for the next build
  */
@@ -1751,7 +1752,12 @@ async function loadPublished() {
       await new Promise(r => setTimeout(r, 2000 * attempt));
     }
   }
-  throw new Error(`published PVGIS figures unavailable (${PVGIS_JSON_URL}): ${lastErr.message}`);
+  // Not on the live site either: the copy kept in the repo. Without it, an
+  // outage before the first deploy that publishes the file blocks them all.
+  console.warn(`published PVGIS figures unavailable (${PVGIS_JSON_URL}): ${lastErr.message}; using solar/${PVGIS_JSON_PATH}`);
+  const kept = JSON.parse(readFileSync(join(ROOT, "solar", PVGIS_JSON_PATH), "utf8"));
+  publishedCities = new Map(kept.cities.map(c => [c.slug, c]));
+  return publishedCities;
 }
 // The city's PVGIS figures as last published, or an Error saying why not.
 async function publishedPerKw(c) {
