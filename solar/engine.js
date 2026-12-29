@@ -71,7 +71,11 @@ const CONFIG = {
   TARIFF_RISE_OPTIONS: [0, 0.02, 0.04],
   DISCOUNT_RATE: 0.05,         // for NPV
   LIFETIME_YR: 25,
-  OPEX_PCT_CAPEX_YR: 0.01,     // 1%/yr O&M as % of capex
+  OPEX_PCT_CAPEX_YR: 0.01,     // 1%/yr O&M as % of capex, in year one
+  // Upkeep gets dearer too: flat for 25 years, it flattered every size,
+  // the big ones most. An assumption (general prices, not ONEE's), so it
+  // stays put whatever tariff rise the visitor picks.
+  OPEX_INFLATION_YR: 0.02,
 
   // Consumer financing (indicative — Moroccan bank residential green loan)
   LOAN_APR: 0.06,              // 6% annual
@@ -379,7 +383,7 @@ const ROI = {
     const netYear1 = annualSavingsMAD - opex;
     const paybackYr = netYear1 > 0 ? capexMAD / netYear1 : Infinity;
 
-    // 25-yr cashflow with degradation, the yearly tariff rise, opex
+    // 25-yr cashflow with degradation, the yearly tariff rise, opex and its rise
     const cashflow = [];
     let cumulative = -capexMAD;
     cashflow.push({ year: 0, net: -capexMAD, cumulative });
@@ -387,7 +391,7 @@ const ROI = {
       const degrade = Math.pow(1 - CONFIG.DEGRADATION_PCT_YR, y - 1);
       const inflate = Math.pow(1 + tariffRise, y - 1);
       const revenue = annualSavingsMAD * degrade * inflate;
-      const net = revenue - opex;
+      const net = revenue - opex * Math.pow(1 + CONFIG.OPEX_INFLATION_YR, y - 1);
       cumulative += net;
       cashflow.push({ year: y, net, cumulative });
     }

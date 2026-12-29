@@ -86,8 +86,9 @@ ok("default tariff rise is the 2 % CONFIG value", near(rise().npv, rise(0.02).np
 ok("a steeper rise raises NPV and lifetime savings", rise(0).npv < rise(0.02).npv && rise(0.02).npv < rise(0.04).npv
   && rise(0).lifetimeSavingsMAD < rise(0.04).lifetimeSavingsMAD);
 ok("payback and year-one savings ignore the rise", near(rise(0).paybackYr, rise(0.04).paybackYr) && near(rise(0).annualSavingsMAD, rise(0.04).annualSavingsMAD));
-ok("0 %: every year earns year one's savings less degradation", near(rise(0).cashflow[25].net + 3 * 11000 * CONFIG.OPEX_PCT_CAPEX_YR,
+ok("0 %: every year earns year one's savings less degradation", near(rise(0).cashflow[25].net + 3 * 11000 * CONFIG.OPEX_PCT_CAPEX_YR * Math.pow(1 + CONFIG.OPEX_INFLATION_YR, 24),
   rise(0).annualSavingsMAD * Math.pow(1 - CONFIG.DEGRADATION_PCT_YR, 24)));
+ok("year one pays the plain 1 % upkeep", near(rise().cashflow[1].net, rise().annualSavingsMAD - 3 * 11000 * CONFIG.OPEX_PCT_CAPEX_YR));
 ok("sizing passes the rise through", near(Sizing.options({ perKw, monthlyKwh: cons, tariffRise: 0.04 }).all[4].roi.npv,
   ROI.compute({ pv: PV.scale(perKw, 3), monthlyConsumption: cons, capexMAD: 33000, exportAllowed: false, tariffRise: 0.04 }).npv));
 ok("a steeper rise never proposes a smaller best size", Sizing.options({ perKw, monthlyKwh: cons, tariffRise: 0.04 }).best.kw

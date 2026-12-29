@@ -93,7 +93,7 @@ Progressive up to 150 kWh/mo (each tranche at its own price). Above, **selective
 - Feed-in tariff for LV residential **not yet officially published**. Use MV off-peak (0.18 MAD/kWh) as an optimistic upper bound. Off by default in UI.
 
 ### Assumptions in `CONFIG` (easy to swap)
-- Degradation 0.5 %/yr, tariff inflation 2 %/yr, discount rate 5 %, life 25 yr, opex 1 %/yr of capex.
+- Degradation 0.5 %/yr, tariff inflation 2 %/yr, discount rate 5 %, life 25 yr, opex 1 %/yr of capex, rising 2 %/yr.
 - Grid CO₂ factor 0.71 kg/kWh (ONEE 2024 mix).
 - Self-consumption: `D·cons·(1 − exp(−r/D))` with `D` picked by the visitor (0.30 / 0.40 / 0.50, see `solar/README.md` › Model notes). Consumption follows `CONSUMPTION_SEASON`. Both are assumptions — replace with measured MA household load-curve data when available.
 - Sizing proposes two sizes (highest NPV, shortest payback) and a verdict; a quote can be checked against the market range.

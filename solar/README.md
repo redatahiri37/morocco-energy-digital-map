@@ -253,7 +253,7 @@ If any tool grows beyond ~500 LOC, split `app.js` into ES modules and add a ligh
 - **Two sizes** (`Sizing.options`): `best`, the highest net present value over 25 years (the default, also on the city pages and in the chat), and `quick`, the largest size within half a year of the shortest payback. At a flat price per Wc the smallest system always has the shortest payback: real quotes, where small systems cost more per Wc, will move this.
 - **Verdict** (`Sizing.verdict`): payback ≤ 8 years « ça vaut le coup », ≤ 12 « à étudier », beyond « pas encore », with the price per Wc and the bill at which the payback reaches 10 years.
 - **Quote check** (`Quote.check`): a quote's MAD/Wc against 8 / 12 / 15 MAD/Wc (low, fair, high, over), and its payback for this home. Nothing typed there leaves the browser.
-- **Cashflow** uses 0.5%/yr degradation, 2%/yr tariff inflation, 1% opex, 5% discount, 25-yr life. All in `CONFIG` — swap freely.
+- **Cashflow** uses 0.5%/yr degradation, 2%/yr tariff inflation, 1% opex rising 2%/yr, 5% discount, 25-yr life. All in `CONFIG` — swap freely.
 
 ## Known limitations
 
