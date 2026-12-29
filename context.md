@@ -45,6 +45,16 @@ grid economics, infrastructure finance.
 Map correction issues #59, #60, #61 and #70 handled on 2026-11-08 (see the
 handoff below). No open correction issue left.
 
+## Session handoff — 2026-12-29 (solar: desktop landing in two columns)
+- Since #130 the landing was one 640px column at every width: half the
+  screen empty on a desktop, form below the fold. From 960px, `.hero` is a
+  grid: headline, text and drawing on one side, `.hero-form` on the other
+  (mirrored in Arabic). Below 960px nothing moves.
+- Safari: the city menu has its own chevron (appearance: none), and the bill
+  field no longer shows the number arrows, which sat on « MAD ».
+- `analytics.browser.test.mjs` times out on a click, on main too (not in CI):
+  still to look at.
+
 ## Session handoff — 2026-11-09 (map: one Moroccan plant list)
 - This map's docs/data/morocco/power-plants.geojson is the reference; the
   older morocco-grid repo (42 plants, never deployed; README points here
