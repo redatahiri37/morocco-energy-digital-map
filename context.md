@@ -93,9 +93,17 @@ handoff below). No open correction issue left.
   2,120 MW of hydro with it at end 2024, 1,306 without, Ember says 1.31 GW.
   The 88 % given before counted Afourer; it was 84 %. Now 98 %, but read it
   by fuel: oil (1.37 GW against 1.03) and coal (4.26 against 4.09) exceed
-  Ember, solar (0.81 against 1.09) and hydro (1.07 against 1.31) are short.
+  Ember, hydro (1.07 against 1.31) is short.
   Coal's gap would close if Jerada's three 1971 units (165 MW) have closed;
   no source found says so.
+- Solar gap, 2026-12-29: 805 → 1,020 MW against Ember's 1,090 (94 %). Added
+  OCP Oulad Farès 105 MWp and Benguerir 67 MWp (2025), Green Power Morocco 1
+  near Tangier 30 MW (2023), Oued Rmel floating 13 MWp (2026, so not in
+  Ember's 2025 figure). Still out: OCP Foum Tizi 30 MWp (2025), no position
+  found in the press, Nominatim or OSM. Aïn Beni Mathar's 20 MW solar field
+  is counted under gas here. With both, the end-2025 total is 1,057 MW.
+  OCP and Oued Rmel figures are DC (MWp). Coverage overall: 100 %, still
+  helped by the oil and coal excess above.
 
 ## Session handoff — 2026-11-08 (map: water perspective, phase 1)
 - New layer kind `water` (DATA_SCHEMA.md): `category` transfer (line, flow
