@@ -100,8 +100,8 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 .step.active { display: block; }
 
 /* ── Step 1 · landing ───────────────────────────── */
-/* One left-aligned column: the headline with its drawing, the form under
-   it, then the sources and the three steps. */
+/* The headline with its drawing, the form, then the sources and the three
+   steps. One column; from 960px the form sits beside the headline. */
 .landing {
   max-width: 1200px; margin: 0 auto;
   padding: 56px 24px 24px;
@@ -216,9 +216,12 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
 .chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .chip[aria-pressed="true"]:hover { color: #fff; }
 .quick-select {
-  height: 36px; padding: 0 10px; max-width: 100%;
+  /* Own chevron: Safari draws its native menu otherwise, square corners */
+  -webkit-appearance: none; appearance: none;
+  height: 36px; padding-block: 0; padding-inline: 14px 34px; max-width: 100%;
   border: 1px solid var(--border); border-radius: 999px;
-  background: var(--card); color: var(--text);
+  background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235B6678' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 13px center;
+  color: var(--text);
   font: inherit; font-size: 16px;   /* 16 px: iOS does not zoom on focus */
 }
 .quick-select:focus-visible, .chip:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
@@ -229,6 +232,9 @@ html:lang(zgh) * { letter-spacing: 0 !important; }
   font-variant-numeric: lining-nums tabular-nums;
   border: 1px solid var(--border); border-radius: 10px; background: var(--bg, #fff);
 }
+/* The browser's up/down arrows land on the « MAD » unit */
+#quick-bill { -moz-appearance: textfield; appearance: textfield; }
+#quick-bill::-webkit-inner-spin-button, #quick-bill::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 #quick-bill:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 #quick-bill::placeholder { color: #8A94A6; }
 .quick-unit {
@@ -1244,4 +1250,20 @@ html:lang(ar) { --w-font-mono: var(--w-font-ui); }
 }
 /* Arabic sets wider than the 12-character Latin measure */
 html[dir="rtl"] .hero h1 { max-width: 16ch; }
+html[dir="rtl"] .quick-select { background-position: left 13px center; }
 .quick-form, .address-form, .quick-or { max-width: 640px; }
+
+/* Desktop: question and drawing on one side, form on the other, so the
+   form shows without scrolling. */
+@media screen and (min-width: 960px) {
+  .hero {
+    display: grid; column-gap: 56px; align-items: start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+  .hero-head { display: contents; }
+  .hero h1 { grid-area: 1 / 1; margin-bottom: 22px; }
+  .hero .lede { grid-area: 2 / 1; }
+  .sun-art { grid-area: 3 / 1; width: 100%; max-width: 400px; margin: 0; }
+  .hero-form { grid-area: 1 / 2 / span 3; }
+}
