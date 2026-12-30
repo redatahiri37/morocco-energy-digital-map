@@ -85,7 +85,9 @@ async function fetchPerKw(lat, lon) {
   let lastErr;
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const res = await fetch(`${PVGIS_URL}?${params}`, { signal: AbortSignal.timeout(30000) });
+      // During an outage JRC redirects every call to an HTML notice.
+      const res = await fetch(`${PVGIS_URL}?${params}`, { signal: AbortSignal.timeout(30000), redirect: "manual" });
+      if (res.status >= 300 && res.status < 400) throw new Error(`PVGIS unavailable (JRC redirects to ${res.headers.get("location")})`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const totals = data?.outputs?.totals?.fixed;
