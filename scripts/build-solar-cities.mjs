@@ -26,7 +26,7 @@
  * figures, unrounded, from data/pvgis-cities.json on the live site, which
  * every deploy publishes with the date PVGIS gave them: PVGIS output is a
  * long-term average, so it does not go stale. If the live site has no such
- * file, solar/data/pvgis-cities.json is used. A city with no published
+ * file, or rounded figures, solar/data/pvgis-cities.json is used. A city with no published
  * figures, or with other coordinates or settings, still stops the build.
  *   <out>/data/pvgis-cities.json    the PVGIS figures used, for the next build
  */
@@ -1735,6 +1735,7 @@ function barometerCsv(all) {
 // best NPV, a flat curve: the CSV's whole numbers are enough to tip it.
 const PVGIS_JSON_PATH = "data/pvgis-cities.json";
 const PVGIS_JSON_URL = `${SITE}/${PVGIS_JSON_PATH}`;
+const keptCities = () => new Map(JSON.parse(readFileSync(join(ROOT, "solar", PVGIS_JSON_PATH), "utf8")).cities.map(c => [c.slug, c]));
 let publishedCities = null;
 async function loadPublished() {
   if (publishedCities) return publishedCities;
@@ -1745,7 +1746,10 @@ async function loadPublished() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (!Array.isArray(data?.cities)) throw new Error("unexpected JSON");
-      publishedCities = new Map(data.cities.map(c => [c.slug, c]));
+      // Marked rounded: whole kWh from the CSV (#145), as the live file was
+      // on 29 Dec 2026. The copy kept in the repo is closer.
+      const kept = keptCities();
+      publishedCities = new Map(data.cities.map(c => [c.slug, (c.rounded && kept.get(c.slug)) || c]));
       return publishedCities;
     } catch (e) {
       lastErr = e;
@@ -1755,8 +1759,7 @@ async function loadPublished() {
   // Not on the live site either: the copy kept in the repo. Without it, an
   // outage before the first deploy that publishes the file blocks them all.
   console.warn(`published PVGIS figures unavailable (${PVGIS_JSON_URL}): ${lastErr.message}; using solar/${PVGIS_JSON_PATH}`);
-  const kept = JSON.parse(readFileSync(join(ROOT, "solar", PVGIS_JSON_PATH), "utf8"));
-  publishedCities = new Map(kept.cities.map(c => [c.slug, c]));
+  publishedCities = keptCities();
   return publishedCities;
 }
 // The city's PVGIS figures as last published, or an Error saying why not.

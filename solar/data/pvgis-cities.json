@@ -1,5 +1,5 @@
 {
-  "_comment": "PVGIS v5.2 output per kWc at each city centre, rebuilt from the barometer CSV published on 2026-12-21 (whole kWh): decimals are chosen to give back the figures published that day. Used by scripts/build-solar-cities.mjs only when neither PVGIS nor the live site has the figures.",
+  "_comment": "PVGIS v5.2 output per kWc at each city centre, rebuilt from the barometer CSV published on 2026-12-21 (whole kWh): decimals are chosen to give back the figures published that day. Used by scripts/build-solar-cities.mjs only when PVGIS does not answer and the live site has no figures, or rounded ones.",
   "cities": [
     {"slug":"casablanca","lat":33.5731,"lon":-7.5898,"angle":30,"aspect":0,"loss":14,"yieldPerKw":1645.97,"monthlyPerKw":[118.98,117.64,141.72,147.58,151.56,148.6,157.94,157,142.77,133.16,112.26,116.76],"radiationAnnual":2224,"fetchedOn":"2026-12-21"},
     {"slug":"rabat","lat":34.0209,"lon":-6.8416,"angle":30,"aspect":0,"loss":14,"yieldPerKw":1630.03,"monthlyPerKw":[113.78,114.7,138.72,146.55,153.16,150.56,159.01,157.79,143.61,132.29,109.28,110.6],"radiationAnnual":2207,"fetchedOn":"2026-12-21"},
