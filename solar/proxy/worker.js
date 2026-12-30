@@ -360,8 +360,13 @@ function fetchJrc(searchParams) {
   upstream.searchParams.set("outputformat", "json");
   return fetch(upstream, {
     signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
-    // Errors are never cached: a JRC outage must not outlive itself.
-    cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "400-599": 0 } },
+    // During an outage JRC redirects every API call to an HTML notice
+    // (joint-research-centre.ec.europa.eu/temporary-unavailability-services_en),
+    // which answers 200. Followed, it was cached and served as PVGIS data.
+    // So a redirect is an outage, and is not followed.
+    redirect: "manual",
+    // Errors and redirects are never cached: a JRC outage must not outlive itself.
+    cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": 86400, "300-599": 0 } },
   });
 }
 
@@ -433,6 +438,10 @@ export default {
       return errorResponse(request, 504, "PVGIS ne répond pas — réessayez dans quelques instants");
     }
 
+    // A redirect is JRC's maintenance notice: unavailable, not a rejection.
+    if (jrcResponse.status >= 300 && jrcResponse.status < 400) {
+      return errorResponse(request, 503, "PVGIS est indisponible — réessayez plus tard");
+    }
     if (!jrcResponse.ok) {
       const msg = jrcResponse.status === 429
         ? "PVGIS est saturé — réessayez dans une minute"
@@ -442,7 +451,16 @@ export default {
       return errorResponse(request, jrcResponse.status, msg);
     }
 
-    return new Response(jrcResponse.body, {
+    // Only PVGIS JSON goes out as PVGIS JSON, with a day of browser cache:
+    // anything else (an HTML page) is an error, so nobody keeps it.
+    const body = await jrcResponse.text();
+    let data = null;
+    try { data = JSON.parse(body); } catch (_) { /* not JSON */ }
+    if (!data || typeof data !== "object" || !data.outputs) {
+      return errorResponse(request, 502, "PVGIS a renvoyé une réponse inattendue — réessayez plus tard");
+    }
+
+    return new Response(body, {
       status: 200,
       headers: {
         "content-type": "application/json; charset=utf-8",

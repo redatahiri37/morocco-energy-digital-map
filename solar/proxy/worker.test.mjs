@@ -107,7 +107,7 @@ ok("body over 8 KB in bytes → nothing written", r.status===204 && written.leng
 
 // 13. /pvcalc: raw text never forwarded, lat/lon required
 const seen = [];
-globalThis.fetch = async (u, init) => { seen.push({ u: String(u), init }); return new Response("{}", { status: 200 }); };
+globalThis.fetch = async (u, init) => { seen.push({ u: String(u), init }); return new Response('{"outputs":{}}', { status: 200 }); };
 for (const q of ["lat=&lon=", "lat=0x21&lon=-7", "lat=1e1&lon=-7", "lat=%2033%20&lon=-7", "peakpower=3"]) {
   r = await worker.fetch(new Request("https://w.dev/pvcalc?"+q, { headers:{Origin:ORIGIN} }), env);
   ok("pvcalc rejects "+q, r.status === 400, "got "+r.status);
@@ -116,7 +116,23 @@ ok("nothing forwarded for rejected input", seen.length === 0, JSON.stringify(see
 r = await worker.fetch(new Request("https://w.dev/pvcalc?lon=-7.589612&lat=33.573109&peakpower=3.50&aspect=-45", { headers:{Origin:ORIGIN} }), env);
 ok("valid pvcalc → 200", r.status === 200, "got "+r.status);
 ok("forwarded normalised", seen[0] && seen[0].u.includes("lat=33.5731") && seen[0].u.includes("lon=-7.5896") && seen[0].u.includes("peakpower=3.5&"), seen[0] && seen[0].u);
-ok("errors not edge-cached", seen[0] && seen[0].init.cf.cacheTtlByStatus["400-599"] === 0);
+ok("errors and redirects not edge-cached", seen[0] && seen[0].init.cf.cacheTtlByStatus["300-599"] === 0);
+ok("redirects not followed", seen[0] && seen[0].init.redirect === "manual");
+
+// 13b. JRC down: its maintenance redirect, or an HTML page with 200, is an
+// error with no cache, never PVGIS data (24 Dec 2026: served as JSON, cached a day).
+const pv = () => worker.fetch(new Request("https://w.dev/pvcalc?lat=33.5731&lon=-7.5898&peakpower=1", { headers:{Origin:ORIGIN} }), env);
+globalThis.fetch = async () => new Response(null, { status: 302, headers: { location: "https://joint-research-centre.ec.europa.eu/temporary-unavailability-services_en" } });
+r = await pv();
+ok("JRC redirect → 503, JSON error", r.status === 503 && (await r.json()).status === 503, "got "+r.status);
+ok("…not cacheable", !/max-age=86400/.test(r.headers.get("cache-control") || ""), r.headers.get("cache-control"));
+globalThis.fetch = async () => new Response("<!DOCTYPE html><html>Temporary unavailability</html>", { status: 200 });
+r = await pv();
+ok("HTML with 200 → 502, JSON error", r.status === 502 && (await r.json()).status === 502, "got "+r.status);
+ok("…not cacheable", !/max-age=86400/.test(r.headers.get("cache-control") || ""), r.headers.get("cache-control"));
+globalThis.fetch = async () => new Response('{"outputs":{"totals":{"fixed":{"E_y":1650}}}}', { status: 200 });
+r = await pv();
+ok("PVGIS JSON still passes through, a day of cache", r.status === 200 && (await r.json()).outputs.totals.fixed.E_y === 1650 && /max-age=86400/.test(r.headers.get("cache-control")));
 ok("nosniff on responses", r.headers.get("x-content-type-options") === "nosniff");
 
 // 14. rate limit without the binding: per-isolate fallback, separate buckets
