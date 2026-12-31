@@ -352,6 +352,8 @@
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2.5 3.5 7v10l8.5 4.5 8.5-4.5V7L12 2.5zM3.5 7 12 11.5 20.5 7M12 11.5v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
               <span id="view3d-label">Voir en 3D</span>
             </button>
+            <!-- Augmented reality: ar.js writes the label and the sheet -->
+            <button type="button" class="map-3d-btn map-ar-btn" id="ar-btn" aria-haspopup="dialog" hidden></button>
           </div>
           <div class="sun-bar" id="sun-bar" hidden>
             <div class="sun-row">
@@ -605,6 +607,7 @@
 <script src="analytics.js" defer></script>
 <script src="engine.js" defer></script>
 <script src="copro.js" defer></script>
+<script src="ar.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

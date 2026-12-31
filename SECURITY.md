@@ -71,6 +71,9 @@ Please do not post a working exploit or a credential in a public issue.
    page loads MapLibre from `app.js` (3D view, on click): its path and
    hashes are in `CONFIG.MAPLIBRE_JS` / `MAPLIBRE_CSS` (`engine.js`), which solar.yml
    checks against the files.
+   three.js (AR view) is a bundle: set the version in
+   `scripts/vendor-three-ar.sh`, run it, put the hash it prints in
+   `CONFIG.THREE_AR`.
 4. CI (`check-sri.mjs`) and the map/solar test suites must pass.
 
 ## Settings only the owner can change (GitHub and Cloudflare)
@@ -172,6 +175,10 @@ count against the Worker's daily quota (below). If they ever eat it, drop
 ## Accepted risks
 
 - **Cloudflare secrets as repository secrets** (above).
+- **Pull request previews use the same Cloudflare secrets.** The `preview`
+  job of solar.yml publishes a pull request of this repository (never a
+  fork's) at `pr-<number>.atlas-solar.pages.dev`. Moving the secrets to
+  `production` stops it, unless `preview` gets its own token.
 - **Worker quota.** The Worker runs on the Workers Free plan (100,000
   requests a day). A flood from many addresses could use it up for the
   day; the per-IP limit does not stop that. CSP reports count against the

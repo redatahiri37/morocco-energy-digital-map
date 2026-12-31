@@ -572,6 +572,18 @@ Rules the owner set:
 - Cloud sessions can't reach the live site, tile servers or satellite imagery;
   test with Playwright + vendored MapLibre (morocco-grid `vendor/maplibre-gl`).
 
+## Session handoff — 2026-12-31 (AR prototype on the solar simulator)
+- « Voir chez moi (AR) » under « Voir en 3D » on the roof map (`solar/ar.js`):
+  real size or a 0.5 m miniature; AR Quick Look (iPhone), WebXR (Android),
+  QR code (computer). View3D.geometry() now feeds both the 3D view and AR.
+- NOT tried on a real phone: test Safari on an iPhone (blob: USDZ under our
+  CSP) and Chrome on an ARCore phone before merging. Both need https, so a
+  Cloudflare preview or the live site.
+- The Tamazight page has the button; its sheet is in French, awaiting a
+  native speaker. Darija texts need a read too.
+- Next ideas: panel count while in AR, VR on a headset, an AR relief of
+  Morocco for the energy map.
+
 ## Decisions Log
 - 2026-04-11: Map stack → Mapbox GL JS (simpler, better docs, used by enersite.app)
 - 2026-04-11: Blog platform → Substack (free tier, existing account, zero setup)
