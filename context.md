@@ -52,6 +52,11 @@ handoff below). No open correction issue left.
   (mirrored in Arabic). Below 960px nothing moves.
 - Safari: the city menu has its own chevron (appearance: none), and the bill
   field no longer shows the number arrows, which sat on « MAD ».
+- PVGIS is down 23 Dec 2026 to 3 Jan 2027 (JRC notice). Solar deploys failed
+  from 24 Dec until #145 read the live CSV, whose whole kWh moved the size at
+  1,200 MAD in three cities. #144 replaces that with
+  `solar/data/pvgis-cities.json`, rebuilt from the CSV of 21 Dec (same sizes,
+  savings and payback), used when the live file is missing or rounded.
 - `analytics.browser.test.mjs` times out on a click, on main too (not in CI):
   still to look at.
 

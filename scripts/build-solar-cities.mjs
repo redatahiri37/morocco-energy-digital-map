@@ -25,8 +25,8 @@
  * PVGIS does not answer for a city, the build takes that city's PVGIS
  * figures, unrounded, from data/pvgis-cities.json on the live site, which
  * every deploy publishes with the date PVGIS gave them: PVGIS output is a
- * long-term average, so it does not go stale. While that file has never
- * been published, the barometer CSV, rounded, stands in. A city with no published
+ * long-term average, so it does not go stale. If the live site has no such
+ * file, or rounded figures, solar/data/pvgis-cities.json is used. A city with no published
  * figures, or with other coordinates or settings, still stops the build.
  *   <out>/data/pvgis-cities.json    the PVGIS figures used, for the next build
  */
@@ -1737,6 +1737,7 @@ function barometerCsv(all) {
 // best NPV, a flat curve: the CSV's whole numbers are enough to tip it.
 const PVGIS_JSON_PATH = "data/pvgis-cities.json";
 const PVGIS_JSON_URL = `${SITE}/${PVGIS_JSON_PATH}`;
+const keptCities = () => new Map(JSON.parse(readFileSync(join(ROOT, "solar", PVGIS_JSON_PATH), "utf8")).cities.map(c => [c.slug, c]));
 let publishedCities = null;
 async function loadPublished() {
   if (publishedCities) return publishedCities;
@@ -1747,41 +1748,21 @@ async function loadPublished() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (!Array.isArray(data?.cities)) throw new Error("unexpected JSON");
-      publishedCities = new Map(data.cities.map(c => [c.slug, c]));
+      // Marked rounded: whole kWh from the CSV (#145), as the live file was
+      // on 29 Dec 2026. The copy kept in the repo is closer.
+      const kept = keptCities();
+      publishedCities = new Map(data.cities.map(c => [c.slug, (c.rounded && kept.get(c.slug)) || c]));
       return publishedCities;
     } catch (e) {
       lastErr = e;
       await new Promise(r => setTimeout(r, 2000 * attempt));
     }
   }
-  try { publishedCities = await loadPublishedCsv(); }
-  catch (e) { throw new Error(`published PVGIS figures unavailable (${PVGIS_JSON_URL}): ${lastErr.message}; (${CSV_URL}): ${e.message}`); }
+  // Not on the live site either: the copy kept in the repo. Without it, an
+  // outage before the first deploy that publishes the file blocks them all.
+  console.warn(`published PVGIS figures unavailable (${PVGIS_JSON_URL}): ${lastErr.message}; using solar/${PVGIS_JSON_PATH}`);
+  publishedCities = keptCities();
   return publishedCities;
-}
-// The JSON is only there once a deploy has succeeded with it. Before that,
-// the CSV has the same figures in whole kWh, which can move the recommended
-// size of a city or two by a step until PVGIS is back. It does not state
-// its settings: these are the ones it has always been published with.
-const CSV_SETTINGS = { angle: 30, aspect: 0, loss: 14 };
-async function loadPublishedCsv() {
-  const res = await fetch(CSV_URL, { signal: AbortSignal.timeout(30000) });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const [head, ...rows] = (await res.text()).replace(/^\uFEFF/, "").trim().split(/\r?\n/)
-    .map(line => [...line.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map(m => m[1] !== undefined ? m[1].replace(/""/g, '"') : m[2]));
-  const need = ["slug", "latitude", "longitude", "production_kwh_par_kwc_an", "irradiation_kwh_m2_an", "mise_a_jour",
-    ...MONTHS_EN.map(m => `production_kwh_par_kwc_${m.toLowerCase()}`)];
-  const missing = need.filter(k => !head.includes(k));
-  if (missing.length) throw new Error(`not the expected CSV (no ${missing[0]} column)`);
-  return new Map(rows.map(row => {
-    const at = (k) => row[head.indexOf(k)];
-    return [at("slug"), {
-      ...CSV_SETTINGS, lat: Number(at("latitude")), lon: Number(at("longitude")),
-      yieldPerKw: Number(at("production_kwh_par_kwc_an")),
-      monthlyPerKw: MONTHS_EN.map(m => Number(at(`production_kwh_par_kwc_${m.toLowerCase()}`))),
-      radiationAnnual: Number(at("irradiation_kwh_m2_an")) || undefined,
-      fetchedOn: at("mise_a_jour"), rounded: true,
-    }];
-  }));
 }
 // The city's PVGIS figures as last published, or an Error saying why not.
 async function publishedPerKw(c) {
@@ -1793,7 +1774,7 @@ async function publishedPerKw(c) {
     return new Error(`${c.name}: the published figures are for other settings (${p.lat},${p.lon}, ${p.angle}°/${p.aspect}°, loss ${p.loss})`);
   if (!(p.yieldPerKw > 1000 && p.yieldPerKw < 2500) || !Array.isArray(p.monthlyPerKw) || p.monthlyPerKw.length !== 12 || !p.monthlyPerKw.every(v => v > 0))
     return new Error(`${c.name}: published figures are incomplete`);
-  return { yieldPerKw: p.yieldPerKw, monthlyPerKw: p.monthlyPerKw, radiationAnnual: p.radiationAnnual, fetchedOn: p.fetchedOn, rounded: p.rounded };
+  return { yieldPerKw: p.yieldPerKw, monthlyPerKw: p.monthlyPerKw, radiationAnnual: p.radiationAnnual, fetchedOn: p.fetchedOn };
 }
 
 // ── Build ───────────────────────────────────────────
@@ -1827,7 +1808,7 @@ for (const c of cities) {
       const pub = await publishedPerKw(c);
       if (pub instanceof Error) throw new Error(`${pvgisErr.message}; no fallback: ${pub.message}`);
       perKw = pub;
-      fromPublished.push(`${c.name} (PVGIS ${pub.fetchedOn}${pub.rounded ? ", rounded" : ""})`);
+      fromPublished.push(`${c.name} (PVGIS ${pub.fetchedOn})`);
     }
   }
   if (!offline && !(perKw.yieldPerKw > 1000 && perKw.yieldPerKw < 2500))
@@ -1868,7 +1849,7 @@ if (!offline) write(PVGIS_JSON_PATH, JSON.stringify({
   cities: cities.map(c => ({
     slug: c.slug, lat: c.lat, lon: c.lon, angle: ANGLE, aspect: ASPECT, loss: CONFIG.PVGIS_LOSS,
     yieldPerKw: c.result.yieldPerKw, monthlyPerKw: c.result.monthlyPerKw, radiationAnnual: c.result.radiationAnnual,
-    fetchedOn: c.result.fetchedOn, rounded: c.result.rounded,   // rounded: from the CSV
+    fetchedOn: c.result.fetchedOn,
   })),
 }, null, 1) + "\n");
 if (ogSrc) {
