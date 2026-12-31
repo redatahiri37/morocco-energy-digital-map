@@ -71,6 +71,9 @@ Please do not post a working exploit or a credential in a public issue.
    page loads MapLibre from `app.js` (3D view, on click): its path and
    hashes are in `CONFIG.MAPLIBRE_JS` / `MAPLIBRE_CSS` (`engine.js`), which solar.yml
    checks against the files.
+   three.js (AR view) is a bundle: set the version in
+   `scripts/vendor-three-ar.sh`, run it, put the hash it prints in
+   `CONFIG.THREE_AR`.
 4. CI (`check-sri.mjs`) and the map/solar test suites must pass.
 
 ## Settings only the owner can change (GitHub and Cloudflare)

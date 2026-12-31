@@ -955,8 +955,9 @@ const View3D = {
     this._ready = new Promise(r => this.map.once("load", r));
   },
 
-  // GeoJSON for the roof, the panels and their shadows, in [lon, lat].
-  features() {
+  // The roof, the proposed panels and the shadows they cast on it, in the
+  // roof's local metres. Shared by this view and the AR models (ar.js).
+  geometry() {
     const info = UI.roofLayout();
     if (!info) return null;
     const p = State.params, rad = Math.PI / 180;
@@ -965,21 +966,6 @@ const View3D = {
     const panels = info.panels.slice(0, needed);
     const rise = CONFIG.PANEL_L_M * Math.sin(p.angle * rad);
     const front = CONFIG.RACK_FRONT_M;
-    const ring = (pts) => { const ll = Roof.toLatLng(pts, info.o).map(([la, lo]) => [lo, la]); return [[...ll, ll[0]]]; };
-    const feat = (pts, base, height) => ({ type: "Feature", properties: { base, height }, geometry: { type: "Polygon", coordinates: ring(pts) } });
-    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-
-    // Corners A, B: the low front edge (toward the sun); D, C: the back.
-    const N = p.angle > 0 ? 10 : 1;
-    const strips = [];
-    for (const [A, B, C, D] of panels) {
-      for (let i = 0; i < N; i++) {
-        const s0 = i / N, s1 = (i + 1) / N;
-        const z0 = roofH + front + rise * s0;
-        strips.push(feat([lerp(A, D, s0), lerp(B, C, s0), lerp(B, C, s1), lerp(A, D, s1)], z0, z0 + rise / N + 0.05));
-      }
-    }
-
     const roofPts = Roof.toLocal(State.roof.latlngs, info.o);
     const sun = Sun.position(info.o.lat, Sun.DAYS[this.day], this.hour);
     const shadows = [];
@@ -992,9 +978,32 @@ const View3D = {
       for (const [A, B, C, D] of panels) {
         const quad = [off(A, front), off(B, front), off(C, front + rise), off(D, front + rise)];
         const onRoof = Roof.clipConvex(Roof.hull(quad), hull);
-        if (onRoof.length >= 3) shadows.push(feat(onRoof, roofH + 0.02, roofH + 0.05));
+        if (onRoof.length >= 3) shadows.push(onRoof);
       }
     }
+    return { o: info.o, sun, roofH, roofPts, panels, rise, front, shadows };
+  },
+
+  // The same as GeoJSON for MapLibre, in [lon, lat].
+  features() {
+    const g = this.geometry();
+    if (!g) return null;
+    const { sun, roofH, roofPts, rise, front } = g;
+    const ring = (pts) => { const ll = Roof.toLatLng(pts, g.o).map(([la, lo]) => [lo, la]); return [[...ll, ll[0]]]; };
+    const feat = (pts, base, height) => ({ type: "Feature", properties: { base, height }, geometry: { type: "Polygon", coordinates: ring(pts) } });
+    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+    // Corners A, B: the low front edge (toward the sun); D, C: the back.
+    const N = rise > 0 ? 10 : 1;
+    const strips = [];
+    for (const [A, B, C, D] of g.panels) {
+      for (let i = 0; i < N; i++) {
+        const s0 = i / N, s1 = (i + 1) / N;
+        const z0 = roofH + front + rise * s0;
+        strips.push(feat([lerp(A, D, s0), lerp(B, C, s0), lerp(B, C, s1), lerp(A, D, s1)], z0, z0 + rise / N + 0.05));
+      }
+    }
+    const shadows = g.shadows.map(s => feat(s, roofH + 0.02, roofH + 0.05));
     return {
       sun, roofH,
       building: { type: "FeatureCollection", features: [feat(roofPts, 0, roofH)] },
@@ -1822,7 +1831,7 @@ const UI = {
   // numbers the score needs (target size, yield, payback).
   renderRoof(info, m, { fit = false } = {}) {
     const on = !!info;
-    ["roof-summary", "roof-stats", "view3d-btn"].forEach(id => { $(id).hidden = !on; });
+    ["roof-summary", "roof-stats", "view3d-btn", "ar-btn"].forEach(id => { $(id).hidden = !on; });
     $("roof-legend").hidden = !on || View3D.open;
     if (!on) { View3D.close(); return; }
     View3D.update();   // follows size, tilt and orientation while open
@@ -2289,6 +2298,7 @@ document.addEventListener("DOMContentLoaded", () => {
   Copro.init(() => UI.recalc());   // before UI.init: a shared link may carry the mode
   UI.init();
   View3D.init();
+  AR.init();
   Tooltips.init();
   Depth.init();
   Installers.init();
