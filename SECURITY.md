@@ -175,6 +175,10 @@ count against the Worker's daily quota (below). If they ever eat it, drop
 ## Accepted risks
 
 - **Cloudflare secrets as repository secrets** (above).
+- **Pull request previews use the same Cloudflare secrets.** The `preview`
+  job of solar.yml publishes a pull request of this repository (never a
+  fork's) at `pr-<number>.atlas-solar.pages.dev`. Moving the secrets to
+  `production` stops it, unless `preview` gets its own token.
 - **Worker quota.** The Worker runs on the Workers Free plan (100,000
   requests a day). A flood from many addresses could use it up for the
   day; the per-IP limit does not stop that. CSP reports count against the

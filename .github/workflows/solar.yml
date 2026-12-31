@@ -3,10 +3,10 @@ name: solar-deploy
 on:
   push:
     branches: [main]
-    paths: ['solar/**', 'scripts/check-sri.mjs', 'scripts/build-solar-cities.mjs', 'scripts/build-solar-i18n.mjs', 'scripts/render-og.mjs', 'scripts/indexnow-ping.mjs', 'docs/brand.css', 'docs/fonts/**', 'docs/*.svg', '.github/workflows/solar.yml']
+    paths: ['solar/**', 'scripts/check-sri.mjs', 'scripts/stage-solar.sh', 'scripts/build-solar-cities.mjs', 'scripts/build-solar-i18n.mjs', 'scripts/render-og.mjs', 'scripts/indexnow-ping.mjs', 'docs/brand.css', 'docs/fonts/**', 'docs/*.svg', '.github/workflows/solar.yml']
   pull_request:
     branches: [main]
-    paths: ['solar/**', 'scripts/check-sri.mjs', 'scripts/build-solar-cities.mjs', 'scripts/build-solar-i18n.mjs', 'scripts/render-og.mjs', 'scripts/indexnow-ping.mjs', 'docs/brand.css', 'docs/fonts/**', 'docs/*.svg', '.github/workflows/solar.yml']
+    paths: ['solar/**', 'scripts/check-sri.mjs', 'scripts/stage-solar.sh', 'scripts/build-solar-cities.mjs', 'scripts/build-solar-i18n.mjs', 'scripts/render-og.mjs', 'scripts/indexnow-ping.mjs', 'docs/brand.css', 'docs/fonts/**', 'docs/*.svg', '.github/workflows/solar.yml']
   workflow_dispatch:   # "Run workflow" button: redeploy main without a code change
 
 # Read-only token for every job: deploys use the Cloudflare secrets, not
@@ -158,39 +158,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Only what the page loads: keeps the Worker source, tests and notes
-      # off the public site.
+      # Only what the page loads, in _site.
       - name: Stage the public files
-        run: |
-          set -e
-          mkdir _site
-          cp solar/index.html solar/engine.js solar/pumping.js solar/app.js solar/copro.js solar/ar.js solar/analytics.js solar/style.css \
-             solar/brand.css solar/mark.svg solar/favicon.svg \
-             solar/pages.css solar/robots.txt solar/_headers _site/
-          # Search engine ownership proofs (Google Search Console, Bing
-          # Webmaster Tools): they must stay at the site root for good.
-          cp solar/google2c002ad2b9798cb9.html solar/BingSiteAuth.xml _site/
-          cp -r solar/fonts _site/fonts
-          cp -r solar/vendor _site/vendor
-          cp -r solar/installers _site/installers
-          cp -r solar/.well-known _site/.well-known
-          # The chat assistant prototype, reached by a private link (noindex).
-          cp -r solar/chat _site/chat
-          # The solar pumping simulator for farmers (its tests stay out).
-          mkdir _site/pompage
-          cp solar/pompage/index.html solar/pompage/pompage.js solar/pompage/pompage.css _site/pompage/
-          # City list for « Choisissez votre ville » when an address is not found
-          mkdir _site/data
-          cp solar/data/cities.json _site/data/
-          # New asset URLs on every deploy: Cloudflare's browser cache would
-          # otherwise serve the previous style.css / app.js with the new page.
-          V="${GITHUB_SHA::8}"
-          sed -i -E 's#((href|src)="(style\.css|brand\.css|engine\.js|copro\.js|ar\.js|app\.js|analytics\.js))"#\1?v='"$V"'"#g' _site/index.html
-          test "$(grep -c "?v=$V" _site/index.html)" -eq 7
-          sed -i -E 's#((href|src)="(\.\./style\.css|\.\./brand\.css|chat\.css|chat\.js))"#\1?v='"$V"'"#g' _site/chat/index.html
-          test "$(grep -c "?v=$V" _site/chat/index.html)" -eq 4
-          sed -i -E 's#((href|src)="(\.\./style\.css|\.\./brand\.css|\.\./engine\.js|\.\./pumping\.js|pompage\.css|pompage\.js))"#\1?v='"$V"'"#g' _site/pompage/index.html
-          test "$(grep -c "?v=$V" _site/pompage/index.html)" -eq 6
+        run: bash scripts/stage-solar.sh
 
       # One static page per city (ville/<slug>/), the comparison table
       # (villes/), sitemap.xml and llms.txt, with PVGIS figures fetched now
@@ -226,3 +196,38 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         run: node scripts/indexnow-ping.mjs _site
+
+  # A public preview of a pull request at pr-<number>.atlas-solar.pages.dev
+  # (kept out of search engines by Cloudflare), to try on a phone what a
+  # desktop browser cannot show, such as AR. Never the live site: --branch is
+  # not main. Pull requests from this repository only: a fork gets no secret.
+  # City pages carry approximate figures (no PVGIS call) and no share image.
+  preview:
+    needs: check
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: https://pr-${{ github.event.pull_request.number }}.atlas-solar.pages.dev
+    concurrency:
+      group: pages-preview-atlas-solar-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Stage the public files
+        run: bash scripts/stage-solar.sh
+
+      - name: Build the city pages and the translated simulator
+        run: |
+          set -e
+          node scripts/build-solar-cities.mjs _site --offline --version "${GITHUB_SHA::8}" --og-src _og
+          node scripts/build-solar-i18n.mjs _site --version "${GITHUB_SHA::8}"
+
+      - name: Deploy the preview
+        uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
+        with:
+          wranglerVersion: "4.147.0"   # same pin as the deploy job
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=atlas-solar --branch=pr-${{ github.event.pull_request.number }} --commit-dirty=true
