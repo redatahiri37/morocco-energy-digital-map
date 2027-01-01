@@ -36,6 +36,7 @@ solar/          (repo root — its own Cloudflare Pages project)
 ├── engine.js        The figures: CONFIG, PV, Tariff, ROI, Finance, Sizing, Quote (shared with the city pages and the chat)
 ├── engine.test.mjs  Its tests: `node solar/engine.test.mjs`
 ├── app.js           The simulator: Geocoder, PVGIS, Chart_, Roof, MapView, UI
+├── ar.js            « Voir chez moi (AR) »: the proposed panels in augmented reality
 ├── analytics.js     Cookieless usage beacon (see ANALYTICS.md)
 ├── chat/            Chat assistant page (prototype, private link)
 ├── pumping.js       Solar pumping engine: water need, array and pump size, fuel baseline, FDA aid
@@ -114,6 +115,11 @@ without network: `node scripts/build-solar-cities.mjs /tmp/out --offline`
 - **MapLibre GL 4.7.1** — the « Voir en 3D » view of the roof, loaded only on
   that click (`vendor/maplibre-gl-4.7.1`, the energy map's copy; hashes in
   `CONFIG.MAPLIBRE_*`, checked by CI)
+- **three.js 0.180.0** — the AR models, loaded when the AR sheet opens on a
+  phone that supports it. `vendor/three-0.180.0/three-ar.js` is a bundle of
+  the parts used, rebuilt by `scripts/vendor-three-ar.sh` (same bytes each
+  time); hash in `CONFIG.THREE_AR`
+- **qrcode-generator 2.0.4** — the AR sheet's QR code on a computer
 - **Esri World Imagery** — default basemap, zoomed on the roof (token-free, not open data); OpenStreetMap tiles as the other layer (ODbL).
 - **Nominatim** — address geocoding (`countrycodes=ma`, French locale)
 - **Overpass API** — building footprint around the address
@@ -246,6 +252,15 @@ If any tool grows beyond ~500 LOC, split `app.js` into ES modules and add a ligh
   hull). MapLibre extrudes flat prisms only, so a tilted panel is a stair
   of 10 strips. An illustration: roof obstacles and the neighbours'
   shadows are unknown, and the page says so. It changes no figure.
+
+- **AR** (« Voir chez moi (AR) », `ar.js`): the 3D view's geometry as two
+  models, the panels at real size with the roof's outline and a north arrow,
+  and the house 0.5 m wide. iPhone and iPad: a USDZ file made in the page,
+  opened by AR Quick Look. Android Chrome with ARCore: WebXR. Computer: a QR
+  code of the page's address (a hand-drawn roof is not in it). AR does not
+  know north: the visitor turns the outline onto the roof's edges. Neither
+  route gives the page the camera picture. Test: `node
+  solar/ar.browser.test.mjs`; AR itself needs a real phone.
 
 - **PVGIS** uses PVGIS-SARAH3 radiation DB (satellite-derived, 5×5 km, 1990–2020 climatology). Systematic bias typically ±5% for MA.
 - **Self-consumption**: self-consumed kWh = `D · consumption · (1 − exp(−r / D))`, `r` = production / consumption, `D` = the share of the home's consumption that falls in sunny hours. The visitor picks `D` with « En journée, quelqu'un est à la maison ? »: 0.30 (nobody), 0.40 (sometimes, the default), 0.50 (yes, or cooling runs). With `D` = 0.33 the curve gives the figures measured on European homes without a battery; the Moroccan values are assumptions, no public load curves exist. The hint under the question shows the savings at both ends.

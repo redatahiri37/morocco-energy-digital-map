@@ -105,6 +105,10 @@ const CONFIG = {
   // the page says so: OpenStreetMap rarely knows a Moroccan house's height.
   MAPLIBRE_JS: { url: "/vendor/maplibre-gl-4.7.1/maplibre-gl.js", sri: "sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" },
   MAPLIBRE_CSS: { url: "/vendor/maplibre-gl-4.7.1/maplibre-gl.css", sri: "sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" },
+  // AR view (ar.js), loaded when its sheet opens. three-ar.js is built by
+  // scripts/vendor-three-ar.sh.
+  THREE_AR: { url: "/vendor/three-0.180.0/three-ar.js", sri: "sha384-J5HD62feDk7LiOb/H708dGeMIxidXNhklZoEJNJFmt+dRa/PlwBRRUVVhPn/atxK" },
+  QRCODE_JS: { url: "/vendor/qrcode-generator-2.0.4/qrcode.js", sri: "sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA" },
   STOREY_M: 3,           // one storey
   DEFAULT_STOREYS: 2,    // when OpenStreetMap has no building:levels or height
   MAX_STOREYS: 12,

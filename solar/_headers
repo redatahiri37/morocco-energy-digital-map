@@ -17,7 +17,7 @@
 /*
   Content-Security-Policy: default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: blob: https://server.arcgisonline.com https://*.tile.openstreetmap.org; font-src 'self'; connect-src 'self' https://nominatim.openstreetmap.org https://overpass-api.de https://solar-pvgis.redatahiri.workers.dev https://server.arcgisonline.com https://cloudflareinsights.com; worker-src blob:; child-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests; report-uri https://solar-pvgis.redatahiri.workers.dev/csp; report-to csp
   Reporting-Endpoints: csp="https://solar-pvgis.redatahiri.workers.dev/csp"
-  Permissions-Policy: geolocation=(self), camera=(), microphone=(), interest-cohort=()
+  Permissions-Policy: geolocation=(self), xr-spatial-tracking=(self), camera=(), microphone=(), interest-cohort=()
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
