@@ -26,6 +26,12 @@ DAYS="${1:-7}"
 FORMAT="${2:-table}"
 DATASET="solar_events"
 
+# DAYS goes into the SQL text: digits only.
+if ! [[ "$DAYS" =~ ^[1-9][0-9]{0,3}$ ]]; then
+  echo "usage: scripts/solar-stats.sh [days] [raw]   (days: a whole number, 1-9999)" >&2
+  exit 2
+fi
+
 : "${CF_ACCOUNT_ID:?set CF_ACCOUNT_ID}"
 : "${CF_API_TOKEN:?set CF_API_TOKEN}"
 

@@ -28,6 +28,7 @@ import sys
 import urllib.error
 import urllib.request
 
+# SQL dialect: Analytics Engine has no CASE or multiIf; use nested if().
 API = "https://api.cloudflare.com/client/v4/accounts/{acct}/analytics_engine/sql"
 
 
@@ -42,6 +43,8 @@ def run_sql(acct, token, sql):
         body = json.load(r)
     if isinstance(body, dict) and body.get("success") is False:
         raise RuntimeError(json.dumps(body.get("errors", body))[:300])
+    if not isinstance(body, dict):   # an error body or a proxy page, not a result
+        raise RuntimeError("unexpected response: " + json.dumps(body)[:300])
     return body.get("data") or []
 
 
@@ -110,6 +113,13 @@ def main():
             SELECT blob1 AS stage, COUNT(DISTINCT blob2) AS sessions
             FROM {d} WHERE {since} GROUP BY stage""")}
 
+        # Estimates that came from a typed address. Most sessions never type
+        # one (city chip, geolocation, shared link), so all estimates over
+        # typed intent would read well above 100 %.
+        typed = sum(int(r["sessions"]) for r in q(f"""
+            SELECT COUNT(DISTINCT blob2) AS sessions
+            FROM {d} WHERE {since} AND blob1 = 'estimate' AND blob6 = 'typed'"""))
+
         daily = q(f"""
             SELECT toDate(timestamp) AS day, SUM(_sample_interval) AS views,
                    COUNT(DISTINCT blob2) AS sessions
@@ -126,11 +136,10 @@ def main():
             GROUP BY device ORDER BY sessions DESC""")
 
         payback = q(f"""
-            SELECT CASE WHEN double9 = 0 THEN 'never (25 yr)'
-                        WHEN double9 < 5 THEN '< 5 yr'
-                        WHEN double9 < 8 THEN '5-8 yr'
-                        WHEN double9 < 12 THEN '8-12 yr'
-                        ELSE '12+ yr' END AS payback_band,
+            SELECT if(double9 = 0, 'never (25 yr)',
+                   if(double9 < 5, '< 5 yr',
+                   if(double9 < 8, '5-8 yr',
+                   if(double9 < 12, '8-12 yr', '12+ yr')))) AS payback_band,
                    COUNT(DISTINCT blob2) AS sessions
             FROM {d} WHERE {since} AND blob1 = 'outcome'
             GROUP BY payback_band ORDER BY sessions DESC""")
@@ -170,7 +179,7 @@ def main():
     print(hdr)
     print("### The four numbers\n")
     print(f"- **Activation** (reached an estimate): {pct(est, views)}")
-    print(f"- **Intent → estimate** (typed, then got an answer): {pct(est, intent)}")
+    print(f"- **Intent → estimate** (typed, then got an answer): {pct(typed, intent)}")
     print(f"- **Address dead-ends**: {pct(fails, intent)} of sessions that started typing")
     print(f"- **Degraded answers** (PVGIS fallback): {pct(fallback, est)} of estimates\n")
 

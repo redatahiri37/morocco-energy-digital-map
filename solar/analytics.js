@@ -56,8 +56,9 @@ const Analytics = {
 
   // A visitor who has asked not to be tracked is not tracked. No exceptions.
   _optedOut() {
-    return navigator.doNotTrack === "1" ||
-           window.doNotTrack === "1" ||
+    // "yes" is how older Safari, Firefox and IE wrote it.
+    return ["1", "yes"].includes(navigator.doNotTrack) ||
+           ["1", "yes"].includes(window.doNotTrack) ||
            navigator.globalPrivacyControl === true;
   },
 
@@ -114,15 +115,22 @@ const Analytics = {
     clearTimeout(this._timer);
     this._timer = null;
     if (!this._enabled || !this._queue.length) return;
-    const body = JSON.stringify({ sid: this._sid, ev: this._queue.splice(0) });
+    const events = this._queue.splice(0);
+    const body = JSON.stringify({ sid: this._sid, ev: events });
     try {
       // text/plain keeps this a simple request (no preflight).
       const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
       if (!navigator.sendBeacon || !navigator.sendBeacon(this.ENDPOINT, blob)) {
         fetch(this.ENDPOINT, { method: "POST", body, keepalive: true, mode: "cors" })
-          .catch(() => {});
+          .catch(() => this._requeue(events));
       }
     } catch (e) { /* analytics must never break the product */ }
+  },
+
+  // Unsent events leave with the next flush, no retry loop of their own.
+  // Capped at MAX_QUEUE, which is also all the Worker reads per beacon.
+  _requeue(events) {
+    this._queue = events.concat(this._queue).slice(0, this.MAX_QUEUE);
   },
 
   /** Coordinates are only ever reported at ~11 km resolution. */
